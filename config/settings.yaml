@@ -1,0 +1,59 @@
+# ---------------------------------------------------------------
+# Everything specific to one warehouse or one LLM lives here.
+# The Python code itself contains no table or column names.
+# ---------------------------------------------------------------
+
+sql:
+  driver: "ODBC Driver 18 for SQL Server"   # check with Get-OdbcDriver in PowerShell
+  server: "localhost"                       # "localhost\\SQLEXPRESS" for Express
+  database: "AdventureWorksDW2025"
+
+llm:
+  # Groq (cloud, fast). Run `python -m src.llm --list-models` to see available models.
+  base_url: "https://api.groq.com/openai/v1"
+  api_key_env: "NL2DAX_GROQ_API_KEY"
+  model: "llama-3.3-70b-versatile"
+  # Ollama (local, slow on CPU): uncomment these three lines instead
+  # base_url: "http://localhost:11434/v1"
+  # api_key_env: ""
+  # model: "qwen2.5:3b"
+  temperature: 0
+  max_tokens: 1500
+  pause_s: 3          # pause between calls, to respect rate limits
+  max_retries: 5
+
+model:
+  schema: "dbo"
+  # The 8 tables imported in Power BI (scope of V1)
+  tables:
+    - FactInternetSales
+    - DimDate
+    - DimProduct
+    - DimProductSubcategory
+    - DimProductCategory
+    - DimCustomer
+    - DimGeography
+    - DimSalesTerritory
+  date_table:
+    table: DimDate
+    date_column: FullDateAlternateKey
+  # Copy here the relationships that are INACTIVE in your Power BI model view
+  inactive_relationships:
+    - "FactInternetSales[DueDateKey] -> DimDate[DateKey]"
+    - "FactInternetSales[ShipDateKey] -> DimDate[DateKey]"
+  # Columns whose name contains one of these words are left out (saves tokens)
+  exclude_column_keywords: [Spanish, French, Photo, Description, Label, Phone, AddressLine, Email]
+  # Text columns with few distinct values get example values in the model card
+  max_distinct_for_samples: 25
+  max_sample_values: 12
+
+paths:
+  model_card_json: "data/model_card.json"
+  model_card_txt: "data/model_card.txt"
+  library: "data/library.yaml"
+  questions: "data/questions.yaml"
+  gold_dir: "data/gold"
+  generated_dir: "results/generated"
+  generation_log: "results/generation_log.csv"
+  evaluation: "results/evaluation.csv"
+  summary: "results/summary.md"

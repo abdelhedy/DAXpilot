@@ -1,0 +1,77 @@
+# Validated measures library.
+# RULE: a measure enters this file only after you checked in Power BI / DAX Studio
+# that it returns the same number as the reference SQL.
+# Expressions are self-contained (no measure depends on another) to keep DEFINE blocks simple.
+
+- name: Revenue
+  table: FactInternetSales
+  synonyms: [sales, revenue, turnover, sales amount]
+  definition: Internet sales amount (resellers are not in the model).
+  dax: SUM(FactInternetSales[SalesAmount])
+  validated: false
+
+- name: Quantity
+  table: FactInternetSales
+  synonyms: [units sold, quantity sold, volume]
+  definition: Number of units sold.
+  dax: SUM(FactInternetSales[OrderQuantity])
+  validated: false
+
+- name: Orders
+  table: FactInternetSales
+  synonyms: [number of orders, order count]
+  definition: Number of distinct sales orders.
+  dax: DISTINCTCOUNT(FactInternetSales[SalesOrderNumber])
+  validated: false
+
+- name: Total Cost
+  table: FactInternetSales
+  synonyms: [cost, product cost, cost of goods sold]
+  definition: Total product cost of the units sold.
+  dax: SUM(FactInternetSales[TotalProductCost])
+  validated: false
+
+- name: Margin
+  table: FactInternetSales
+  synonyms: [profit, gross margin, gross profit]
+  definition: Revenue minus total product cost.
+  dax: SUM(FactInternetSales[SalesAmount]) - SUM(FactInternetSales[TotalProductCost])
+  validated: false
+
+- name: Margin %
+  table: FactInternetSales
+  synonyms: [margin rate, profit margin, margin percentage]
+  definition: Margin divided by revenue.
+  dax: DIVIDE(SUM(FactInternetSales[SalesAmount]) - SUM(FactInternetSales[TotalProductCost]), SUM(FactInternetSales[SalesAmount]))
+  validated: false
+
+- name: Average Order Value
+  table: FactInternetSales
+  synonyms: [average basket, AOV, average order amount]
+  definition: Revenue divided by number of orders.
+  dax: DIVIDE(SUM(FactInternetSales[SalesAmount]), DISTINCTCOUNT(FactInternetSales[SalesOrderNumber]))
+  validated: false
+
+- name: Revenue PY
+  table: FactInternetSales
+  synonyms: [revenue last year, previous year revenue, prior year sales]
+  definition: Revenue over the same period one year earlier (order date).
+  dax: CALCULATE(SUM(FactInternetSales[SalesAmount]), SAMEPERIODLASTYEAR(DimDate[FullDateAlternateKey]))
+  validated: false
+
+- name: Revenue YoY %
+  table: FactInternetSales
+  synonyms: [growth, year over year growth, annual growth]
+  definition: Revenue growth versus the same period one year earlier.
+  dax: >-
+    VAR cur = SUM(FactInternetSales[SalesAmount])
+    VAR py = CALCULATE(SUM(FactInternetSales[SalesAmount]), SAMEPERIODLASTYEAR(DimDate[FullDateAlternateKey]))
+    RETURN DIVIDE(cur - py, py)
+  validated: false
+
+- name: Revenue YTD
+  table: FactInternetSales
+  synonyms: [year to date revenue, cumulative revenue this year]
+  definition: Revenue accumulated since the start of the calendar year.
+  dax: TOTALYTD(SUM(FactInternetSales[SalesAmount]), DimDate[FullDateAlternateKey])
+  validated: false

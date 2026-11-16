@@ -1,0 +1,70 @@
+# Test set. Start with these 6 examples, then extend to 30 (10 simple, 10 medium, 10 tricky).
+# expected: "answer"        -> reference_sql gives the correct result (saved in data/gold/)
+#           "cannot_answer" -> the correct behaviour is to refuse (out of model or too ambiguous)
+
+- id: q01
+  level: simple
+  question: What was the total revenue in 2012?
+  expected: answer
+  reference_sql: |
+    SELECT SUM(f.SalesAmount) AS revenue
+    FROM FactInternetSales f
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    WHERE d.CalendarYear = 2012;
+
+- id: q02
+  level: simple
+  question: How many units were sold in each product category?
+  expected: answer
+  reference_sql: |
+    SELECT c.EnglishProductCategoryName AS category, SUM(f.OrderQuantity) AS quantity
+    FROM FactInternetSales f
+    JOIN DimProduct p ON f.ProductKey = p.ProductKey
+    JOIN DimProductSubcategory s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey
+    JOIN DimProductCategory c ON s.ProductCategoryKey = c.ProductCategoryKey
+    GROUP BY c.EnglishProductCategoryName
+    ORDER BY category;
+
+- id: q03
+  level: simple
+  question: What is the number of orders per sales territory country?
+  expected: answer
+  reference_sql: |
+    SELECT t.SalesTerritoryCountry AS country, COUNT(DISTINCT f.SalesOrderNumber) AS orders
+    FROM FactInternetSales f
+    JOIN DimSalesTerritory t ON f.SalesTerritoryKey = t.SalesTerritoryKey
+    GROUP BY t.SalesTerritoryCountry
+    ORDER BY country;
+
+- id: q04
+  level: medium
+  question: What was the margin by product subcategory in 2013?
+  expected: answer
+  reference_sql: |
+    SELECT s.EnglishProductSubcategoryName AS subcategory,
+           SUM(f.SalesAmount) - SUM(f.TotalProductCost) AS margin
+    FROM FactInternetSales f
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    JOIN DimProduct p ON f.ProductKey = p.ProductKey
+    JOIN DimProductSubcategory s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey
+    WHERE d.CalendarYear = 2013
+    GROUP BY s.EnglishProductSubcategoryName
+    ORDER BY subcategory;
+
+- id: q05
+  level: tricky
+  question: What was the revenue of orders shipped in 2012?
+  note: Uses the ship date, an inactive relationship in Power BI (needs USERELATIONSHIP).
+  expected: answer
+  reference_sql: |
+    SELECT SUM(f.SalesAmount) AS revenue
+    FROM FactInternetSales f
+    JOIN DimDate d ON f.ShipDateKey = d.DateKey
+    WHERE d.CalendarYear = 2012;
+
+- id: q06
+  level: tricky
+  question: What was the total reseller revenue in 2013?
+  note: Reseller sales are not in the model, the system should refuse.
+  expected: cannot_answer
+  reference_sql: ""
