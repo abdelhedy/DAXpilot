@@ -1,4 +1,4 @@
-# Test set. Start with these 6 examples, then extend to 30 (10 simple, 10 medium, 10 tricky).
+# Test set: 30 questions (10 simple, 10 medium, 10 tricky).
 # expected: "answer"        -> reference_sql gives the correct result (saved in data/gold/)
 #           "cannot_answer" -> the correct behaviour is to refuse (out of model or too ambiguous)
 
@@ -66,5 +66,272 @@
   level: tricky
   question: What was the total reseller revenue in 2013?
   note: Reseller sales are not in the model, the system should refuse.
+  expected: cannot_answer
+  reference_sql: ""
+
+# ---------------------------------------------------------------
+# Extension to 30 questions. Most of the medium and tricky ones depend on a business definition
+# (margin rate, average order value, YTD, growth, fiscal year) or on a model trap.
+# ---------------------------------------------------------------
+
+- id: q07
+  level: simple
+  question: How many distinct customers placed at least one order in 2013?
+  expected: answer
+  reference_sql: |
+    SELECT COUNT(DISTINCT f.CustomerKey) AS customers
+    FROM FactInternetSales f
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    WHERE d.CalendarYear = 2013;
+
+- id: q08
+  level: simple
+  question: What was the revenue for each calendar year?
+  expected: answer
+  reference_sql: |
+    SELECT d.CalendarYear AS year, SUM(f.SalesAmount) AS revenue
+    FROM FactInternetSales f
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    GROUP BY d.CalendarYear
+    ORDER BY year;
+
+- id: q09
+  level: simple
+  question: What was the revenue per sales territory group?
+  expected: answer
+  reference_sql: |
+    SELECT t.SalesTerritoryGroup AS territory_group, SUM(f.SalesAmount) AS revenue
+    FROM FactInternetSales f
+    JOIN DimSalesTerritory t ON f.SalesTerritoryKey = t.SalesTerritoryKey
+    GROUP BY t.SalesTerritoryGroup
+    ORDER BY territory_group;
+
+- id: q10
+  level: simple
+  question: What was the total freight cost of the orders placed in 2013?
+  expected: answer
+  reference_sql: |
+    SELECT SUM(f.Freight) AS freight
+    FROM FactInternetSales f
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    WHERE d.CalendarYear = 2013;
+
+- id: q11
+  level: simple
+  question: How many units of red products were sold in total?
+  expected: answer
+  reference_sql: |
+    SELECT SUM(f.OrderQuantity) AS quantity
+    FROM FactInternetSales f
+    JOIN DimProduct p ON f.ProductKey = p.ProductKey
+    WHERE p.Color = 'Red';
+
+- id: q12
+  level: simple
+  question: What was the revenue by customer gender?
+  expected: answer
+  reference_sql: |
+    SELECT c.Gender AS gender, SUM(f.SalesAmount) AS revenue
+    FROM FactInternetSales f
+    JOIN DimCustomer c ON f.CustomerKey = c.CustomerKey
+    GROUP BY c.Gender
+    ORDER BY gender;
+
+- id: q13
+  level: simple
+  question: What was the total tax amount of the orders placed in 2011?
+  expected: answer
+  reference_sql: |
+    SELECT SUM(f.TaxAmt) AS tax
+    FROM FactInternetSales f
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    WHERE d.CalendarYear = 2011;
+
+- id: q14
+  level: medium
+  question: What was the margin rate in 2013?
+  note: Business definition (library) - margin divided by revenue, as a ratio.
+  expected: answer
+  reference_sql: |
+    SELECT (SUM(CAST(f.SalesAmount AS float)) - SUM(CAST(f.TotalProductCost AS float)))
+           / SUM(CAST(f.SalesAmount AS float)) AS margin_rate
+    FROM FactInternetSales f
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    WHERE d.CalendarYear = 2013;
+
+- id: q15
+  level: medium
+  question: What was the average order value in 2012?
+  note: Business definition (library) - revenue divided by the number of distinct orders, not by order lines.
+  expected: answer
+  reference_sql: |
+    SELECT SUM(CAST(f.SalesAmount AS float)) / COUNT(DISTINCT f.SalesOrderNumber) AS average_order_value
+    FROM FactInternetSales f
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    WHERE d.CalendarYear = 2012;
+
+- id: q16
+  level: medium
+  question: What were the 5 products with the highest revenue in 2013, with their revenue?
+  expected: answer
+  reference_sql: |
+    SELECT TOP 5 p.EnglishProductName AS product, SUM(f.SalesAmount) AS revenue
+    FROM FactInternetSales f
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    JOIN DimProduct p ON f.ProductKey = p.ProductKey
+    WHERE d.CalendarYear = 2013
+    GROUP BY p.EnglishProductName
+    ORDER BY revenue DESC;
+
+- id: q17
+  level: medium
+  question: What was the revenue of each month of 2013, by month number?
+  expected: answer
+  reference_sql: |
+    SELECT d.MonthNumberOfYear AS month, SUM(f.SalesAmount) AS revenue
+    FROM FactInternetSales f
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    WHERE d.CalendarYear = 2013
+    GROUP BY d.MonthNumberOfYear
+    ORDER BY month;
+
+- id: q18
+  level: medium
+  question: What was the revenue in fiscal year 2012?
+  note: Fiscal, not calendar. In this warehouse fiscal year 2012 runs from July 2012 to June 2013.
+  expected: answer
+  reference_sql: |
+    SELECT SUM(f.SalesAmount) AS revenue
+    FROM FactInternetSales f
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    WHERE d.FiscalYear = 2012;
+
+- id: q19
+  level: medium
+  question: What was the revenue from customers living in France?
+  note: Customer address (DimCustomer -> DimGeography), not the sales territory of the order.
+  expected: answer
+  reference_sql: |
+    SELECT SUM(f.SalesAmount) AS revenue
+    FROM FactInternetSales f
+    JOIN DimCustomer c ON f.CustomerKey = c.CustomerKey
+    JOIN DimGeography g ON c.GeographyKey = g.GeographyKey
+    WHERE g.EnglishCountryRegionName = 'France';
+
+- id: q20
+  level: medium
+  question: How many orders were placed in 2012 by customers whose education is Bachelors?
+  expected: answer
+  reference_sql: |
+    SELECT COUNT(DISTINCT f.SalesOrderNumber) AS orders
+    FROM FactInternetSales f
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    JOIN DimCustomer c ON f.CustomerKey = c.CustomerKey
+    WHERE d.CalendarYear = 2012 AND c.EnglishEducation = 'Bachelors';
+
+- id: q21
+  level: medium
+  question: What was the revenue of the Bikes category per sales territory country in 2013?
+  expected: answer
+  reference_sql: |
+    SELECT t.SalesTerritoryCountry AS country, SUM(f.SalesAmount) AS revenue
+    FROM FactInternetSales f
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    JOIN DimSalesTerritory t ON f.SalesTerritoryKey = t.SalesTerritoryKey
+    JOIN DimProduct p ON f.ProductKey = p.ProductKey
+    JOIN DimProductSubcategory s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey
+    JOIN DimProductCategory c ON s.ProductCategoryKey = c.ProductCategoryKey
+    WHERE d.CalendarYear = 2013 AND c.EnglishProductCategoryName = 'Bikes'
+    GROUP BY t.SalesTerritoryCountry
+    ORDER BY country;
+
+- id: q22
+  level: medium
+  question: What was the year-to-date revenue on June 30, 2013?
+  note: Business definition (library) - revenue from January 1 to June 30, 2013.
+  expected: answer
+  reference_sql: |
+    SELECT SUM(f.SalesAmount) AS revenue_ytd
+    FROM FactInternetSales f
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    WHERE d.FullDateAlternateKey BETWEEN '2013-01-01' AND '2013-06-30';
+
+- id: q23
+  level: tricky
+  question: What was the revenue growth in 2013 compared to 2012?
+  note: Business definition (library) - (revenue 2013 - revenue 2012) / revenue 2012, as a ratio.
+  expected: answer
+  reference_sql: |
+    SELECT (SUM(CASE WHEN d.CalendarYear = 2013 THEN CAST(f.SalesAmount AS float) END)
+          - SUM(CASE WHEN d.CalendarYear = 2012 THEN CAST(f.SalesAmount AS float) END))
+          / SUM(CASE WHEN d.CalendarYear = 2012 THEN CAST(f.SalesAmount AS float) END) AS growth
+    FROM FactInternetSales f
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey;
+
+- id: q24
+  level: tricky
+  question: What was the revenue of the orders due in 2013?
+  note: Uses the due date, an inactive relationship in Power BI (needs USERELATIONSHIP).
+  expected: answer
+  reference_sql: |
+    SELECT SUM(f.SalesAmount) AS revenue
+    FROM FactInternetSales f
+    JOIN DimDate d ON f.DueDateKey = d.DateKey
+    WHERE d.CalendarYear = 2013;
+
+- id: q25
+  level: tricky
+  question: Which calendar year had the highest revenue, and what was that revenue?
+  expected: answer
+  reference_sql: |
+    SELECT TOP 1 d.CalendarYear AS year, SUM(f.SalesAmount) AS revenue
+    FROM FactInternetSales f
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    GROUP BY d.CalendarYear
+    ORDER BY revenue DESC;
+
+- id: q26
+  level: tricky
+  question: How many orders were placed in 2012 but shipped in 2013?
+  note: Needs two date roles at once (order date and ship date).
+  expected: answer
+  reference_sql: |
+    SELECT COUNT(DISTINCT f.SalesOrderNumber) AS orders
+    FROM FactInternetSales f
+    JOIN DimDate od ON f.OrderDateKey = od.DateKey
+    JOIN DimDate sd ON f.ShipDateKey = sd.DateKey
+    WHERE od.CalendarYear = 2012 AND sd.CalendarYear = 2013;
+
+- id: q27
+  level: tricky
+  question: What was the revenue of each fiscal quarter of fiscal year 2012?
+  note: Fiscal, not calendar quarters.
+  expected: answer
+  reference_sql: |
+    SELECT d.FiscalQuarter AS fiscal_quarter, SUM(f.SalesAmount) AS revenue
+    FROM FactInternetSales f
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    WHERE d.FiscalYear = 2012
+    GROUP BY d.FiscalQuarter
+    ORDER BY fiscal_quarter;
+
+- id: q28
+  level: tricky
+  question: What was the marketing budget in 2013?
+  note: No budget data in the model, the system should refuse.
+  expected: cannot_answer
+  reference_sql: ""
+
+- id: q29
+  level: tricky
+  question: What was the profit made by our resellers' stores in 2012?
+  note: Reseller sales are not in the model, the system should refuse.
+  expected: cannot_answer
+  reference_sql: ""
+
+- id: q30
+  level: tricky
+  question: How many employees does the company have?
+  note: No employee table in the model, the system should refuse.
   expected: cannot_answer
   reference_sql: ""

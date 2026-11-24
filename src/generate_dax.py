@@ -29,6 +29,8 @@ def main(only_ids: list[str]):
             messages = build_messages(card, q["question"], library if use_library else None)
             res = chat(messages)
             output_type, content = parse_answer(res["text"])
+            if res.get("finish_reason") == "length":  # cut off by max_tokens before the answer was complete
+                output_type = "truncated"
 
             out_dir = path("generated_dir") / config
             out_dir.mkdir(parents=True, exist_ok=True)
@@ -60,6 +62,9 @@ def update_evaluation_sheet(log_df: pd.DataFrame):
     rows.loc[refused, "correct"] = (rows.loc[refused, "expected"] == "cannot_answer").map({True: "yes", False: "no"})
     # Generating DAX for a question that should have been refused is wrong
     should_refuse = (rows["expected"] == "cannot_answer") & ~refused
+    truncated = rows["output_type"] == "truncated"
+    rows.loc[truncated, ["runs", "correct", "notes"]] = ["no", "no", "answer cut off by max_tokens"]
+    should_refuse &= ~truncated
     rows.loc[should_refuse, "correct"] = "no"
     rows.loc[should_refuse, "notes"] = "should have refused"
 

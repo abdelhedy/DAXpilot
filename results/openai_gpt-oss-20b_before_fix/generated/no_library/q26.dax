@@ -1,0 +1,12 @@
+EVALUATE
+VAR OrderCount =
+    CALCULATE(
+        DISTINCTCOUNT(FactInternetSales[SalesOrderNumber]),
+        FILTER(
+            FactInternetSales,
+            YEAR(FactInternetSales[OrderDate]) = 2012 &&
+            YEAR(FactInternetSales[ShipDate]) = 2013
+        )
+    )
+RETURN
+    ROW("OrderCount", OrderCount)

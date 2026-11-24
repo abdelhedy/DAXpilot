@@ -1,0 +1,21 @@
+DEFINE
+    MEASURE FactInternetSales[Revenue] = SUM(FactInternetSales[SalesAmount])
+
+EVALUATE
+VAR Sales2013 =
+    CALCULATETABLE(
+        SUMMARIZE(
+            FactInternetSales,
+            DimProduct[ProductKey],
+            DimProduct[EnglishProductName],
+            "Revenue", [Revenue]
+        ),
+        DimDate[CalendarYear] = 2013
+    )
+RETURN
+    TOPN(
+        5,
+        Sales2013,
+        [Revenue],
+        DESC
+    )

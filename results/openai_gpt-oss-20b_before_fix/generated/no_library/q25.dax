@@ -1,0 +1,9 @@
+EVALUATE
+VAR SalesByYear =
+    SUMMARIZE (
+        FactInternetSales,
+        DimDate[CalendarYear],
+        "Revenue", SUM ( FactInternetSales[SalesAmount] )
+    )
+RETURN
+    TOPN (1, SalesByYear, [Revenue], DESC)

@@ -1,3 +1,73 @@
+(venv) PS E:\3eme SD\nl2dax> python -m src.db                                                                  
+Microsoft SQL Server 2025 (RTM) - 17.0.1000.7 (X64) 
+        Oct 21 2025 12:05:57 
+        Copyright (C) 2025 Microsoft Corporation
+        Standard Developer Edition (64-bit) on Windows 10 Pro 10.0 <X64> (Build 19045: ) (Hypervisor)
+
+   nb_tables
+0         31
+
+(venv) PS E:\3eme SD\nl2dax> python -m src.llm --list-models                                                   
+allam-2-7b                          
+openai/gpt-oss-safeguard-20b
+whisper-large-v3-turbo
+openai/gpt-oss-120b
+meta-llama/llama-prompt-guard-2-86m
+canopylabs/orpheus-v1-english
+canopylabs/orpheus-arabic-saudi
+openai/gpt-oss-20b
+qwen/qwen3.8-27b
+meta-llama/llama-prompt-guard-2-22m
+whisper-large-v3
+(venv) PS E:\3eme SD\nl2dax> 
+
+(venv) PS E:\3eme SD\nl2dax> python -m src.extract_model                                                       
+DATA MODEL: AdventureWorksDW2025    
+
+TABLE FactInternetSales (fact)
+  - ProductKey (int)
+  - OrderDateKey (int)
+  - DueDateKey (int)
+  - ShipDateKey (int)
+  - CustomerKey (int)
+  - PromotionKey (int)
+  - CurrencyKey (int)
+  - SalesTerritoryKey (int)
+  - SalesOrderNumber (nvarchar)
+  - SalesOrderLineNumber (tinyint)
+  - RevisionNumber (tinyint)
+  - OrderQuantity (smallint)
+  - UnitPrice (money)
+  - ExtendedAmount (money)
+  - UnitPriceDiscountPct (float)
+  - DiscountAmount (float)
+  - ProductStandardCost (money)
+  - TotalProductCost (money)
+  - SalesAmount (money)
+  - TaxAmt (money)
+  - Freight (money)
+  - CarrierTrackingNumber (nvarchar)
+  - CustomerPONumber (nvarchar)
+  - OrderDate (datetime)
+  - DueDate (datetime)
+  - ShipDate (datetime)
+
+TABLE DimDate (dimension)
+  - DateKey (int)
+  - FullDateAlternateKey (date)
+  - DayNumberOfWeek (tinyint)
+  - EnglishDayNameOfWeek (nvarchar) values: Friday, Monday, Saturday, Sunday, Thursday, Tuesday, Wednesday
+  - DayNumberOfMonth (tinyint)
+  - DayNumberOfYear (smallint)
+  - WeekNumberOfYear (tinyint)
+  - EnglishMonthName (nvarchar) values: April, August, December, February, January, July, June, March, May, November, October, September
+  - MonthNumberOfYear (tinyint)
+  - CalendarQuarter (tinyint)
+  - CalendarYear (smallint)
+  - CalendarSemester (tinyint)
+  - FiscalQuarter (tinyint)
+  - FiscalYear (smallint)
+  - FiscalSemester (tinyint)
 
 TABLE DimProduct (dimension)
   - ProductKey (int)
@@ -92,12 +162,10 @@ RELATIONSHIPS (many -> one):
 DATE TABLE: DimDate[FullDateAlternateKey] (marked as date table)
 
 ~1348 tokens. Saved to data/model_card.json and data/model_card.txt
-(venv) PS E:\3eme SD\nl2dax> 
- *  History restored 
 
-PS E:\3eme SD\nl2dax> (Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned) ; (& "e:\3eme SD\nl2dax\venv\Scripts\Activate.ps1")
-(venv) PS E:\3eme SD\nl2dax> python -m src.run_reference
-q01: 1 row(s)
+
+(venv) PS E:\3eme SD\nl2dax> python -m src.run_reference                                                       
+q01: 1 row(s)                       
      revenue
 5842485.1952
 
@@ -122,33 +190,10 @@ q04: 17 row(s)
 Bottles and Cages 34435.2126
              Caps  4340.1023
          Cleaners  4324.7523
+
 q05: 1 row(s)
      revenue
 5801073.2652
 
 q06: expected to be refused, no reference result
-(venv) PS E:\3eme SD\nl2dax> python -m src.generate_dax 
-Traceback (most recent call last):
-  File "<frozen runpy>", line 198, in _run_module_as_main
-  File "<frozen runpy>", line 88, in _run_code
-  File "E:\3eme SD\nl2dax\src\generate_dax.py", line 76, in <module>
-    main(sys.argv[1:])
-  File "E:\3eme SD\nl2dax\src\generate_dax.py", line 30, in main
-    res = chat(messages)
-          ^^^^^^^^^^^^^^
-  File "E:\3eme SD\nl2dax\src\llm.py", line 42, in chat
-    resp = client.chat.completions.create(**payload)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "E:\3eme SD\nl2dax\venv\Lib\site-packages\openai\_utils\_utils.py", line 298, in wrapper
-    return func(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^
-  File "E:\3eme SD\nl2dax\venv\Lib\site-packages\openai\resources\chat\completions\completions.py", line 1611, in create
-    return self._post(
-           ^^^^^^^^^^^
-  File "E:\3eme SD\nl2dax\venv\Lib\site-packages\openai\_base_client.py", line 1474, in post
-    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
-                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "E:\3eme SD\nl2dax\venv\Lib\site-packages\openai\_base_client.py", line 1248, in request
-    raise self._make_status_error_from_response(err.response) from None
-openai.NotFoundError: Error code: 404 - The model `llama-3.3-70b-versatile` does not exist or you do not have access to it.
 (venv) PS E:\3eme SD\nl2dax> 

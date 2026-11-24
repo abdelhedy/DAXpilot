@@ -1,0 +1,8 @@
+DEFINE
+    MEASURE FactInternetSales[Quantity] = SUM(FactInternetSales[OrderQuantity])
+EVALUATE
+SUMMARIZE(
+    FactInternetSales,
+    DimProductCategory[EnglishProductCategoryName],
+    "Units Sold", [FactInternetSales[Quantity]]
+)

@@ -1,0 +1,6 @@
+DEFINE
+    MEASURE FactInternetSales[Revenue YTD] =
+        TOTALYTD(SUM(FactInternetSales[SalesAmount]), DimDate[FullDateAlternateKey])
+
+EVALUATE
+ROW("Revenue YTD", CALCULATE([Revenue YTD], DimDate[FullDateAlternateKey] = DATE(2013,6,30)))

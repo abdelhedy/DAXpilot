@@ -17,8 +17,19 @@ Rules:
 LIBRARY_BLOCK = """
 
 VALIDATED MEASURES LIBRARY
-When the question needs one of these measures, define it in the DEFINE block with exactly this expression:
-  MEASURE <table>[<name>] = <expression>
+These measures do NOT exist in the model yet. They are validated definitions that you must reuse.
+When the question needs one of them:
+- define it in the DEFINE block, with exactly the expression given below,
+- then reference it by its name only, in brackets: [{example_name}].
+  Never write the table name in a measure reference: [{example_table}[{example_name}]] is invalid DAX.
+  The table name only appears in the DEFINE line.
+Every measure you reference must be defined in the DEFINE block of your query, otherwise the query fails.
+
+Example:
+DEFINE
+    MEASURE {example_table}[{example_name}] = {example_dax}
+EVALUATE
+ROW("{example_name}", CALCULATE([{example_name}]))
 
 {measures}"""
 
@@ -35,7 +46,9 @@ def format_library(library: list[dict]) -> str:
 def build_messages(model_card: str, question: str, library: list[dict] | None = None) -> list[dict]:
     system = SYSTEM.format(model_card=model_card)
     if library:
-        system += LIBRARY_BLOCK.format(measures=format_library(library))
+        example = library[0]
+        system += LIBRARY_BLOCK.format(measures=format_library(library), example_table=example["table"],
+                                       example_name=example["name"], example_dax=example["dax"])
     return [
         {"role": "system", "content": system},
         {"role": "user", "content": f"Question: {question}"},

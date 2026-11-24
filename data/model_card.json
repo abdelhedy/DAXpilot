@@ -1,5 +1,5 @@
 {
-  "database": "AdventureWorksDW2025",
+  "model": "AdventureWorksDW2025 - Internet sales",
   "date_table": {
     "table": "DimDate",
     "date_column": "FullDateAlternateKey"
@@ -11,107 +11,107 @@
       "columns": [
         {
           "name": "ProductKey",
-          "type": "int"
+          "type": "integer"
         },
         {
           "name": "OrderDateKey",
-          "type": "int"
+          "type": "integer"
         },
         {
           "name": "DueDateKey",
-          "type": "int"
+          "type": "integer"
         },
         {
           "name": "ShipDateKey",
-          "type": "int"
+          "type": "integer"
         },
         {
           "name": "CustomerKey",
-          "type": "int"
+          "type": "integer"
         },
         {
           "name": "PromotionKey",
-          "type": "int"
+          "type": "integer"
         },
         {
           "name": "CurrencyKey",
-          "type": "int"
+          "type": "integer"
         },
         {
           "name": "SalesTerritoryKey",
-          "type": "int"
+          "type": "integer"
         },
         {
           "name": "SalesOrderNumber",
-          "type": "nvarchar"
+          "type": "text"
         },
         {
           "name": "SalesOrderLineNumber",
-          "type": "tinyint"
+          "type": "integer"
         },
         {
           "name": "RevisionNumber",
-          "type": "tinyint"
+          "type": "integer"
         },
         {
           "name": "OrderQuantity",
-          "type": "smallint"
+          "type": "integer"
         },
         {
           "name": "UnitPrice",
-          "type": "money"
+          "type": "fixed decimal"
         },
         {
           "name": "ExtendedAmount",
-          "type": "money"
+          "type": "fixed decimal"
         },
         {
           "name": "UnitPriceDiscountPct",
-          "type": "float"
+          "type": "decimal"
         },
         {
           "name": "DiscountAmount",
-          "type": "float"
+          "type": "decimal"
         },
         {
           "name": "ProductStandardCost",
-          "type": "money"
+          "type": "fixed decimal"
         },
         {
           "name": "TotalProductCost",
-          "type": "money"
+          "type": "fixed decimal"
         },
         {
           "name": "SalesAmount",
-          "type": "money"
+          "type": "fixed decimal"
         },
         {
           "name": "TaxAmt",
-          "type": "money"
+          "type": "fixed decimal"
         },
         {
           "name": "Freight",
-          "type": "money"
+          "type": "fixed decimal"
         },
         {
           "name": "CarrierTrackingNumber",
-          "type": "nvarchar"
+          "type": "text"
         },
         {
           "name": "CustomerPONumber",
-          "type": "nvarchar"
+          "type": "text"
         },
         {
           "name": "OrderDate",
-          "type": "datetime"
+          "type": "date"
         },
         {
           "name": "DueDate",
-          "type": "datetime"
+          "type": "date"
         },
         {
           "name": "ShipDate",
-          "type": "datetime"
+          "type": "date"
         }
       ]
     },
@@ -121,7 +121,7 @@
       "columns": [
         {
           "name": "DateKey",
-          "type": "int"
+          "type": "integer"
         },
         {
           "name": "FullDateAlternateKey",
@@ -129,11 +129,11 @@
         },
         {
           "name": "DayNumberOfWeek",
-          "type": "tinyint"
+          "type": "integer"
         },
         {
           "name": "EnglishDayNameOfWeek",
-          "type": "nvarchar",
+          "type": "text",
           "sample_values": [
             "Friday",
             "Monday",
@@ -146,19 +146,19 @@
         },
         {
           "name": "DayNumberOfMonth",
-          "type": "tinyint"
+          "type": "integer"
         },
         {
           "name": "DayNumberOfYear",
-          "type": "smallint"
+          "type": "integer"
         },
         {
           "name": "WeekNumberOfYear",
-          "type": "tinyint"
+          "type": "integer"
         },
         {
           "name": "EnglishMonthName",
-          "type": "nvarchar",
+          "type": "text",
           "sample_values": [
             "April",
             "August",
@@ -176,31 +176,31 @@
         },
         {
           "name": "MonthNumberOfYear",
-          "type": "tinyint"
+          "type": "integer"
         },
         {
           "name": "CalendarQuarter",
-          "type": "tinyint"
+          "type": "integer"
         },
         {
           "name": "CalendarYear",
-          "type": "smallint"
+          "type": "integer"
         },
         {
           "name": "CalendarSemester",
-          "type": "tinyint"
+          "type": "integer"
         },
         {
           "name": "FiscalQuarter",
-          "type": "tinyint"
+          "type": "integer"
         },
         {
           "name": "FiscalYear",
-          "type": "smallint"
+          "type": "integer"
         },
         {
           "name": "FiscalSemester",
-          "type": "tinyint"
+          "type": "integer"
         }
       ]
     },
@@ -210,46 +210,46 @@
       "columns": [
         {
           "name": "ProductKey",
-          "type": "int"
+          "type": "integer"
         },
         {
           "name": "ProductAlternateKey",
-          "type": "nvarchar"
+          "type": "text"
         },
         {
           "name": "ProductSubcategoryKey",
-          "type": "int"
+          "type": "integer"
         },
         {
           "name": "WeightUnitMeasureCode",
-          "type": "nchar",
+          "type": "text",
           "sample_values": [
-            "G  ",
-            "LB "
+            "G",
+            "LB"
           ]
         },
         {
           "name": "SizeUnitMeasureCode",
-          "type": "nchar",
+          "type": "text",
           "sample_values": [
-            "CM "
+            "CM"
           ]
         },
         {
           "name": "EnglishProductName",
-          "type": "nvarchar"
+          "type": "text"
         },
         {
           "name": "StandardCost",
-          "type": "money"
+          "type": "fixed decimal"
         },
         {
           "name": "FinishedGoodsFlag",
-          "type": "bit"
+          "type": "boolean"
         },
         {
           "name": "Color",
-          "type": "nvarchar",
+          "type": "text",
           "sample_values": [
             "Black",
             "Blue",
@@ -265,19 +265,19 @@
         },
         {
           "name": "SafetyStockLevel",
-          "type": "smallint"
+          "type": "integer"
         },
         {
           "name": "ReorderPoint",
-          "type": "smallint"
+          "type": "integer"
         },
         {
           "name": "ListPrice",
-          "type": "money"
+          "type": "fixed decimal"
         },
         {
           "name": "Size",
-          "type": "nvarchar",
+          "type": "text",
           "sample_values": [
             "38",
             "40",
@@ -295,7 +295,7 @@
         },
         {
           "name": "SizeRange",
-          "type": "nvarchar",
+          "type": "text",
           "sample_values": [
             "38-40 CM",
             "42-46 CM",
@@ -312,84 +312,62 @@
         },
         {
           "name": "Weight",
-          "type": "float"
+          "type": "decimal"
         },
         {
           "name": "DaysToManufacture",
-          "type": "int"
+          "type": "integer"
         },
         {
           "name": "ProductLine",
-          "type": "nchar",
+          "type": "text",
           "sample_values": [
-            "M ",
-            "R ",
-            "S ",
-            "T "
+            "M",
+            "R",
+            "S",
+            "T"
           ]
         },
         {
           "name": "DealerPrice",
-          "type": "money"
+          "type": "fixed decimal"
         },
         {
           "name": "Class",
-          "type": "nchar",
+          "type": "text",
           "sample_values": [
-            "H ",
-            "L ",
-            "M "
+            "H",
+            "L",
+            "M"
           ]
         },
         {
           "name": "Style",
-          "type": "nchar",
+          "type": "text",
           "sample_values": [
-            "M ",
-            "U ",
-            "W "
+            "M",
+            "U",
+            "W"
           ]
         },
         {
           "name": "ModelName",
-          "type": "nvarchar"
+          "type": "text"
         },
         {
           "name": "StartDate",
-          "type": "datetime"
+          "type": "date"
         },
         {
           "name": "EndDate",
-          "type": "datetime"
+          "type": "date"
         },
         {
           "name": "Status",
-          "type": "nvarchar",
+          "type": "text",
           "sample_values": [
             "Current"
           ]
-        }
-      ]
-    },
-    {
-      "name": "DimProductSubcategory",
-      "role": "dimension",
-      "columns": [
-        {
-          "name": "ProductSubcategoryKey",
-          "type": "int"
-        },
-        {
-          "name": "ProductSubcategoryAlternateKey",
-          "type": "int"
-        },
-        {
-          "name": "EnglishProductSubcategoryName",
-          "type": "nvarchar"
-        },
-        {
-          "name": "ProductCategoryKey",
-          "type": "int"
         }
       ]
     },
@@ -399,15 +377,15 @@
       "columns": [
         {
           "name": "ProductCategoryKey",
-          "type": "int"
+          "type": "integer"
         },
         {
           "name": "ProductCategoryAlternateKey",
-          "type": "int"
+          "type": "integer"
         },
         {
           "name": "EnglishProductCategoryName",
-          "type": "nvarchar",
+          "type": "text",
           "sample_values": [
             "Accessories",
             "Bikes",
@@ -418,24 +396,46 @@
       ]
     },
     {
+      "name": "DimProductSubcategory",
+      "role": "dimension",
+      "columns": [
+        {
+          "name": "ProductSubcategoryKey",
+          "type": "integer"
+        },
+        {
+          "name": "ProductSubcategoryAlternateKey",
+          "type": "integer"
+        },
+        {
+          "name": "EnglishProductSubcategoryName",
+          "type": "text"
+        },
+        {
+          "name": "ProductCategoryKey",
+          "type": "integer"
+        }
+      ]
+    },
+    {
       "name": "DimCustomer",
       "role": "dimension",
       "columns": [
         {
           "name": "CustomerKey",
-          "type": "int"
+          "type": "integer"
         },
         {
           "name": "GeographyKey",
-          "type": "int"
+          "type": "integer"
         },
         {
           "name": "CustomerAlternateKey",
-          "type": "nvarchar"
+          "type": "text"
         },
         {
           "name": "Title",
-          "type": "nvarchar",
+          "type": "text",
           "sample_values": [
             "Mr.",
             "Mrs.",
@@ -446,19 +446,19 @@
         },
         {
           "name": "FirstName",
-          "type": "nvarchar"
+          "type": "text"
         },
         {
           "name": "MiddleName",
-          "type": "nvarchar"
+          "type": "text"
         },
         {
           "name": "LastName",
-          "type": "nvarchar"
+          "type": "text"
         },
         {
           "name": "NameStyle",
-          "type": "bit"
+          "type": "boolean"
         },
         {
           "name": "BirthDate",
@@ -466,7 +466,7 @@
         },
         {
           "name": "MaritalStatus",
-          "type": "nchar",
+          "type": "text",
           "sample_values": [
             "M",
             "S"
@@ -474,14 +474,14 @@
         },
         {
           "name": "Suffix",
-          "type": "nvarchar",
+          "type": "text",
           "sample_values": [
             "Jr."
           ]
         },
         {
           "name": "Gender",
-          "type": "nvarchar",
+          "type": "text",
           "sample_values": [
             "F",
             "M"
@@ -489,19 +489,19 @@
         },
         {
           "name": "YearlyIncome",
-          "type": "money"
+          "type": "fixed decimal"
         },
         {
           "name": "TotalChildren",
-          "type": "tinyint"
+          "type": "integer"
         },
         {
           "name": "NumberChildrenAtHome",
-          "type": "tinyint"
+          "type": "integer"
         },
         {
           "name": "EnglishEducation",
-          "type": "nvarchar",
+          "type": "text",
           "sample_values": [
             "Bachelors",
             "Graduate Degree",
@@ -512,7 +512,7 @@
         },
         {
           "name": "EnglishOccupation",
-          "type": "nvarchar",
+          "type": "text",
           "sample_values": [
             "Clerical",
             "Management",
@@ -523,7 +523,7 @@
         },
         {
           "name": "HouseOwnerFlag",
-          "type": "nchar",
+          "type": "text",
           "sample_values": [
             "0",
             "1"
@@ -531,7 +531,7 @@
         },
         {
           "name": "NumberCarsOwned",
-          "type": "tinyint"
+          "type": "integer"
         },
         {
           "name": "DateFirstPurchase",
@@ -539,7 +539,7 @@
         },
         {
           "name": "CommuteDistance",
-          "type": "nvarchar",
+          "type": "text",
           "sample_values": [
             "0-1 Miles",
             "10+ Miles",
@@ -556,23 +556,23 @@
       "columns": [
         {
           "name": "GeographyKey",
-          "type": "int"
+          "type": "integer"
         },
         {
           "name": "City",
-          "type": "nvarchar"
+          "type": "text"
         },
         {
           "name": "StateProvinceCode",
-          "type": "nvarchar"
+          "type": "text"
         },
         {
           "name": "StateProvinceName",
-          "type": "nvarchar"
+          "type": "text"
         },
         {
           "name": "CountryRegionCode",
-          "type": "nvarchar",
+          "type": "text",
           "sample_values": [
             "AU",
             "CA",
@@ -584,7 +584,7 @@
         },
         {
           "name": "EnglishCountryRegionName",
-          "type": "nvarchar",
+          "type": "text",
           "sample_values": [
             "Australia",
             "Canada",
@@ -596,15 +596,15 @@
         },
         {
           "name": "PostalCode",
-          "type": "nvarchar"
+          "type": "text"
         },
         {
           "name": "SalesTerritoryKey",
-          "type": "int"
+          "type": "integer"
         },
         {
           "name": "IpAddressLocator",
-          "type": "nvarchar"
+          "type": "text"
         }
       ]
     },
@@ -614,15 +614,15 @@
       "columns": [
         {
           "name": "SalesTerritoryKey",
-          "type": "int"
+          "type": "integer"
         },
         {
           "name": "SalesTerritoryAlternateKey",
-          "type": "int"
+          "type": "integer"
         },
         {
           "name": "SalesTerritoryRegion",
-          "type": "nvarchar",
+          "type": "text",
           "sample_values": [
             "Australia",
             "Canada",
@@ -639,7 +639,7 @@
         },
         {
           "name": "SalesTerritoryCountry",
-          "type": "nvarchar",
+          "type": "text",
           "sample_values": [
             "Australia",
             "Canada",
@@ -652,7 +652,7 @@
         },
         {
           "name": "SalesTerritoryGroup",
-          "type": "nvarchar",
+          "type": "text",
           "sample_values": [
             "Europe",
             "NA",
@@ -665,54 +665,65 @@
   ],
   "relationships": [
     {
-      "from": "DimCustomer[GeographyKey]",
-      "to": "DimGeography[GeographyKey]",
-      "active": true
-    },
-    {
-      "from": "FactInternetSales[ProductKey]",
-      "to": "DimProduct[ProductKey]",
-      "active": true
-    },
-    {
-      "from": "DimProductSubcategory[ProductCategoryKey]",
-      "to": "DimProductCategory[ProductCategoryKey]",
-      "active": true
-    },
-    {
-      "from": "DimProduct[ProductSubcategoryKey]",
-      "to": "DimProductSubcategory[ProductSubcategoryKey]",
-      "active": true
-    },
-    {
-      "from": "DimGeography[SalesTerritoryKey]",
-      "to": "DimSalesTerritory[SalesTerritoryKey]",
-      "active": true
-    },
-    {
-      "from": "FactInternetSales[SalesTerritoryKey]",
-      "to": "DimSalesTerritory[SalesTerritoryKey]",
-      "active": true
-    },
-    {
-      "from": "FactInternetSales[ShipDateKey]",
-      "to": "DimDate[DateKey]",
-      "active": false
+      "from": "FactInternetSales[CustomerKey]",
+      "to": "DimCustomer[CustomerKey]",
+      "active": true,
+      "both_directions": false
     },
     {
       "from": "FactInternetSales[DueDateKey]",
       "to": "DimDate[DateKey]",
-      "active": false
+      "active": false,
+      "both_directions": false
     },
     {
       "from": "FactInternetSales[OrderDateKey]",
       "to": "DimDate[DateKey]",
-      "active": true
+      "active": true,
+      "both_directions": false
     },
     {
-      "from": "FactInternetSales[CustomerKey]",
-      "to": "DimCustomer[CustomerKey]",
-      "active": true
+      "from": "FactInternetSales[ShipDateKey]",
+      "to": "DimDate[DateKey]",
+      "active": false,
+      "both_directions": false
+    },
+    {
+      "from": "FactInternetSales[ProductKey]",
+      "to": "DimProduct[ProductKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactInternetSales[SalesTerritoryKey]",
+      "to": "DimSalesTerritory[SalesTerritoryKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "DimProduct[ProductSubcategoryKey]",
+      "to": "DimProductSubcategory[ProductSubcategoryKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "DimProductSubcategory[ProductCategoryKey]",
+      "to": "DimProductCategory[ProductCategoryKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "DimCustomer[GeographyKey]",
+      "to": "DimGeography[GeographyKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "DimGeography[SalesTerritoryKey]",
+      "to": "DimSalesTerritory[SalesTerritoryKey]",
+      "active": false,
+      "both_directions": false
     }
-  ]
+  ],
+  "measures": []
 }

@@ -1,0 +1,8 @@
+EVALUATE
+CALCULATETABLE(
+    SUMMARIZECOLUMNS(
+        DimDate[MonthNumberOfYear],
+        "Revenue", SUM(FactInternetSales[SalesAmount])
+    ),
+    DimDate[CalendarYear] = 2013
+)

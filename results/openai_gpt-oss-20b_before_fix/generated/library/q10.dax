@@ -1,0 +1,8 @@
+EVALUATE
+ROW(
+    "TotalFreight2013",
+    CALCULATE(
+        SUM(FactInternetSales[Freight]),
+        DimDate[CalendarYear] = 2013
+    )
+)

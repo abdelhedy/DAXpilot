@@ -1,0 +1,9 @@
+EVALUATE
+VAR Orders =
+    SUMMARIZE(
+        FILTER(FactInternetSales, DimDate[CalendarYear] = 2012),
+        FactInternetSales[SalesOrderNumber],
+        "OrderTotal", SUM(FactInternetSales[SalesAmount])
+    )
+RETURN
+    ROW("AverageOrderValue", AVERAGEX(Orders, [OrderTotal]))

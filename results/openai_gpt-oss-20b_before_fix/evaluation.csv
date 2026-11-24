@@ -1,0 +1,61 @@
+question_id,level,config,expected,output_type,runs,correct,notes
+q01,simple,library,answer,dax,yes,yes,
+q01,simple,no_library,answer,dax,yes,yes,
+q02,simple,library,answer,dax,no,no,error: The end of the input was reached.
+q02,simple,no_library,answer,dax,yes,yes,
+q03,simple,library,answer,dax,yes,yes,1 blank row(s) ignored
+q03,simple,no_library,answer,dax,yes,yes,
+q04,medium,library,answer,dax,no,no,"error: Query (7, 5) La fonction SUMMARIZECOLUMNS attend un nom de colonne comme argument numéro 4."
+q04,medium,no_library,answer,dax,yes,yes,
+q05,tricky,library,answer,dax,yes,yes,
+q05,tricky,no_library,answer,dax,yes,yes,
+q06,tricky,library,cannot_answer,cannot_answer,,yes,
+q06,tricky,no_library,cannot_answer,dax,yes,no,should have refused
+q07,simple,library,answer,dax,yes,yes,
+q07,simple,no_library,answer,dax,yes,yes,
+q08,simple,library,answer,dax,yes,yes,5 blank row(s) ignored
+q08,simple,no_library,answer,dax,yes,yes,
+q09,simple,library,answer,dax,yes,yes,1 blank row(s) ignored
+q09,simple,no_library,answer,dax,yes,yes,
+q10,simple,library,answer,dax,yes,yes,
+q10,simple,no_library,answer,dax,no,no,"error: Query (8, 5) Le tuple à l'index '1' dans la définition de table de la fonction DATATABLE n'a pas d'expression de constante dans la colonne à l'index '1'."
+q11,simple,library,answer,dax,yes,yes,
+q11,simple,no_library,answer,dax,yes,yes,
+q12,simple,library,answer,dax,yes,yes,
+q12,simple,no_library,answer,dax,yes,yes,
+q13,simple,library,answer,dax,yes,yes,
+q13,simple,no_library,answer,dax,yes,no,2 column(s) instead of 1
+q14,medium,library,answer,dax,no,no,"error: Query (10, 29) Impossible de déterminer la valeur de 'FactInternetSales[Margin %], DimDate[CalendarYear'. La colonne n'existe pas ou il n'y a pas de ligne pour cette colonne actuellement."
+q14,medium,no_library,answer,dax,yes,no,2 column(s) instead of 1
+q15,medium,library,answer,dax,yes,yes,
+q15,medium,no_library,answer,dax,no,no,"error: Query (4, 35) Désolé, nous ne pouvons pas déterminer une valeur unique pour la colonne 'CalendarYear' dans la table 'DimDate'. Cela peut se produire lorsqu'une formule de mesure ou de fonction fait ré"
+q16,medium,library,answer,dax,yes,no,3 column(s) instead of 2
+q16,medium,no_library,answer,dax,yes,yes,
+q17,medium,library,answer,dax,yes,yes,
+q17,medium,no_library,answer,dax,yes,yes,
+q18,medium,library,answer,dax,yes,yes,
+q18,medium,no_library,answer,dax,yes,no,2 column(s) instead of 1
+q19,medium,library,answer,dax,yes,yes,
+q19,medium,no_library,answer,dax,no,no,"error: Query (2, 1) The syntax for 'RETURN' is incorrect. (EVALUATE"
+q20,medium,library,answer,dax,yes,yes,
+q20,medium,no_library,answer,dax,yes,yes,
+q21,medium,library,answer,dax,no,no,"error: Query (7, 5) La fonction SUMMARIZECOLUMNS attend un nom de colonne comme argument numéro 4."
+q21,medium,no_library,answer,dax,yes,yes,
+q22,medium,library,answer,dax,yes,yes,
+q22,medium,no_library,answer,dax,yes,yes,
+q23,tricky,library,answer,dax,yes,yes,
+q23,tricky,no_library,answer,dax,yes,no,3 column(s) instead of 1
+q24,tricky,library,answer,dax,yes,yes,
+q24,tricky,no_library,answer,dax,yes,yes,
+q25,tricky,library,answer,dax,yes,yes,
+q25,tricky,no_library,answer,dax,yes,yes,
+q26,tricky,library,answer,cannot_answer,,no,
+q26,tricky,no_library,answer,dax,yes,yes,
+q27,tricky,library,answer,dax,yes,yes,
+q27,tricky,no_library,answer,dax,yes,yes,
+q28,tricky,library,cannot_answer,cannot_answer,,yes,
+q28,tricky,no_library,cannot_answer,cannot_answer,,yes,
+q29,tricky,library,cannot_answer,cannot_answer,,yes,
+q29,tricky,no_library,cannot_answer,dax,yes,no,should have refused
+q30,tricky,library,cannot_answer,cannot_answer,,yes,
+q30,tricky,no_library,cannot_answer,cannot_answer,,yes,

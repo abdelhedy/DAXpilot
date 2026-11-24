@@ -1,0 +1,6 @@
+DEFINE
+    MEASURE FactInternetSales[Revenue] = SUM(FactInternetSales[SalesAmount])
+    MEASURE FactInternetSales[Revenue 2013] = CALCULATE([Revenue], DimDate[CalendarYear] = 2013)
+    MEASURE FactInternetSales[Revenue 2012] = CALCULATE([Revenue], DimDate[CalendarYear] = 2012)
+EVALUATE
+ROW("Growth %", DIVIDE([Revenue 2013] - [Revenue 2012], [Revenue 2012]))

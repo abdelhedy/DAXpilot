@@ -1,0 +1,11 @@
+DEFINE
+    MEASURE FactInternetSales[Revenue] = SUM(FactInternetSales[SalesAmount])
+EVALUATE
+ROW(
+    "Revenue",
+    CALCULATE(
+        [Revenue],
+        USERELATIONSHIP(FactInternetSales[DueDateKey], DimDate[DateKey]),
+        DimDate[CalendarYear] = 2013
+    )
+)

@@ -1,112 +1,128 @@
-"""Build the model card (structure of the data model) from SQL Server metadata.
+"""Build the model card (structure of the data model) from the model open in Power BI Desktop.
 
-Run once, and again whenever the model changes:  python -m src.extract_model
+Open your .pbix in Power BI Desktop, then run once, and again whenever the model changes:
+python -m src.extract_model
 Outputs: data/model_card.json (for code) and data/model_card.txt (for the prompt).
+
+Everything is read from the .pbix itself: tables, columns and types, relationships (active or not,
+filter direction), the table marked as date table and the measures already in the model.
 """
 import json
 
+import pandas as pd
+
 from src.config import load_settings, path
-from src.db import query
+from src.pbi import connect, ref, run_query
 
-TEXT_TYPES = {"nvarchar", "varchar", "nchar", "char"}
-SKIP_TYPES = {"varbinary", "binary", "image", "xml", "geography", "geometry"}
+# Tabular data types (TMSCHEMA_COLUMNS.ExplicitDataType)
+DATA_TYPES = {2: "text", 6: "integer", 8: "decimal", 9: "date", 10: "fixed decimal", 11: "boolean", 17: "binary"}
+ROW_NUMBER_COLUMN = 3  # internal column Power BI adds to every table
 
 
-def get_columns(schema: str, tables: list[str]):
-    marks = ",".join("?" * len(tables))
-    return query(
-        f"""SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE
-            FROM INFORMATION_SCHEMA.COLUMNS
-            WHERE TABLE_SCHEMA = ? AND TABLE_NAME IN ({marks})
-            ORDER BY TABLE_NAME, ORDINAL_POSITION""",
-        (schema, *tables),
+def read_metadata(conn) -> dict[str, pd.DataFrame]:
+    return {
+        "tables": run_query(conn, "SELECT [ID], [Name], [DataCategory], [IsHidden] FROM $SYSTEM.TMSCHEMA_TABLES"),
+        "columns": run_query(conn, """SELECT [ID], [TableID], [ExplicitName], [InferredName], [ExplicitDataType],
+                                             [Type], [IsKey] FROM $SYSTEM.TMSCHEMA_COLUMNS"""),
+        "relationships": run_query(conn, """SELECT [FromTableID], [FromColumnID], [ToTableID], [ToColumnID],
+                                                   [IsActive], [CrossFilteringBehavior]
+                                            FROM $SYSTEM.TMSCHEMA_RELATIONSHIPS"""),
+        "measures": run_query(conn, "SELECT [TableID], [Name], [Expression] FROM $SYSTEM.TMSCHEMA_MEASURES"),
+    }
+
+
+def sample_values(conn, table: str, columns: list[str], max_distinct: int, max_values: int) -> dict:
+    """Example values of the text columns that have few distinct values."""
+    if not columns:
+        return {}
+    counts = ", ".join(
+        f'"c{i}", COUNTROWS(FILTER(DISTINCT({ref(table, c)}), NOT ISBLANK({ref(table, c)})))'
+        for i, c in enumerate(columns)
     )
-
-
-def get_foreign_keys():
-    return query(
-        """SELECT tp.name AS from_table, cp.name AS from_column,
-                  tr.name AS to_table,   cr.name AS to_column
-           FROM sys.foreign_keys fk
-           JOIN sys.foreign_key_columns fkc ON fk.object_id = fkc.constraint_object_id
-           JOIN sys.tables tp  ON fkc.parent_object_id = tp.object_id
-           JOIN sys.columns cp ON fkc.parent_object_id = cp.object_id
-                              AND fkc.parent_column_id = cp.column_id
-           JOIN sys.tables tr  ON fkc.referenced_object_id = tr.object_id
-           JOIN sys.columns cr ON fkc.referenced_object_id = cr.object_id
-                              AND fkc.referenced_column_id = cr.column_id"""
-    )
-
-
-def sample_values(schema, table, column, max_distinct, max_values):
-    full = f"[{schema}].[{table}]"
-    n = query(f"SELECT COUNT(DISTINCT [{column}]) AS n FROM {full}").iloc[0, 0]
-    if n == 0 or n > max_distinct:
-        return None
-    df = query(
-        f"SELECT DISTINCT TOP ({max_values}) [{column}] AS v FROM {full} "
-        f"WHERE [{column}] IS NOT NULL ORDER BY [{column}]"
-    )
-    return [str(v) for v in df["v"]]
+    n = run_query(conn, f"EVALUATE ROW({counts})").iloc[0].tolist()
+    samples = {}
+    for c, count in zip(columns, n):
+        if not count or count > max_distinct:
+            continue
+        col = ref(table, c)
+        df = run_query(conn, f"EVALUATE TOPN({max_values}, FILTER(DISTINCT({col}), NOT ISBLANK({col})), {col}, ASC) "
+                             f"ORDER BY {col}")
+        samples[c] = [str(v) for v in df.iloc[:, 0]]
+    return samples
 
 
 def build_card() -> dict:
     cfg = load_settings()["model"]
-    schema, tables = cfg["schema"], cfg["tables"]
-    date_col = (cfg["date_table"]["table"], cfg["date_table"]["date_column"])
     excluded = [k.lower() for k in cfg.get("exclude_column_keywords", [])]
+    conn = connect()
+    try:
+        meta = read_metadata(conn)
+        tables = meta["tables"]
+        # Hidden tables are Power BI internals (auto date/time tables...)
+        visible = tables[~tables["IsHidden"].astype(bool)]
+        if cfg.get("tables"):
+            visible = visible[visible["Name"].isin(cfg["tables"])]
+        table_name = dict(zip(tables["ID"], tables["Name"]))
+        cols = meta["columns"]
+        cols = cols.assign(Name=cols["ExplicitName"].fillna(cols["InferredName"]))
+        column_name = dict(zip(cols["ID"], cols["Name"]))
 
-    # Relationships between in-scope tables
-    fks = get_foreign_keys()
-    fks = fks[fks["from_table"].isin(tables) & fks["to_table"].isin(tables)]
-    inactive = {r.replace(" ", "") for r in cfg.get("inactive_relationships", [])}
-    relationships = []
-    for r in fks.itertuples():
-        text = f"{r.from_table}[{r.from_column}]->{r.to_table}[{r.to_column}]"
-        relationships.append({
-            "from": f"{r.from_table}[{r.from_column}]",
-            "to": f"{r.to_table}[{r.to_column}]",
-            "active": text not in inactive,
-        })
-
-    # Fact table = points to other tables, and no table points to it
-    referenced, referencing = set(fks["to_table"]), set(fks["from_table"])
-
-    cols = get_columns(schema, tables)
-    card_tables = []
-    for table in tables:
-        columns = []
-        for c in cols[cols["TABLE_NAME"] == table].itertuples():
-            name, dtype = c.COLUMN_NAME, c.DATA_TYPE
-            is_date_col = (table, name) == date_col
-            if dtype in SKIP_TYPES:
+        # Relationships between visible tables
+        relationships = []
+        for r in meta["relationships"].itertuples():
+            if r.FromTableID not in visible["ID"].values or r.ToTableID not in visible["ID"].values:
                 continue
-            if not is_date_col and any(k in name.lower() for k in excluded):
-                continue
-            col = {"name": name, "type": dtype}
-            if dtype in TEXT_TYPES:
-                values = sample_values(schema, table, name,
-                                       cfg["max_distinct_for_samples"], cfg["max_sample_values"])
-                if values:
-                    col["sample_values"] = values
-            columns.append(col)
-        card_tables.append({
-            "name": table,
-            "role": "fact" if table in referencing and table not in referenced else "dimension",
-            "columns": columns,
-        })
+            relationships.append({
+                "from": f"{table_name[r.FromTableID]}[{column_name[r.FromColumnID]}]",
+                "to": f"{table_name[r.ToTableID]}[{column_name[r.ToColumnID]}]",
+                "active": bool(r.IsActive),
+                "both_directions": r.CrossFilteringBehavior == 2,
+            })
+        from_tables = {r["from"].split("[")[0] for r in relationships}
+        to_tables = {r["to"].split("[")[0] for r in relationships}
+
+        date_table = None
+        card_tables = []
+        for t in visible.itertuples():
+            tcols = cols[(cols["TableID"] == t.ID) & (cols["Type"] != ROW_NUMBER_COLUMN)]
+            if t.DataCategory == "Time":
+                key = tcols[tcols["IsKey"].astype(bool)]
+                date_table = {"table": t.Name, "date_column": key["Name"].iloc[0] if len(key) else None}
+            kept = [c for c in tcols.itertuples()
+                    if (date_table and c.Name == date_table["date_column"] and t.Name == date_table["table"])
+                    or not any(k in c.Name.lower() for k in excluded)]
+            kept = [c for c in kept if c.ExplicitDataType != 17]  # binary (images)
+            text_cols = [c.Name for c in kept if c.ExplicitDataType == 2]
+            samples = sample_values(conn, t.Name, text_cols, cfg["max_distinct_for_samples"], cfg["max_sample_values"])
+            columns = []
+            for c in kept:
+                col = {"name": c.Name, "type": DATA_TYPES.get(c.ExplicitDataType, "other")}
+                if c.Name in samples:
+                    col["sample_values"] = samples[c.Name]
+                columns.append(col)
+            card_tables.append({
+                "name": t.Name,
+                "role": "fact" if t.Name in from_tables and t.Name not in to_tables else "dimension",
+                "columns": columns,
+            })
+
+        measures = [{"table": table_name[m.TableID], "name": m.Name, "expression": m.Expression}
+                    for m in meta["measures"].itertuples() if m.TableID in visible["ID"].values]
+    finally:
+        conn.Close()
 
     return {
-        "database": load_settings()["sql"]["database"],
-        "date_table": cfg["date_table"],
+        "model": cfg.get("name", "Power BI model"),
+        "date_table": date_table,
         "tables": card_tables,
         "relationships": relationships,
+        "measures": measures,
     }
 
 
 def card_to_text(card: dict) -> str:
     """Compact text version of the card, used inside the prompt."""
-    lines = [f"DATA MODEL: {card['database']}", ""]
+    lines = [f"DATA MODEL: {card['model']}", ""]
     for t in card["tables"]:
         lines.append(f"TABLE {t['name']} ({t['role']})")
         for c in t["columns"]:
@@ -118,15 +134,27 @@ def card_to_text(card: dict) -> str:
     lines.append("RELATIONSHIPS (many -> one):")
     for r in card["relationships"]:
         status = "active" if r["active"] else "INACTIVE (use USERELATIONSHIP)"
+        if r["both_directions"]:
+            status += ", filters in both directions"
         lines.append(f"  - {r['from']} -> {r['to']} [{status}]")
-    d = card["date_table"]
+    if card["measures"]:
+        lines.append("")
+        lines.append("MEASURES ALREADY IN THE MODEL:")
+        for m in card["measures"]:
+            lines.append(f"  - {m['table']}[{m['name']}] = {' '.join(m['expression'].split())}")
     lines.append("")
-    lines.append(f"DATE TABLE: {d['table']}[{d['date_column']}] (marked as date table)")
+    d = card["date_table"]
+    if d:
+        lines.append(f"DATE TABLE: {d['table']}[{d['date_column']}] (marked as date table)")
+    else:
+        lines.append("DATE TABLE: none marked as date table")
     return "\n".join(lines)
 
 
 if __name__ == "__main__":
     card = build_card()
+    if not card["date_table"]:
+        print("Warning: no table is marked as date table in the .pbix (time intelligence may give wrong results).\n")
     path("model_card_json").write_text(json.dumps(card, indent=2, ensure_ascii=False), encoding="utf-8")
     text = card_to_text(card)
     path("model_card_txt").write_text(text, encoding="utf-8")

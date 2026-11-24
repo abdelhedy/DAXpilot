@@ -1,0 +1,8 @@
+EVALUATE
+VAR TotalTax =
+    CALCULATE (
+        SUM ( FactInternetSales[TaxAmt] ),
+        DimDate[CalendarYear] = 2011
+    )
+RETURN
+    ROW ( "TotalTax", TotalTax )

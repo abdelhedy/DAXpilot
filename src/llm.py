@@ -21,7 +21,7 @@ def _client(cfg: dict) -> OpenAI:
 
 
 def chat(messages: list[dict]) -> dict:
-    """Returns {"text", "prompt_tokens", "completion_tokens", "latency_s", "model", "cached"}."""
+    """Returns {"text", "finish_reason", "prompt_tokens", "completion_tokens", "latency_s", "model", "cached"}."""
     cfg = load_settings()["llm"]
     payload = {
         "model": cfg["model"],
@@ -43,7 +43,13 @@ def chat(messages: list[dict]) -> dict:
             latency = time.perf_counter() - start
             break
         except (RateLimitError, APIConnectionError) as e:
-            wait = 10 * (attempt + 1)
+            if "per day" in str(e):  # daily quota: retrying now is useless, answers so far are cached
+                sys.exit(f"Daily quota of the LLM API reached, run again later (cached answers are kept).\n{e}")
+            # Wait as long as the API asks (Retry-After header), at least 10s more at each attempt,
+            # at most 2 minutes (token budgets refill gradually, the API often asks for too long)
+            response = getattr(e, "response", None)
+            retry_after = response.headers.get("retry-after") if response is not None else None
+            wait = min(max(10 * (attempt + 1), float(retry_after or 0) + 1), 120)
             print(f"  {type(e).__name__}, retrying in {wait}s...")
             time.sleep(wait)
     else:
@@ -52,6 +58,7 @@ def chat(messages: list[dict]) -> dict:
     usage = resp.usage
     data = {
         "text": resp.choices[0].message.content or "",
+        "finish_reason": resp.choices[0].finish_reason,
         "prompt_tokens": usage.prompt_tokens if usage else None,
         "completion_tokens": usage.completion_tokens if usage else None,
         "latency_s": round(latency, 2),

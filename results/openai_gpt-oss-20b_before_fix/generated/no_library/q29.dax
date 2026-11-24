@@ -1,0 +1,9 @@
+EVALUATE
+VAR Profit =
+    CALCULATE(
+        SUM(FactInternetSales[SalesAmount]) - SUM(FactInternetSales[TotalProductCost]),
+        DimDate[CalendarYear] = 2012,
+        DimSalesTerritory[SalesTerritoryGroup] = "NA"
+    )
+RETURN
+    ROW("Profit", Profit)

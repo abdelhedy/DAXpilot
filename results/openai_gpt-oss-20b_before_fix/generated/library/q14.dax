@@ -1,0 +1,11 @@
+DEFINE
+    MEASURE FactInternetSales[Margin %] =
+        DIVIDE(
+            SUM(FactInternetSales[SalesAmount]) - SUM(FactInternetSales[TotalProductCost]),
+            SUM(FactInternetSales[SalesAmount])
+        )
+EVALUATE
+ROW(
+    "Year", 2013,
+    "MarginRate", CALCULATE([FactInternetSales[Margin %]], DimDate[CalendarYear] = 2013)
+)

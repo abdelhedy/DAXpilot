@@ -1,0 +1,8 @@
+EVALUATE
+VAR Rev =
+    CALCULATE (
+        SUM ( FactInternetSales[SalesAmount] ),
+        DimDate[FiscalYear] = 2012
+    )
+RETURN
+    ROW ( "FiscalYear", 2012, "Revenue", Rev )

@@ -13,7 +13,8 @@ LLMs know DAX syntax, but not your data model. On a real model they invent table
 A deterministic, generic workflow (no table name is hard-coded in the Python code):
 
 ```
-Data model ──► 1. Model card (tables, columns, example values, relationships, active/inactive)
+Power BI ────► 1. Model card read from the .pbix (tables, columns, example values,
+  model           relationships active/inactive, date table, existing measures)
                         │
 Question ─────► 2. Prompt = model card (+ validated measures library)
                         │
@@ -40,12 +41,14 @@ data/model_card.*        structure of the model (generated)
 data/library.yaml        validated measures library
 data/questions.yaml      test set (question, level, reference SQL)
 data/gold/               correct results (generated from reference SQL)
-src/db.py                SQL Server connection
-src/extract_model.py     builds the model card
+src/db.py                SQL Server connection (reference results)
+src/pbi.py               connection to the model open in Power BI Desktop
+src/extract_model.py     builds the model card from the .pbix
 src/llm.py               LLM call (Groq or Ollama) with disk cache and retries
 src/prompts.py           prompt construction and answer parsing
 src/run_reference.py     runs the reference SQL
 src/generate_dax.py      generates the DAX queries
+src/run_dax.py           runs the DAX on the open Power BI model and scores it
 src/evaluate.py          computes the results table
 results/                 generated queries, logs, evaluation sheet, summary
 ```
@@ -63,19 +66,25 @@ copy .env.example .env        # then put your Groq key in .env
 
 Check `config/settings.yaml` (server name, ODBC driver version, model name).
 
-**Power BI model:** import the 8 tables from SQL Server (Import mode), check that `FactInternetSales[OrderDateKey] -> DimDate[DateKey]` is the active date relationship, mark `DimDate` as date table on `FullDateAlternateKey`, save the `.pbix`. Copy any other inactive relationship into `inactive_relationships` in the settings.
+**Power BI model:** import the 8 tables from SQL Server (Import mode), check that `FactInternetSales[OrderDateKey] -> DimDate[DateKey]` is the active date relationship, mark `DimDate` as date table on `FullDateAlternateKey`, save the `.pbix`. Keep it open in Power BI Desktop for steps 3 and 6: the model card is read from it, so relationships and the date table never need to be copied by hand.
 
 ## Run
 
 ```powershell
 python -m src.db                 # 1. test the SQL Server connection
 python -m src.llm --list-models  # 2. test the LLM key and pick a model
-python -m src.extract_model      # 3. build the model card
+python -m src.extract_model      # 3. build the model card from the open .pbix
 python -m src.run_reference      # 4. compute the correct results
 python -m src.generate_dax       # 5. generate the DAX queries (both configurations)
 ```
 
-6. Run each query of `results/generated/<config>/` in DAX Studio (or Power BI's DAX query view), compare with `data/gold/<id>.csv`, and fill in `runs` and `correct` (yes/no) in `results/evaluation.csv`. Refusals are scored automatically.
+Then open your `.pbix` in Power BI Desktop and run:
+
+```powershell
+python -m src.run_dax            # 6. run every generated query on the open model and score it
+```
+
+Each result is compared with `data/gold/<id>.csv` (column names, column order and row order are ignored, numbers are rounded to 2 decimals) and `runs`, `correct` and `notes` are filled in `results/evaluation.csv`. Refusals are scored too. Requires ADOMD.NET (installed with SQL Server tools or DAX Studio), path set in `dax.adomd_dir`.
 
 ```powershell
 python -m src.evaluate           # 7. results table -> results/summary.md
@@ -91,7 +100,7 @@ LLM answers are cached in `.cache/`: re-running costs no API quota.
 
 - AdventureWorks is a well-known public sample: LLMs may have seen it during training. The 2025 version of the data warehouse keeps the original sales dates.
 - DAX results are checked manually on a small test set.
-- The model card is built from SQL Server metadata. Inactive relationships come from the configuration, not yet from the Power BI model itself.
+- The model card describes the structure of the model, not business meaning: column descriptions and synonyms are not used yet.
 
 ## Next steps
 

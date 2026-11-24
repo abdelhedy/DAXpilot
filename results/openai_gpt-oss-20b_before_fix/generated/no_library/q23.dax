@@ -1,0 +1,9 @@
+EVALUATE
+VAR Revenue2012 = CALCULATE(SUM(FactInternetSales[SalesAmount]), DimDate[CalendarYear] = 2012)
+VAR Revenue2013 = CALCULATE(SUM(FactInternetSales[SalesAmount]), DimDate[CalendarYear] = 2013)
+VAR Growth = DIVIDE(Revenue2013 - Revenue2012, Revenue2012)
+RETURN
+UNION(
+    ROW("Year", 2012, "Revenue", Revenue2012, "Growth", BLANK()),
+    ROW("Year", 2013, "Revenue", Revenue2013, "Growth", Growth)
+)

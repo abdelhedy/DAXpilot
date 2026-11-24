@@ -12,19 +12,21 @@ llm:
   # Groq (cloud, fast). Run `python -m src.llm --list-models` to see available models.
   base_url: "https://api.groq.com/openai/v1"
   api_key_env: "NL2DAX_GROQ_API_KEY"
-  model: "llama-3.3-70b-versatile"
+  model: "openai/gpt-oss-20b"    # can be overridden with the NL2DAX_MODEL environment variable
   # Ollama (local, slow on CPU): uncomment these three lines instead
   # base_url: "http://localhost:11434/v1"
   # api_key_env: ""
   # model: "qwen2.5:3b"
   temperature: 0
-  max_tokens: 1500
+  max_tokens: 8000    # reasoning models (gpt-oss) think before answering: the thinking counts here
   pause_s: 3          # pause between calls, to respect rate limits
-  max_retries: 5
+  max_retries: 10      # rate limits (Groq free tier: 8,000 tokens per minute) can need several retries
 
 model:
-  schema: "dbo"
-  # The 8 tables imported in Power BI (scope of V1)
+  # The model card is read from the .pbix open in Power BI Desktop (python -m src.extract_model):
+  # tables, columns, relationships (active or not), date table and measures come from the model itself.
+  name: "AdventureWorksDW2025 - Internet sales"
+  # Optional: only describe these tables (leave empty to describe every visible table of the .pbix)
   tables:
     - FactInternetSales
     - DimDate
@@ -34,18 +36,18 @@ model:
     - DimCustomer
     - DimGeography
     - DimSalesTerritory
-  date_table:
-    table: DimDate
-    date_column: FullDateAlternateKey
-  # Copy here the relationships that are INACTIVE in your Power BI model view
-  inactive_relationships:
-    - "FactInternetSales[DueDateKey] -> DimDate[DateKey]"
-    - "FactInternetSales[ShipDateKey] -> DimDate[DateKey]"
   # Columns whose name contains one of these words are left out (saves tokens)
   exclude_column_keywords: [Spanish, French, Photo, Description, Label, Phone, AddressLine, Email]
   # Text columns with few distinct values get example values in the model card
   max_distinct_for_samples: 25
   max_sample_values: 12
+
+dax:
+  # Power BI Desktop model to run the generated queries on (python -m src.run_dax)
+  server: "auto"            # "auto" = the .pbix open in Power BI Desktop, or e.g. "localhost:51234"
+  adomd_dir: 'C:\Program Files\Microsoft.NET\ADOMD.NET\170'
+  decimals: 2               # numbers are compared after rounding
+  ignore_blank_rows: true   # rows with a blank value are hidden in Power BI visuals too
 
 paths:
   model_card_json: "data/model_card.json"
@@ -53,7 +55,10 @@ paths:
   library: "data/library.yaml"
   questions: "data/questions.yaml"
   gold_dir: "data/gold"
-  generated_dir: "results/generated"
-  generation_log: "results/generation_log.csv"
-  evaluation: "results/evaluation.csv"
-  summary: "results/summary.md"
+  # {run} = the LLM model name, so each model gets its own results folder
+  generated_dir: "results/{run}/generated"
+  actual_dir: "results/{run}/actual"
+  generation_log: "results/{run}/generation_log.csv"
+  evaluation: "results/{run}/evaluation.csv"
+  summary: "results/{run}/summary.md"
+  comparison: "results/comparison.md"

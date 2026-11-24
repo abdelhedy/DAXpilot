@@ -1,0 +1,10 @@
+EVALUATE
+SUMMARIZE(
+    CALCULATETABLE(
+        FactInternetSales,
+        DimDate[CalendarYear] = 2013,
+        DimProductCategory[EnglishProductCategoryName] = "Bikes"
+    ),
+    DimSalesTerritory[SalesTerritoryCountry],
+    "Revenue", SUM(FactInternetSales[SalesAmount])
+)

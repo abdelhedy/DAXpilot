@@ -1,0 +1,12 @@
+EVALUATE
+VAR Revenue =
+    CALCULATE(
+        SUM(FactInternetSales[SalesAmount]),
+        DATESBETWEEN(
+            DimDate[FullDateAlternateKey],
+            DATE(2013,1,1),
+            DATE(2013,6,30)
+        )
+    )
+RETURN
+    ROW("Revenue", Revenue)

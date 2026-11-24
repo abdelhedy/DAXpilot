@@ -1,0 +1,8 @@
+EVALUATE
+VAR TotalFreight =
+    CALCULATE (
+        SUM ( FactInternetSales[Freight] ),
+        DimDate[CalendarYear] = 2013
+    )
+RETURN
+    DATATABLE ( "TotalFreight", DOUBLE, {{ TotalFreight }} )

@@ -1,0 +1,6 @@
+EVALUATE
+SUMMARIZE(
+    FILTER(DimDate, DimDate[CalendarYear] = 2011),
+    DimDate[CalendarYear],
+    "TotalTax", CALCULATE(SUM(FactInternetSales[TaxAmt]))
+)

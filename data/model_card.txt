@@ -1,138 +1,138 @@
-DATA MODEL: AdventureWorksDW2025
+DATA MODEL: AdventureWorksDW2025 - Internet sales
 
 TABLE FactInternetSales (fact)
-  - ProductKey (int)
-  - OrderDateKey (int)
-  - DueDateKey (int)
-  - ShipDateKey (int)
-  - CustomerKey (int)
-  - PromotionKey (int)
-  - CurrencyKey (int)
-  - SalesTerritoryKey (int)
-  - SalesOrderNumber (nvarchar)
-  - SalesOrderLineNumber (tinyint)
-  - RevisionNumber (tinyint)
-  - OrderQuantity (smallint)
-  - UnitPrice (money)
-  - ExtendedAmount (money)
-  - UnitPriceDiscountPct (float)
-  - DiscountAmount (float)
-  - ProductStandardCost (money)
-  - TotalProductCost (money)
-  - SalesAmount (money)
-  - TaxAmt (money)
-  - Freight (money)
-  - CarrierTrackingNumber (nvarchar)
-  - CustomerPONumber (nvarchar)
-  - OrderDate (datetime)
-  - DueDate (datetime)
-  - ShipDate (datetime)
+  - ProductKey (integer)
+  - OrderDateKey (integer)
+  - DueDateKey (integer)
+  - ShipDateKey (integer)
+  - CustomerKey (integer)
+  - PromotionKey (integer)
+  - CurrencyKey (integer)
+  - SalesTerritoryKey (integer)
+  - SalesOrderNumber (text)
+  - SalesOrderLineNumber (integer)
+  - RevisionNumber (integer)
+  - OrderQuantity (integer)
+  - UnitPrice (fixed decimal)
+  - ExtendedAmount (fixed decimal)
+  - UnitPriceDiscountPct (decimal)
+  - DiscountAmount (decimal)
+  - ProductStandardCost (fixed decimal)
+  - TotalProductCost (fixed decimal)
+  - SalesAmount (fixed decimal)
+  - TaxAmt (fixed decimal)
+  - Freight (fixed decimal)
+  - CarrierTrackingNumber (text)
+  - CustomerPONumber (text)
+  - OrderDate (date)
+  - DueDate (date)
+  - ShipDate (date)
 
 TABLE DimDate (dimension)
-  - DateKey (int)
+  - DateKey (integer)
   - FullDateAlternateKey (date)
-  - DayNumberOfWeek (tinyint)
-  - EnglishDayNameOfWeek (nvarchar) values: Friday, Monday, Saturday, Sunday, Thursday, Tuesday, Wednesday
-  - DayNumberOfMonth (tinyint)
-  - DayNumberOfYear (smallint)
-  - WeekNumberOfYear (tinyint)
-  - EnglishMonthName (nvarchar) values: April, August, December, February, January, July, June, March, May, November, October, September
-  - MonthNumberOfYear (tinyint)
-  - CalendarQuarter (tinyint)
-  - CalendarYear (smallint)
-  - CalendarSemester (tinyint)
-  - FiscalQuarter (tinyint)
-  - FiscalYear (smallint)
-  - FiscalSemester (tinyint)
+  - DayNumberOfWeek (integer)
+  - EnglishDayNameOfWeek (text) values: Friday, Monday, Saturday, Sunday, Thursday, Tuesday, Wednesday
+  - DayNumberOfMonth (integer)
+  - DayNumberOfYear (integer)
+  - WeekNumberOfYear (integer)
+  - EnglishMonthName (text) values: April, August, December, February, January, July, June, March, May, November, October, September
+  - MonthNumberOfYear (integer)
+  - CalendarQuarter (integer)
+  - CalendarYear (integer)
+  - CalendarSemester (integer)
+  - FiscalQuarter (integer)
+  - FiscalYear (integer)
+  - FiscalSemester (integer)
 
 TABLE DimProduct (dimension)
-  - ProductKey (int)
-  - ProductAlternateKey (nvarchar)
-  - ProductSubcategoryKey (int)
-  - WeightUnitMeasureCode (nchar) values: G  , LB 
-  - SizeUnitMeasureCode (nchar) values: CM 
-  - EnglishProductName (nvarchar)
-  - StandardCost (money)
-  - FinishedGoodsFlag (bit)
-  - Color (nvarchar) values: Black, Blue, Grey, Multi, NA, Red, Silver, Silver/Black, White, Yellow
-  - SafetyStockLevel (smallint)
-  - ReorderPoint (smallint)
-  - ListPrice (money)
-  - Size (nvarchar) values: 38, 40, 42, 44, 46, 48, 50, 52, 54, 56, 58, 60
-  - SizeRange (nvarchar) values: 38-40 CM, 42-46 CM, 48-52 CM, 54-58 CM, 60-62 CM, 70, L, M, NA, S, XL
-  - Weight (float)
-  - DaysToManufacture (int)
-  - ProductLine (nchar) values: M , R , S , T 
-  - DealerPrice (money)
-  - Class (nchar) values: H , L , M 
-  - Style (nchar) values: M , U , W 
-  - ModelName (nvarchar)
-  - StartDate (datetime)
-  - EndDate (datetime)
-  - Status (nvarchar) values: Current
-
-TABLE DimProductSubcategory (dimension)
-  - ProductSubcategoryKey (int)
-  - ProductSubcategoryAlternateKey (int)
-  - EnglishProductSubcategoryName (nvarchar)
-  - ProductCategoryKey (int)
+  - ProductKey (integer)
+  - ProductAlternateKey (text)
+  - ProductSubcategoryKey (integer)
+  - WeightUnitMeasureCode (text) values: G, LB
+  - SizeUnitMeasureCode (text) values: CM
+  - EnglishProductName (text)
+  - StandardCost (fixed decimal)
+  - FinishedGoodsFlag (boolean)
+  - Color (text) values: Black, Blue, Grey, Multi, NA, Red, Silver, Silver/Black, White, Yellow
+  - SafetyStockLevel (integer)
+  - ReorderPoint (integer)
+  - ListPrice (fixed decimal)
+  - Size (text) values: 38, 40, 42, 44, 46, 48, 50, 52, 54, 56, 58, 60
+  - SizeRange (text) values: 38-40 CM, 42-46 CM, 48-52 CM, 54-58 CM, 60-62 CM, 70, L, M, NA, S, XL
+  - Weight (decimal)
+  - DaysToManufacture (integer)
+  - ProductLine (text) values: M, R, S, T
+  - DealerPrice (fixed decimal)
+  - Class (text) values: H, L, M
+  - Style (text) values: M, U, W
+  - ModelName (text)
+  - StartDate (date)
+  - EndDate (date)
+  - Status (text) values: Current
 
 TABLE DimProductCategory (dimension)
-  - ProductCategoryKey (int)
-  - ProductCategoryAlternateKey (int)
-  - EnglishProductCategoryName (nvarchar) values: Accessories, Bikes, Clothing, Components
+  - ProductCategoryKey (integer)
+  - ProductCategoryAlternateKey (integer)
+  - EnglishProductCategoryName (text) values: Accessories, Bikes, Clothing, Components
+
+TABLE DimProductSubcategory (dimension)
+  - ProductSubcategoryKey (integer)
+  - ProductSubcategoryAlternateKey (integer)
+  - EnglishProductSubcategoryName (text)
+  - ProductCategoryKey (integer)
 
 TABLE DimCustomer (dimension)
-  - CustomerKey (int)
-  - GeographyKey (int)
-  - CustomerAlternateKey (nvarchar)
-  - Title (nvarchar) values: Mr., Mrs., Ms, Ms., Sr.
-  - FirstName (nvarchar)
-  - MiddleName (nvarchar)
-  - LastName (nvarchar)
-  - NameStyle (bit)
+  - CustomerKey (integer)
+  - GeographyKey (integer)
+  - CustomerAlternateKey (text)
+  - Title (text) values: Mr., Mrs., Ms, Ms., Sr.
+  - FirstName (text)
+  - MiddleName (text)
+  - LastName (text)
+  - NameStyle (boolean)
   - BirthDate (date)
-  - MaritalStatus (nchar) values: M, S
-  - Suffix (nvarchar) values: Jr.
-  - Gender (nvarchar) values: F, M
-  - YearlyIncome (money)
-  - TotalChildren (tinyint)
-  - NumberChildrenAtHome (tinyint)
-  - EnglishEducation (nvarchar) values: Bachelors, Graduate Degree, High School, Partial College, Partial High School
-  - EnglishOccupation (nvarchar) values: Clerical, Management, Manual, Professional, Skilled Manual
-  - HouseOwnerFlag (nchar) values: 0, 1
-  - NumberCarsOwned (tinyint)
+  - MaritalStatus (text) values: M, S
+  - Suffix (text) values: Jr.
+  - Gender (text) values: F, M
+  - YearlyIncome (fixed decimal)
+  - TotalChildren (integer)
+  - NumberChildrenAtHome (integer)
+  - EnglishEducation (text) values: Bachelors, Graduate Degree, High School, Partial College, Partial High School
+  - EnglishOccupation (text) values: Clerical, Management, Manual, Professional, Skilled Manual
+  - HouseOwnerFlag (text) values: 0, 1
+  - NumberCarsOwned (integer)
   - DateFirstPurchase (date)
-  - CommuteDistance (nvarchar) values: 0-1 Miles, 10+ Miles, 1-2 Miles, 2-5 Miles, 5-10 Miles
+  - CommuteDistance (text) values: 0-1 Miles, 10+ Miles, 1-2 Miles, 2-5 Miles, 5-10 Miles
 
 TABLE DimGeography (dimension)
-  - GeographyKey (int)
-  - City (nvarchar)
-  - StateProvinceCode (nvarchar)
-  - StateProvinceName (nvarchar)
-  - CountryRegionCode (nvarchar) values: AU, CA, DE, FR, GB, US
-  - EnglishCountryRegionName (nvarchar) values: Australia, Canada, France, Germany, United Kingdom, United States
-  - PostalCode (nvarchar)
-  - SalesTerritoryKey (int)
-  - IpAddressLocator (nvarchar)
+  - GeographyKey (integer)
+  - City (text)
+  - StateProvinceCode (text)
+  - StateProvinceName (text)
+  - CountryRegionCode (text) values: AU, CA, DE, FR, GB, US
+  - EnglishCountryRegionName (text) values: Australia, Canada, France, Germany, United Kingdom, United States
+  - PostalCode (text)
+  - SalesTerritoryKey (integer)
+  - IpAddressLocator (text)
 
 TABLE DimSalesTerritory (dimension)
-  - SalesTerritoryKey (int)
-  - SalesTerritoryAlternateKey (int)
-  - SalesTerritoryRegion (nvarchar) values: Australia, Canada, Central, France, Germany, NA, Northeast, Northwest, Southeast, Southwest, United Kingdom
-  - SalesTerritoryCountry (nvarchar) values: Australia, Canada, France, Germany, NA, United Kingdom, United States
-  - SalesTerritoryGroup (nvarchar) values: Europe, NA, North America, Pacific
+  - SalesTerritoryKey (integer)
+  - SalesTerritoryAlternateKey (integer)
+  - SalesTerritoryRegion (text) values: Australia, Canada, Central, France, Germany, NA, Northeast, Northwest, Southeast, Southwest, United Kingdom
+  - SalesTerritoryCountry (text) values: Australia, Canada, France, Germany, NA, United Kingdom, United States
+  - SalesTerritoryGroup (text) values: Europe, NA, North America, Pacific
 
 RELATIONSHIPS (many -> one):
-  - DimCustomer[GeographyKey] -> DimGeography[GeographyKey] [active]
-  - FactInternetSales[ProductKey] -> DimProduct[ProductKey] [active]
-  - DimProductSubcategory[ProductCategoryKey] -> DimProductCategory[ProductCategoryKey] [active]
-  - DimProduct[ProductSubcategoryKey] -> DimProductSubcategory[ProductSubcategoryKey] [active]
-  - DimGeography[SalesTerritoryKey] -> DimSalesTerritory[SalesTerritoryKey] [active]
-  - FactInternetSales[SalesTerritoryKey] -> DimSalesTerritory[SalesTerritoryKey] [active]
-  - FactInternetSales[ShipDateKey] -> DimDate[DateKey] [INACTIVE (use USERELATIONSHIP)]
+  - FactInternetSales[CustomerKey] -> DimCustomer[CustomerKey] [active]
   - FactInternetSales[DueDateKey] -> DimDate[DateKey] [INACTIVE (use USERELATIONSHIP)]
   - FactInternetSales[OrderDateKey] -> DimDate[DateKey] [active]
-  - FactInternetSales[CustomerKey] -> DimCustomer[CustomerKey] [active]
+  - FactInternetSales[ShipDateKey] -> DimDate[DateKey] [INACTIVE (use USERELATIONSHIP)]
+  - FactInternetSales[ProductKey] -> DimProduct[ProductKey] [active]
+  - FactInternetSales[SalesTerritoryKey] -> DimSalesTerritory[SalesTerritoryKey] [active]
+  - DimProduct[ProductSubcategoryKey] -> DimProductSubcategory[ProductSubcategoryKey] [active]
+  - DimProductSubcategory[ProductCategoryKey] -> DimProductCategory[ProductCategoryKey] [active]
+  - DimCustomer[GeographyKey] -> DimGeography[GeographyKey] [active]
+  - DimGeography[SalesTerritoryKey] -> DimSalesTerritory[SalesTerritoryKey] [INACTIVE (use USERELATIONSHIP)]
 
 DATE TABLE: DimDate[FullDateAlternateKey] (marked as date table)

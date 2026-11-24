@@ -1,0 +1,144 @@
+
+==================== openai/gpt-oss-20b ====================
+q01 [no_library] -> dax (1.13s, cached)
+q01 [library] -> dax (0.63s, cached)
+q02 [no_library] -> dax (0.93s, cached)
+q02 [library] -> dax (0.92s, cached)
+q03 [no_library] -> dax (0.73s, cached)
+q03 [library] -> dax (14.54s, cached)
+q04 [no_library] -> dax (1.06s, cached)
+q04 [library] -> dax (18.63s, cached)
+q05 [no_library] -> dax (0.53s, cached)
+q05 [library] -> dax (1.31s, cached)
+q06 [no_library] -> dax (19.0s, cached)
+q06 [library] -> cannot_answer (12.22s, cached)
+q07 [no_library] -> dax (13.97s, cached)
+q07 [library] -> dax (16.7s, cached)
+q08 [no_library] -> dax (0.9s, cached)
+q08 [library] -> dax (0.55s, cached)
+q09 [no_library] -> dax (1.04s, cached)
+q09 [library] -> dax (1.25s, cached)
+q10 [no_library] -> dax (1.12s, cached)
+q10 [library] -> dax (8.26s, cached)
+q11 [no_library] -> dax (12.16s, cached)
+q11 [library] -> dax (6.95s, cached)
+q12 [no_library] -> dax (0.78s, cached)
+q12 [library] -> dax (0.59s, cached)
+q13 [no_library] -> dax (1.03s, cached)
+q13 [library] -> dax (2.95s, cached)
+q14 [no_library] -> dax (2.29s, cached)
+q14 [library] -> dax (19.15s, cached)
+q15 [no_library] -> dax (1.46s, cached)
+q15 [library] -> dax (0.69s, cached)
+q16 [no_library] -> dax (1.3s, cached)
+q16 [library] -> dax (1.96s, cached)
+q17 [no_library] -> dax (11.11s, cached)
+q17 [library] -> dax (7.14s, cached)
+q18 [no_library] -> dax (0.96s, cached)
+q18 [library] -> dax (0.94s, cached)
+q19 [no_library] -> dax (16.26s, cached)
+q19 [library] -> dax (6.01s, cached)
+q20 [no_library] -> dax (15.18s, cached)
+q20 [library] -> dax (8.97s, cached)
+q21 [no_library] -> dax (2.58s, cached)
+q21 [library] -> dax (10.51s, cached)
+q22 [no_library] -> dax (17.04s, cached)
+q22 [library] -> dax (4.43s, cached)
+q23 [no_library] -> dax (7.76s, cached)
+q23 [library] -> dax (7.19s, cached)
+q24 [no_library] -> dax (0.68s, cached)
+q24 [library] -> dax (1.3s, cached)
+q25 [no_library] -> dax (15.97s, cached)
+q25 [library] -> dax (5.03s, cached)
+q26 [no_library] -> dax (1.47s, cached)
+q26 [library] -> cannot_answer (24.56s, cached)
+q27 [no_library] -> dax (33.99s, cached)
+q27 [library] -> dax (7.06s, cached)
+q28 [no_library] -> cannot_answer (0.57s, cached)
+q28 [library] -> cannot_answer (4.46s, cached)
+q29 [no_library] -> dax (5.78s, cached)
+q29 [library] -> cannot_answer (47.66s, cached)
+q30 [no_library] -> cannot_answer (0.38s, cached)
+  RateLimitError, retrying in 118.0s...
+q30 [library] -> cannot_answer (0.55s)
+
+Evaluation sheet: E:\3eme SD\nl2dax\results\openai_gpt-oss-20b\evaluation.csv  (fill in 'runs' and 'correct' with yes/no)
+Connected to Power BI model on localhost:59623
+
+q01 [library] -> CORRECT  
+q01 [no_library] -> CORRECT  
+q02 [library] -> ERROR  The end of the input was reached.
+q02 [no_library] -> CORRECT  
+q03 [library] -> CORRECT  1 blank row(s) ignored
+q03 [no_library] -> CORRECT  
+q04 [library] -> ERROR  Query (7, 5) La fonction SUMMARIZECOLUMNS attend un nom de colonne comme argument numéro 4.
+q04 [no_library] -> CORRECT  
+q05 [library] -> CORRECT  
+q05 [no_library] -> CORRECT  
+q06 [no_library] -> WRONG  should have refused
+q07 [library] -> CORRECT  
+q07 [no_library] -> CORRECT  
+q08 [library] -> CORRECT  5 blank row(s) ignored
+q08 [no_library] -> CORRECT  
+q09 [library] -> CORRECT  1 blank row(s) ignored
+q09 [no_library] -> CORRECT  
+q10 [library] -> CORRECT  
+q10 [no_library] -> ERROR  Query (8, 5) Le tuple à l'index '1' dans la définition de table de la fonction DATATABLE n'a pas d'expression de constante dans la colonne à l'index '1'.
+q11 [library] -> CORRECT  
+q11 [no_library] -> CORRECT  
+q12 [library] -> CORRECT  
+q12 [no_library] -> CORRECT  
+q13 [library] -> CORRECT  
+q13 [no_library] -> WRONG  2 column(s) instead of 1
+q14 [library] -> ERROR  Query (10, 29) Impossible de déterminer la valeur de 'FactInternetSales[Margin %], DimDate[CalendarYear'. La colonne n'existe pas ou il n'y a pas de ligne pour cette colonne actuellement.
+q14 [no_library] -> WRONG  2 column(s) instead of 1
+q15 [library] -> CORRECT  
+q15 [no_library] -> ERROR  Query (4, 35) Désolé, nous ne pouvons pas déterminer une valeur unique pour la colonne 'CalendarYear' dans la table 'DimDate'. Cela peut se produire lorsqu'une formule de mesure ou de fonction fait ré
+q16 [library] -> WRONG  3 column(s) instead of 2
+q16 [no_library] -> CORRECT  
+q17 [library] -> CORRECT  
+q17 [no_library] -> CORRECT  
+q18 [library] -> CORRECT  
+q18 [no_library] -> WRONG  2 column(s) instead of 1
+q19 [library] -> CORRECT  
+q19 [no_library] -> ERROR  Query (2, 1) The syntax for 'RETURN' is incorrect. (EVALUATE
+q20 [library] -> CORRECT  
+q20 [no_library] -> CORRECT  
+q21 [library] -> ERROR  Query (7, 5) La fonction SUMMARIZECOLUMNS attend un nom de colonne comme argument numéro 4.
+q21 [no_library] -> CORRECT  
+q22 [library] -> CORRECT  
+q22 [no_library] -> CORRECT  
+q23 [library] -> CORRECT  
+q23 [no_library] -> WRONG  3 column(s) instead of 1
+q24 [library] -> CORRECT  
+q24 [no_library] -> CORRECT  
+q25 [library] -> CORRECT  
+q25 [no_library] -> CORRECT  
+q26 [no_library] -> CORRECT  
+q27 [library] -> CORRECT  
+q27 [no_library] -> CORRECT  
+q29 [no_library] -> WRONG  should have refused
+
+Evaluation sheet updated: E:\3eme SD\nl2dax\results\openai_gpt-oss-20b\evaluation.csv
+Next: python -m src.evaluate
+## Results
+
+| Configuration   | Overall correct   | DAX runs    | DAX correct   | Correct refusals   |   Avg prompt tokens |   Avg latency (s) |
+|:----------------|:------------------|:------------|:--------------|:-------------------|--------------------:|------------------:|
+| library         | 80% (24/30)       | 81% (21/26) | 77% (20/26)   | 100% (4/4)         |                2431 |              8.1  |
+| no_library      | 70% (21/30)       | 88% (23/26) | 73% (19/26)   | 50% (2/4)          |                1784 |              6.31 |
+
+## Correct by level
+
+| level   | library   | no_library   |
+|:--------|:----------|:-------------|
+| medium  | 60%       | 60%          |
+| simple  | 90%       | 80%          |
+| tricky  | 90%       | 70%          |
+
+## Model comparison
+
+| Model              | Configuration   | Overall correct   | DAX runs    | DAX correct   |   Avg prompt tokens |   Avg latency (s) |
+|:-------------------|:----------------|:------------------|:------------|:--------------|--------------------:|------------------:|
+| openai/gpt-oss-20b | library         | 80% (24/30)       | 81% (21/26) | 77% (20/26)   |                2431 |              8.1  |
+| openai/gpt-oss-20b | no_library      | 70% (21/30)       | 88% (23/26) | 73% (19/26)   |                1784 |              6.31 |

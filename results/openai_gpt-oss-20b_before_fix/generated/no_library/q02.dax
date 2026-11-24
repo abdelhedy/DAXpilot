@@ -1,0 +1,5 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    DimProductCategory[EnglishProductCategoryName],
+    "UnitsSold", SUM(FactInternetSales[OrderQuantity])
+)

@@ -1,0 +1,9 @@
+DEFINE
+  MEASURE FactInternetSales[Revenue] = SUM(FactInternetSales[SalesAmount])
+
+EVALUATE
+  SUMMARIZE(
+    DimCustomer,
+    DimCustomer[Gender],
+    "Revenue", [Revenue]
+  )
