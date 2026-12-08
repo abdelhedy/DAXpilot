@@ -39,7 +39,8 @@ nlp:
   top_k_columns: 15             # columns kept in the prompt after schema linking
   top_k_measures: 4             # library measures kept in the prompt
   rrf_k: 60                     # Reciprocal Rank Fusion constant
-  rrf_mode: static              # static (0.25/0.75 dense-prior), static_equal (0.50/0.50), or adaptive_2b
+  rrf_mode: static_equal        # static_equal (0.50/0.50), static (rrf_weights below) or adaptive_2b (MLP router):
+                                # adaptive_2b ties static_equal end to end but adds the router; see the README
   rrf_weights: [0.25, 0.75]     # [w_sparse, w_dense] used when rrf_mode is "static"
   fuzzy_threshold: 90           # 0-100, rapidfuzz ratio needed to link a word to a column value
   min_value_length: 3           # shorter sample values ("M", "NA") are too ambiguous to link

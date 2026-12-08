@@ -74,37 +74,67 @@ The gold answers are read automatically from each question's reference SQL.
 ## Project structure
 
 ```
-config/settings.yaml     everything specific to the warehouse and the LLM
-data/model_card*.*       structure of the model, one per scope (generated)
-data/library.yaml        validated measures library (also the business glossary of measures)
-data/glossary.yaml       business concepts no column name says (salesperson, headcount...)
-data/questions.yaml      test set (question, level, reference SQL)
-data/questions_full.yaml extra questions for the full model, each with its trap
-data/gold/               correct results (generated from reference SQL)
-docs/                    screenshots of the web interface
-src/db.py                SQL Server connection (reference results)
-src/pbi.py               connection to the model open in Power BI Desktop
-src/extract_model.py     builds the model card from the .pbix
-src/llm.py               LLM call (Groq or Ollama) with disk cache and retries
-src/prompts.py           prompt construction and JSON answer parsing
-src/run_reference.py     runs the reference SQL
-src/nlp/text.py          spaCy pipeline, lemmas, identifier splitting
-src/nlp/entities.py      question frame (years, dates, ranking, date role, linked values)
-src/nlp/lexical_features.py  stateless 6-D normalized lexical feature extractor f_lex(q)
-src/nlp/adaptive_router.py   Track 2B MLP router predicting per-query RRF weights (<0.5 ms CPU)
-src/nlp/schema_linking.py  hybrid retrieval of columns and measures (BM25 + embeddings + weighted RRF)
-src/nlp/evaluate_nlp.py  evaluates the NLP layer against the reference SQL
-app.py                   web interface (Streamlit): text or voice question -> DAX -> result
-src/speech.py            speech recognition with Whisper (Groq API)
-src/assistant.py         answers one question (used by app.py)
-src/pipeline.py          NLP -> prompt -> LLM -> Power BI -> self-correction -> score
-src/scoring.py           compares a DAX result with the gold result
-src/evaluate.py          results tables
-src/benchmark.py         runs the pipeline for several LLMs and compares them
-scripts/                 synthetic router pair generator, 5-fold CV trainer, and RRF ablation benchmark
-models/                  trained Track 2B router checkpoint (adaptive_rrf_router.pt)
-tests/                   unit and integration tests for Adaptive RRF and pipeline flags
-results/                 generated queries, traces, evaluation sheet, summaries, ablation reports
+DAXpilot/
+├── README.md                       # this file
+├── GUIDE_INTERFACE_FR.md           # how to launch and use the web interface (French)
+├── DAXpilot_architecture.pdf       # architecture diagram
+├── requirements.txt                # Python dependencies
+├── .env.example                    # Groq API key, to copy into .env
+├── app.py                          # web interface (Streamlit): text or voice question -> DAX -> result
+├── .streamlit/config.toml          # look of the web interface
+│
+├── config/
+│   └── settings.yaml               # everything specific to the warehouse, the LLM and the experiments
+│
+├── data/
+│   ├── model_card.json / .txt      # structure of the model, Internet scope (generated from the .pbix)
+│   ├── model_card_full.json / .txt # same for the full model (26 tables)
+│   ├── library.yaml                # validated measures library (also the glossary of measures)
+│   ├── glossary.yaml               # business concepts no column name says (salesperson, headcount...)
+│   ├── questions.yaml              # test set: 30 questions with level and reference SQL
+│   ├── questions_full.yaml         # 39 extra questions for the full model, each with its trap
+│   ├── gold/                       # correct results, computed from the reference SQL
+│   └── synthetic_router_train.jsonl  # 480 synthetic questions to train the adaptive RRF router
+│
+├── src/
+│   ├── config.py                   # settings, paths, scope (internet / full)
+│   ├── db.py                       # SQL Server connection (reference results)
+│   ├── pbi.py                      # connection to the model open in Power BI Desktop (ADOMD.NET)
+│   ├── extract_model.py            # builds the model card from the .pbix
+│   ├── run_reference.py            # runs the reference SQL -> data/gold/
+│   ├── llm.py                      # LLM call (Groq or Ollama), disk cache, retries
+│   ├── prompts.py                  # prompt construction and JSON answer parsing
+│   ├── pipeline.py                 # NLP -> prompt -> LLM -> Power BI -> self-correction -> score
+│   ├── scoring.py                  # compares a DAX result with the gold result
+│   ├── evaluate.py                 # results tables -> results/<model>/summary.md
+│   ├── benchmark.py                # runs the pipeline for several LLMs and compares them
+│   ├── assistant.py                # answers one question (used by app.py)
+│   ├── speech.py                   # speech recognition and translation with Whisper (Groq)
+│   └── nlp/
+│       ├── text.py                 # spaCy pipeline, lemmas, identifier splitting
+│       ├── entities.py             # question frame: years, dates, ranking, date role, values, concepts
+│       ├── schema_linking.py       # columns and measures: BM25 + embeddings + weighted RRF, main fact table
+│       ├── lexical_features.py     # 6 lexical features of a question (input of the router)
+│       ├── adaptive_router.py      # small MLP that predicts the RRF weights per question
+│       └── evaluate_nlp.py         # evaluates the NLP layer against the reference SQL (no LLM)
+│
+├── scripts/
+│   ├── generate_synthetic_router_pairs.py  # builds the router training set
+│   ├── train_rrf_router.py                 # 5-fold cross-validation and training of the router
+│   └── eval_ablation_adaptive_rrf.py       # compares the RRF variants
+├── models/
+│   └── adaptive_rrf_router.pt      # trained router
+├── tests/
+│   └── test_adaptive_rrf.py        # tests of the RRF variants and pipeline options
+├── docs/                           # screenshots of the web interface
+│
+└── results/
+    ├── nlp_evaluation.md           # NLP layer, Internet scope
+    ├── nlp_evaluation_full.md      # NLP layer, full model
+    ├── ablation_adaptive_rrf.md    # RRF ablation study
+    ├── openai_gpt-oss-20b/         # end-to-end run, Internet scope: queries, traces, evaluation, summary
+    ├── openai_gpt-oss-20b_full/    # end-to-end run, full model
+    └── run_*.txt, log.txt          # console logs of the runs
 ```
 
 ## Setup (Windows)
@@ -200,15 +230,53 @@ found in the question, the 15 columns kept by schema linking and the library mea
 
 ### NLP layer alone (`python -m src.nlp.evaluate_nlp`, no LLM)
 
-| Schema linking                                | Recall@5 | Recall@15 |
-|-----------------------------------------------|----------|-----------|
-| BM25 on lemmas                                | 34%      | 42%       |
-| Dense embeddings (`bge-small-en-v1.5`)        | 42%      | 62%       |
-| Hybrid RRF — equal weights (`0.50 / 0.50`)    | 41%      | 59%       |
-| Hybrid RRF — dense-prior default (`0.25 / 0.75`) | **44%** | **62%** |
-| Hybrid + question frame + glossary expansion  | **85%**  | **98%**   |
+Recall@15 = share of the columns a question needs that are in the 15 columns given to the LLM.
+Default fusion: RRF with equal weights (`rrf_mode: static_equal`), chosen after comparing the three modes below.
+
+| | Internet scope | Full scope |
+|---|---|---|
+| Model | 8 tables, 1 fact, 108 columns | 26 tables, 10 facts, 271 columns |
+| Answerable questions | 26 | 63 |
+| Recall@15, BM25 on lemmas | 42% | 40% |
+| Recall@15, dense embeddings (`bge-small-en-v1.5`) | 62% | 49% |
+| Recall@15, hybrid RRF, equal weights 0.50 / 0.50 (**default**) | 59% | 57% |
+| Recall@15, hybrid RRF, dense prior 0.25 / 0.75 | 62% | 55% |
+| Recall@15, hybrid RRF, adaptive MLP router | 58% | 53% |
+| **Recall@15, hybrid + question frame + glossary** | **100%** | **99%** |
+| Questions with every needed column in the prompt | 100% | 97% |
+| Filter values found / no spurious value | 100% / 100% | 98% / 100% |
+| Main fact table | - (one fact) | 100% |
+| Years / fiscal flag / date role | 100% each | 100% each |
+| Model card + library in the prompt | ~1,900 → ~550 tokens (-71%) | ~4,300 → ~530 tokens (-88%) |
+
+Choice of the fusion mode, with the question frame and glossary (what the LLM actually receives):
+
+| Mode | Full model: recall@15 / every column / main fact | Internet model | Extra time |
+|------|--------------------------------------------------|----------------|------------|
+| `static` (0.25 / 0.75) | 98% / 94% / 98% | 100% | none |
+| `static_equal` (0.50 / 0.50) | **99% / 97% / 100%** | 100% | none |
+| `adaptive_2b` (MLP router) | **99%** / 95% / **100%** | 100% | +0.3 ms per question, +2.8 s to load PyTorch and the router on a cold start |
+
+The router ties equal weights but needs a trained model and PyTorch at start-up, so equal weights are
+the default; the router stays available with `--rrf-mode adaptive_2b`.
 
 Details: `results/nlp_evaluation.md` and `results/nlp_evaluation_full.md`.
+
+Lessons:
+- Retrieval alone gets worse as the model grows (dense recall 62% → 49%), and fails anyway on
+  business words: column names (`SalesAmount`) do not share words with "revenue". What closes the gap
+  is domain knowledge: the values found in the question, the measures library and the glossary.
+- The best fusion weights depend on the model: the dense prior wins on retrieval alone on the Internet
+  model (62% vs 59%), equal weights win on the full model (57% vs 55%). Once the question frame and
+  glossary are added, the differences shrink to one or two questions out of 63.
+- The model tripled, the prompt did not grow: schema linking is what makes a large model usable with
+  a small context window (Groq's free tier allows 8,000 tokens per minute).
+- The full model showed problems the small one hid, now fixed: "revenue", "customers", "units" were
+  linked as *values* (`DimAccount[AccountType] = 'Revenue'`...) in about 19 of 26 questions, and the
+  date hints mixed Internet and reseller sales. A word that names a table or column is no longer read
+  as a value, and only the main fact table's date roles are shown.
+- These numbers are measured on the questions the library and glossary were written for, so they are
+  optimistic.
 
 ### Hybrid Retrieval & Adaptive RRF Ablation ([results/ablation_adaptive_rrf.md](results/ablation_adaptive_rrf.md))
 
@@ -220,12 +288,12 @@ To investigate whether per-query learned RRF routing beats static fusion without
 
 | Fusion Method | Mean `[w_sp, w_dn]` | Raw R@5 | Raw R@15 | Full Pipeline R@15 | CPU Latency |
 |---------------|---------------------|---------|----------|--------------------|-------------|
-| `B0`: Static Equal RRF (`--rrf-mode static_equal`) | `[0.50, 0.50]` | 41.03% | 59.29% | 98.08% (25/26) | 0.000 ms |
-| **`B1`: Static Dense-Prior (`--rrf-mode static`, default)** | **`[0.25, 0.75]`** | **43.59%** | **62.50%** | **98.08% (25/26)** | **0.000 ms** |
+| `B0`: Static Equal RRF (`--rrf-mode static_equal`, default) | `[0.50, 0.50]` | 41.03% | 59.29% | 98.08% (25/26) | 0.000 ms |
+| **`B1`: Static Dense-Prior (`--rrf-mode static`)** | **`[0.25, 0.75]`** | **43.59%** | **62.50%** | **98.08% (25/26)** | **0.000 ms** |
 | `A2a`: Track 2A Z-Score / Entropy Heuristic | `[0.70, 0.30]` | 35.90% | 45.51% | 98.08% (25/26) | 0.211 ms |
 | `A2b`: Track 2B MLP Router (`--rrf-mode adaptive_2b`) | `[0.48, 0.52]` | 39.10% | 58.33% | 98.08% (25/26) | 0.471 ms |
 
-- **Key Empirical Finding:** `A2b` substantially outperforms zero-parameter score-distribution weighting (`A2a`: `58.33%` vs. `45.51%` Raw R@15) and improves `Direct` R@5 (`48.1% -> 51.9%`). However, across DAXpilot's 117-item BI schema, **92% (24/26)** of queries have a vocabulary gap between business terms (*"revenue"*, *"margin rate"*) and physical SQL columns (`SalesAmount`, `TotalProductCost`), while year digits (`2013`) and glossary words (*"margin"*) still trigger lexical features on abstract KPI queries. Consequently, **`B1` (`0.25 / 0.75` Dense-Prior Static RRF)** wins raw schema retrieval (**43.59% R@5 / 62.50% R@15** at zero overhead, beating both single retrievers) and is set as the production default (`--rrf-mode static`). Once `forced(frame)` + glossary expansion run, `B0`, `B1`, and `A2b` all converge to **98.08% R@15**. Track 2B remains lazily loaded and CLI-selectable (`python -m src.pipeline --rrf-mode adaptive_2b`) for ablation and unstructured/open-domain corpora, logging `rrf_mode` and `rrf_weights` in each query trace JSON.
+- **Key Empirical Finding:** `A2b` substantially outperforms zero-parameter score-distribution weighting (`A2a`: `58.33%` vs. `45.51%` Raw R@15) and improves `Direct` R@5 (`48.1% -> 51.9%`). However, across DAXpilot's 117-item BI schema, **92% (24/26)** of queries have a vocabulary gap between business terms (*"revenue"*, *"margin rate"*) and physical SQL columns (`SalesAmount`, `TotalProductCost`), while year digits (`2013`) and glossary words (*"margin"*) still trigger lexical features on abstract KPI queries. Consequently, **`B1` (`0.25 / 0.75` Dense-Prior Static RRF)** wins raw schema retrieval (**43.59% R@5 / 62.50% R@15** at zero overhead, beating both single retrievers) and was the default on the Internet model; on the full model equal weights do better, so `static_equal` is now the default (see the table above). Once `forced(frame)` + glossary expansion run, `B0`, `B1`, and `A2b` all converge to **98.08% R@15**. Track 2B remains lazily loaded and CLI-selectable (`python -m src.pipeline --rrf-mode adaptive_2b`) for ablation and unstructured/open-domain corpora, logging `rrf_mode` and `rrf_weights` in each query trace JSON.
 
 ### End-to-end (pipeline)
 
@@ -265,15 +333,14 @@ these same questions, so `nlp_retry` is measured on questions it was tuned on.
 
 ## Limitations
 
-- AdventureWorks is a well-known public sample: LLMs may have seen it during training. The 2025 version of the data warehouse keeps the original sales dates.
-- The test set is small (30 questions), so a difference of one or two questions between experiments is not significant.
+- The test sets are small (30 questions on the Internet model, 69 on the full model), so a difference of
+  one or two questions between experiments is not significant.
 - The model card describes the structure of the model; business meaning comes only from the measures
   library and a small hand-written glossary.
 - The full-model end-to-end run is partial, and the questions it covers were used to tune the glossary.
 
 ## Next steps
 
-- Finish the full-model run on all 69 questions, then on questions written after the glossary was frozen.
 - Generalisation: same code on a second warehouse (e.g. Contoso), without code changes.
 - Fine-tuned BERT classifier to route out-of-model questions before any LLM call.
 - French versions of the test set, to measure the translation step of the interface.

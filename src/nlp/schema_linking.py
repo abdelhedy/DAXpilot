@@ -275,14 +275,26 @@ class SchemaIndex:
             )
         else:
             raise ValueError(f"Unknown retrieval method: {method}")
-        boost = self.forced(frame) + self.expanded(ranking) if frame is not None else []
+        fact = self.main_fact(question, frame, ranking) if frame is not None else None
+        boost = self.forced(frame, question, fact) + self.expanded(ranking, fact) if frame is not None else []
         order = list(dict.fromkeys(boost + ranking))
         columns = [self.items[i]["ref"] for i in order if self.items[i]["kind"] == "column"]
-        measures = [self.items[i]["ref"] for i in order if self.items[i]["kind"] == "measure"]
+        if fact:
+            # the main fact needs at least one value column ("budget" -> FactFinance[Amount])
+            def is_value(ref):
+                return ref.startswith(fact + "[") and not ref.endswith("Key]")
+            if not any(is_value(c) for c in columns[: self.cfg["top_k_columns"]]):
+                best = next((c for c in columns if is_value(c)), None)
+                if best:
+                    columns.remove(best)
+                    columns.insert(0, best)
+        measures = [self.items[i]["ref"] for i in order
+                    if self.items[i]["kind"] == "measure" and self.measure_fits(i, fact)]
         return {
             "columns": columns[: self.cfg["top_k_columns"]],
             "measures": measures[: self.cfg["top_k_measures"]],
             "column_ranking": columns,
+            "main_fact": fact,
             "rrf_mode": active_mode if method == "hybrid" else method,
             "rrf_weights": [round(applied_weights[0], 6), round(applied_weights[1], 6)],
         }
@@ -309,8 +321,9 @@ if __name__ == "__main__":
     parser.add_argument(
         "--rrf-mode",
         choices=VALID_RRF_MODES,
-        default="static",
-        help="Hybrid RRF fusion mode: 'static' (0.25/0.75 dense-prior), 'static_equal' (0.50/0.50), or 'adaptive_2b'.",
+        default=None,
+        help="Hybrid RRF fusion mode (default: nlp.rrf_mode in settings): 'static_equal' (0.50/0.50), "
+             "'static' (nlp.rrf_weights) or 'adaptive_2b'.",
     )
     cli_args = parser.parse_args()
 

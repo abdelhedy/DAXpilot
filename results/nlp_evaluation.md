@@ -9,8 +9,8 @@ Gold information is read from the reference SQL. Embedding model: `BAAI/bge-smal
 |:-----------------------------------|:-----------|:------------|
 | BM25 (lemmas)                      | 34%        | 42%         |
 | Dense (embeddings)                 | 42%        | 62%         |
-| Hybrid (RRF)                       | 44%        | 62%         |
-| Hybrid + question frame + glossary | -          | 98%         |
+| Hybrid (RRF)                       | 41%        | 59%         |
+| Hybrid + question frame + glossary | -          | 100%        |
 
 ### Question frame
 
@@ -26,7 +26,7 @@ Gold information is read from the reference SQL. Embedding model: `BAAI/bge-smal
 
 ### Prompt size
 
-Model card + library: 1898 tokens on average (~ chars/4) in full, 674 after schema linking (-64%).
+Model card + library: 1904 tokens on average (~ chars/4) in full, 551 after schema linking (-71%).
 
 ### Questions with a miss
 
