@@ -1,0 +1,6 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    DimReseller[BusinessType],
+    TREATAS({2012}, DimDate[CalendarYear]),
+    "Revenue", SUM(FactResellerSales[SalesAmount])
+)

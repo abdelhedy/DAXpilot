@@ -1,0 +1,44 @@
+{
+  "question": "What was the average euro exchange rate in 2012?",
+  "config": "nlp_retry",
+  "nlp": {
+    "linked_columns": [
+      "DimCurrency[CurrencyName]",
+      "DimDate[DayNumberOfYear]",
+      "DimDate[WeekNumberOfYear]",
+      "DimDate[MonthNumberOfYear]",
+      "DimDate[CalendarYear]",
+      "DimDate[FullDateAlternateKey]",
+      "FactCurrencyRate[AverageRate]",
+      "FactCurrencyRate[EndOfDayRate]",
+      "FactCurrencyRate[CurrencyKey]",
+      "FactCurrencyRate[Date]",
+      "FactCurrencyRate[DateKey]",
+      "FactInternetSales[CurrencyKey]",
+      "FactInternetSales[UnitPrice]",
+      "FactInternetSales[SalesAmount]",
+      "FactInternetSales[TotalProductCost]"
+    ],
+    "linked_measures": [],
+    "frame": "QUESTION ANALYSIS (automatic NLP pre-processing; use it, but trust the model if they disagree):\n- Main fact table (schema linking): FactCurrencyRate; also retrieved: FactInternetSales, use them only if the question needs them\n- Year(s): 2012 (calendar year)\n- Value \"euro\" = 'EURO' in DimCurrency[CurrencyName]\n- Calculation: average, ratio (a rate, not an amount)"
+  },
+  "steps": [
+    {
+      "attempt": 1,
+      "output_type": "dax",
+      "plan": "Calculate average of FactCurrencyRate[AverageRate] filtered by DimCurrency[CurrencyName] = \"EURO\" and DimDate[CalendarYear] = 2012",
+      "content": "EVALUATE\nVAR Result =\n    CALCULATE (\n        AVERAGE ( FactCurrencyRate[AverageRate] ),\n        DimCurrency[CurrencyName] = \"EURO\",\n        DimDate[CalendarYear] = 2012\n    )\nRETURN\n    ROW ( \"AverageEuroRate2012\", Result )",
+      "power_bi": "1 row(s)"
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a Power BI expert. You write DAX queries against the data model described below.\n\nRules:\n- Use only the tables and columns of the model, with their exact names.\n- Write ONE DAX query (optional DEFINE block, then EVALUATE) that returns a table answering the question.\n- Return only the columns the question asks for.\n- Text filter values must match the listed values exactly.\n- An INACTIVE relationship is only used if you activate it with USERELATIONSHIP inside CALCULATE or CALCULATETABLE.\n- In SUMMARIZECOLUMNS, a filter argument must be a table (e.g. TREATAS({2013}, DimDate[CalendarYear])),\n  never a boolean expression such as DimDate[CalendarYear] = 2013.\n- If the question cannot be answered with this model, or is too ambiguous, refuse.\n\nAnswer with a JSON object only, no other text:\n{\"plan\": \"one or two sentences: measure, filters, grouping, date relationship to use\",\n  \"status\": \"answer\" or \"cannot_answer\",\n  \"dax\": \"the DAX query (empty string when refusing)\",\n  \"reason\": \"why you refuse (empty string when answering)\"}\n\nDATA MODEL: AdventureWorksDW2025 - full model\n\n(Only the columns most relevant to this question are listed.)\n\nTABLE FactInternetSales (fact)\n  - OrderDateKey (integer)\n  - DueDateKey (integer)\n  - ShipDateKey (integer)\n  - CurrencyKey (integer)\n  - UnitPrice (fixed decimal)\n  - TotalProductCost (fixed decimal)\n  - SalesAmount (fixed decimal)\n\nTABLE DimDate (dimension)\n  - DateKey (integer)\n  - FullDateAlternateKey (date)\n  - DayNumberOfYear (integer)\n  - WeekNumberOfYear (integer)\n  - MonthNumberOfYear (integer)\n  - CalendarYear (integer)\n\nTABLE DimCurrency (dimension)\n  - CurrencyKey (integer)\n  - CurrencyName (text)\n\nTABLE FactCurrencyRate (fact)\n  - CurrencyKey (integer)\n  - DateKey (integer)\n  - AverageRate (decimal)\n  - EndOfDayRate (decimal)\n  - Date (date)\n\nRELATIONSHIPS (many -> one):\n  - FactInternetSales[DueDateKey] -> DimDate[DateKey] [INACTIVE (use USERELATIONSHIP)]\n  - FactInternetSales[OrderDateKey] -> DimDate[DateKey] [active]\n  - FactInternetSales[ShipDateKey] -> DimDate[DateKey] [INACTIVE (use USERELATIONSHIP)]\n  - FactCurrencyRate[CurrencyKey] -> DimCurrency[CurrencyKey] [active]\n  - FactInternetSales[CurrencyKey] -> DimCurrency[CurrencyKey] [active]\n  - FactCurrencyRate[DateKey] -> DimDate[DateKey] [active]\n\nDATE TABLE: DimDate[FullDateAlternateKey] (marked as date table)"
+    },
+    {
+      "role": "user",
+      "content": "Question: What was the average euro exchange rate in 2012?\n\nQUESTION ANALYSIS (automatic NLP pre-processing; use it, but trust the model if they disagree):\n- Main fact table (schema linking): FactCurrencyRate; also retrieved: FactInternetSales, use them only if the question needs them\n- Year(s): 2012 (calendar year)\n- Value \"euro\" = 'EURO' in DimCurrency[CurrencyName]\n- Calculation: average, ratio (a rate, not an amount)"
+    }
+  ]
+}

@@ -3,14 +3,14 @@
 python -m src.run_reference
 Output: data/gold/<question_id>.csv
 """
-from src.config import load_yaml, path
+from src.config import load_questions, load_yaml, path
 from src.db import query
 
 
 def main():
     gold_dir = path("gold_dir")
     gold_dir.mkdir(parents=True, exist_ok=True)
-    for q in load_yaml("questions"):
+    for q in load_questions():
         if q["expected"] != "answer":
             print(f"{q['id']}: expected to be refused, no reference result")
             continue

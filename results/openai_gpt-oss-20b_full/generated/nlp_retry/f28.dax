@@ -1,0 +1,15 @@
+EVALUATE
+VAR SalesByEmployee =
+    SUMMARIZECOLUMNS(
+        DimEmployee[EmployeeKey],
+        DimEmployee[FirstName],
+        DimEmployee[LastName],
+        TREATAS({2013}, DimDate[CalendarYear]),
+        "SalesAmount", CALCULATE(SUM(FactResellerSales[SalesAmount])),
+        "SalesQuota", CALCULATE(SUM(FactSalesQuota[SalesAmountQuota])),
+        "Difference", CALCULATE(SUM(FactResellerSales[SalesAmount])) - CALCULATE(SUM(FactSalesQuota[SalesAmountQuota]))
+    )
+VAR TopEmployee =
+    TOPN(1, SalesByEmployee, [Difference], DESC)
+RETURN
+SELECTCOLUMNS(TopEmployee, "FirstName", [FirstName], "LastName", [LastName])

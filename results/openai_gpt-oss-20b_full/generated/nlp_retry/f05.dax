@@ -1,0 +1,1 @@
+EVALUATE ROW("Revenue", CALCULATE(SUM(FactResellerSales[SalesAmount]), USERELATIONSHIP(FactResellerSales[ShipDateKey], DimDate[DateKey]), DimDate[CalendarYear] = 2013))

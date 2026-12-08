@@ -1,0 +1,1 @@
+EVALUATE ROW("TotalSalesQuota", CALCULATE(SUM(FactSalesQuota[SalesAmountQuota]), FILTER(FactSalesQuota, FactSalesQuota[CalendarYear] = 2013)))

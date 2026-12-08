@@ -1,4 +1,4 @@
-﻿# ---------------------------------------------------------------
+# ---------------------------------------------------------------
 # Everything specific to one warehouse or one LLM lives here.
 # The Python code itself contains no table or column names.
 # ---------------------------------------------------------------
@@ -70,15 +70,23 @@ model:
       name: "AdventureWorksDW2025 - full model"
       tables: []   # empty = every visible table
   # Columns whose name contains one of these words are left out (saves tokens)
-  exclude_column_keywords: [Spanish, French, Photo, Description, Label, Phone, AddressLine, Email]
+  exclude_column_keywords: [Spanish, French, Photo, Label, Phone, AddressLine, Email,
+                            EnglishDescription, ChineseDescription, ArabicDescription, HebrewDescription,
+                            ThaiDescription, GermanDescription, JapaneseDescription, TurkishDescription,
+                            ProductDescription]
   # Text columns with few distinct values get example values in the model card
   max_distinct_for_samples: 25
   max_sample_values: 12
+  # Text columns with up to this many values get all of them in the card JSON (not in the prompt):
+  # the NLP layer links question words to them ("euro" -> DimCurrency[CurrencyName] = 'EURO')
+  value_index_max_distinct: 300
+  # ... except identifiers and people's names, whose values look like ordinary words too often
+  value_index_exclude_keywords: [FirstName, LastName, MiddleName, LoginID, Emergency, AlternateKey, NationalID, Code]
 
 dax:
   # Power BI Desktop model to run the generated queries on (python -m src.pipeline)
   server: "auto"            # "auto" = the .pbix open in Power BI Desktop, or e.g. "localhost:51234"
-  adomd_dir: 'C:\Program Files\Microsoft.NET\ADOMD.NET\160'
+  adomd_dir: auto           # "auto" = newest version in C:\Program Files\Microsoft.NET\ADOMD.NET (160, 170...), or a folder
   rel_tol: 0.0001           # numbers match within 0.01% ...
   abs_tol: 0.000001         # ... absolute floor only for values near 0 (a cent-level floor would accept wrong ratios)
   ignore_blank_rows: true   # rows with a blank value are hidden in Power BI visuals too
@@ -87,6 +95,7 @@ paths:
   model_card_json: "data/model_card{scope}.json"
   model_card_txt: "data/model_card{scope}.txt"
   library: "data/library.yaml"
+  glossary: "data/glossary.yaml"
   questions: "data/questions.yaml"
   gold_dir: "data/gold"
   # {run} = the LLM model name (+ "_full" for the full scope), so each model and scope gets its own folder

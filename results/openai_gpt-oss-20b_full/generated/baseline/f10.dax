@@ -1,0 +1,9 @@
+EVALUATE
+VAR AvgRate =
+    CALCULATE(
+        AVERAGE(FactCurrencyRate[AverageRate]),
+        DimCurrency[CurrencyName] = "Euro",
+        TREATAS({2012}, DimDate[CalendarYear])
+    )
+RETURN
+    ROW("AverageRate", AvgRate)

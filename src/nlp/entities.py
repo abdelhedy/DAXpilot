@@ -62,7 +62,7 @@ def _value_index(card: dict, min_len: int) -> dict[str, list[str]]:
     index = {}
     for t in card["tables"]:
         for c in t["columns"]:
-            for v in c.get("sample_values", []):
+            for v in c.get("value_index") or c.get("sample_values", []):
                 if len(v) < min_len or v.replace(".", "").isdigit():
                     continue
                 index.setdefault(v.lower(), []).append(f"{t['name']}[{c['name']}]")
@@ -88,15 +88,18 @@ def _link_values(doc, index: dict, threshold: int, skip: list[tuple[int, int]] =
     for n in range(4, 0, -1):
         for i in range(len(words) - n + 1):
             span = words[i:i + n]
-            if any(t.i in used for t in span) or all(t.is_stop for t in span) or span[0].like_num:
+            if any(t.i in used for t in span) or span[0].is_stop or span[-1].is_stop or span[0].like_num:
                 continue
-            if n == 1 and span[0].lemma_.lower() in schema_words:
+            # a schema word is a column, not a value... unless a cue says it is a value ("because of the price")
+            prev = " ".join(t.lower_ for t in doc[max(span[0].i - 3, 0):span[0].i])
+            if n == 1 and span[0].lemma_.lower() in schema_words and \
+                    not re.search(r"\b(because of( the)?|reason( is)?)$", prev):
                 continue
             surface = " ".join(t.text.lower() for t in span)
             lemma = " ".join(t.lemma_.lower() for t in span)
             best, score = None, 0
             for value in index:
-                if value in (surface, lemma):
+                if value in (surface, lemma) or (n == 1 and value.endswith("s") and value[:-1] == lemma):
                     best, score = value, 100
                     break
                 if len(value) >= 5 and abs(len(value) - len(surface)) <= 3:
@@ -179,7 +182,24 @@ def extract(question: str, card: dict) -> dict:
                               _schema_words(card)),
         "group_by": _group_by(doc),
         "cues": cues,
+        "concepts": _concepts(lemma_set, card),
     }
+
+
+def _concepts(lemma_set: set[str], card: dict) -> list[dict]:
+    """Glossary concepts named by the question ("salesperson" -> employee name columns)."""
+    glossary = path("glossary")
+    if not glossary.exists():
+        return []
+    import yaml
+
+    known = {f"{t['name']}[{c['name']}]" for t in card["tables"] for c in t["columns"]}
+    found = []
+    for entry in yaml.safe_load(glossary.read_text(encoding="utf-8")) or []:
+        columns = [c for c in entry["columns"] if c in known]
+        if columns and any(set(lemmas(term)) <= lemma_set for term in entry["terms"]):
+            found.append({"columns": columns, "hint": entry["hint"]})
+    return found
 
 
 def predicted_roles(frame: dict, card: dict) -> set[str]:
@@ -198,32 +218,26 @@ def predicted_roles(frame: dict, card: dict) -> set[str]:
     return roles
 
 
-def main_fact(card: dict, columns: list[str] | None) -> str | None:
-    """With several fact tables, the one whose columns schema linking ranked highest.
-
-    Each retrieved column votes for its table with weight 1 / rank (as in reciprocal rank fusion),
-    so a few top-ranked columns beat many low-ranked ones ("margin rate" -> FactInternetSales,
-    not the exchange *rate* columns of FactCurrencyRate)."""
-    facts = [t["name"] for t in card["tables"] if t["role"] == "fact"]
-    if len(facts) < 2 or not columns:
-        return None
-    score = {}
-    for rank, c in enumerate(columns, 1):
-        t = c.split("[")[0]
-        if t in facts:
-            score[t] = score.get(t, 0) + 1 / rank
-    return max(score, key=score.get) if score else None
+def parent_child(card: dict, table: str) -> tuple[str, str] | None:
+    """(key, parent key) of a parent-child hierarchy table: DimAccount -> (AccountKey, ParentAccountKey)."""
+    t = next((t for t in card["tables"] if t["name"] == table), None)
+    names = {c["name"] for c in t["columns"]} if t else set()
+    for c in names:
+        if c.startswith("Parent") and c.endswith("Key") and c.removeprefix("Parent") in names:
+            return c.removeprefix("Parent"), c
+    return None
 
 
-def frame_to_text(frame: dict, card: dict, columns: list[str] | None = None) -> str:
+def frame_to_text(frame: dict, card: dict, columns: list[str] | None = None, fact: str | None = None) -> str:
     """The frame as hints for the prompt. Empty string when nothing was found.
-    columns: the columns kept by schema linking; with several fact tables they tell which one
-    the question is about, and only that table's date roles are shown."""
+    columns, fact: the columns kept by schema linking and the main fact table it chose (models with
+    several fact tables); only that table's date roles are shown."""
     lines = []
-    fact = main_fact(card, columns)
+    facts = {t["name"] for t in card["tables"] if t["role"] == "fact"}
+    if len(facts) < 2:
+        fact = None
     if fact:
-        others = sorted({c.split("[")[0] for c in columns} - {fact} &
-                        {t["name"] for t in card["tables"] if t["role"] == "fact"})
+        others = sorted({c.split("[")[0] for c in columns or []} - {fact} & facts)
         lines.append(f"- Main fact table (schema linking): {fact}"
                      + (f"; also retrieved: {', '.join(others)}, use them only if the question needs them"
                         if others else ""))
@@ -260,7 +274,18 @@ def frame_to_text(frame: dict, card: dict, columns: list[str] | None = None) -> 
     for v in frame["values"]:
         cols = v["columns"]
         where = cols[0] if len(cols) == 1 else ", ".join(cols) + " (choose the one that fits the meaning)"
-        lines.append(f"- Value \"{v['text']}\" = '{_original_case(v['value'], card)}' in {where}")
+        value = _original_case(v['value'], card)
+        lines.append(f"- Value \"{v['text']}\" = '{value}' in {where}")
+        for col in cols:
+            table = col.split("[")[0]
+            pc = parent_child(card, table)
+            if pc:
+                key, parent = (f"{table}[{k}]" for k in pc)
+                lines.append(f"  {table} is a parent-child hierarchy: '{value}' may be a parent whose amounts are "
+                             f"on its children. Filter the row AND its children: VAR k = LOOKUPVALUE({key}, {col}, "
+                             f"\"{value}\") and the filter FILTER(ALL({table}), {key} = k || {parent} = k)")
+    for c in frame.get("concepts", []):
+        lines.append(f"- {c['hint']}")
     if frame["group_by"]:
         lines.append(f"- Group by: {', '.join(frame['group_by'])}")
     if frame["cues"]:
@@ -274,7 +299,7 @@ def frame_to_text(frame: dict, card: dict, columns: list[str] | None = None) -> 
 def _original_case(value: str, card: dict) -> str:
     for t in card["tables"]:
         for c in t["columns"]:
-            for v in c.get("sample_values", []):
+            for v in c.get("value_index") or c.get("sample_values", []):
                 if v.lower() == value:
                     return v
     return value

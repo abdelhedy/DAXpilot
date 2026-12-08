@@ -1,0 +1,12 @@
+# Business concepts that no column name says, for the NLP layer (src/nlp/entities.py).
+# A concept is detected when all the lemmas of one of its terms are in the question; its columns are
+# then forced into the prompt and its hint is added to the question analysis.
+# Entries whose columns are not in the current model card are ignored.
+
+- terms: [salesperson, sales person, sales rep, sales representative, seller]
+  columns: ["DimEmployee[FirstName]", "DimEmployee[LastName]", "FactResellerSales[EmployeeKey]"]
+  hint: Salespeople are employees (DimEmployee); reseller sales and sales quotas point to them through EmployeeKey. Show FirstName and LastName.
+
+- terms: [employee, staff, headcount]
+  columns: ["DimEmployee[Status]", "DimEmployee[EmployeeKey]"]
+  hint: DimEmployee keeps history (an employee can have several rows); count the current ones only, DimEmployee[Status] = "Current".

@@ -1,0 +1,1 @@
+EVALUATE SUMMARIZECOLUMNS("TotalSalesQuota", CALCULATE(SUM(FactSalesQuota[SalesAmountQuota]), FactSalesQuota[CalendarYear] = 2013))

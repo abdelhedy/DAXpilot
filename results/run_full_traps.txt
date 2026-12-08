@@ -1,0 +1,51 @@
+Connected to Power BI model on localhost:49716
+
+q06 [baseline] -> dax, CORRECT  
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|##########| 199/199 [00:00<00:00, 2518.64it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+q06 [nlp_retry] -> dax, CORRECT  
+q28 [baseline] -> dax, WRONG  1 expected row(s) missing, e.g. (('n', 48610.0),); 1 unexpected row(s), e.g. (('n', 96370.0),)
+  JSON mode rejected (Error code: 400 - Failed to validate JSON. Please adjust your prompt. See 'faile...), retrying without it
+q28 [nlp_retry] -> dax, WRONG  3 attempts; 1 blank row(s) ignored; 0 row(s) instead of 1; 1 expected row(s) missing, e.g. (('n', 48
+q29 [baseline] -> dax, CORRECT  
+q29 [nlp_retry] -> dax, CORRECT  
+q30 [baseline] -> dax, CORRECT  
+q30 [nlp_retry] -> dax, WRONG  1 expected row(s) missing, e.g. (('n', 290.0),); 1 unexpected row(s), e.g. (('n', 296.0),)
+f01 [baseline] -> dax, WRONG  error: Query (5, 5) La fonction SUMMARIZECOLUMNS attend un nom de colonne comme argument numéro 4.
+f01 [nlp_retry] -> dax, CORRECT  
+f02 [baseline] -> dax, CORRECT  
+f02 [nlp_retry] -> dax, CORRECT  
+f03 [baseline] -> dax, CORRECT  
+f03 [nlp_retry] -> dax, CORRECT  
+f04 [baseline] -> dax, WRONG  error: Query (8, 9) La fonction SUMMARIZECOLUMNS attend un nom de colonne comme argument numéro 6.
+f04 [nlp_retry] -> cannot_answer, WRONG  refused: The data model does not contain a salesperson dimension or any column that identifies indiv
+f05 [baseline] -> dax, CORRECT  
+f05 [nlp_retry] -> dax, CORRECT  
+f06 [baseline] -> dax, CORRECT  
+f06 [nlp_retry] -> dax, CORRECT  
+  RateLimitError, retrying in 10s...
+f07 [baseline] -> dax, CORRECT  
+f07 [nlp_retry] -> cannot_answer, WRONG  refused: The model does not provide a column indicating the reason for purchase (e.g., price) in Fac
+f08 [baseline] -> dax, CORRECT  
+f08 [nlp_retry] -> dax, CORRECT  
+  RateLimitError, retrying in 10s...
+f09 [baseline] -> dax, CORRECT  
+f09 [nlp_retry] -> dax, CORRECT  
+f10 [baseline] -> dax, CORRECT  
+f10 [nlp_retry] -> dax, CORRECT  
+f11 [baseline] -> dax, CORRECT  
+f11 [nlp_retry] -> dax, CORRECT  
+f12 [baseline] -> cannot_answer, WRONG  refused: The model does not provide a dimension or column that identifies travel expenses, so the qu
+f12 [nlp_retry] -> dax, WRONG  3 attempts; 1 blank row(s) ignored; 0 row(s) instead of 1; 1 expected row(s) missing, e.g. (('n', 30
+  RateLimitError, retrying in 10s...
+f13 [baseline] -> dax, CORRECT  
+f13 [nlp_retry] -> dax, CORRECT  
+f14 [baseline] -> cannot_answer, CORRECT  refused: The data model does not contain a table that records returned units (e.g., FactInternetRetu
+f14 [nlp_retry] -> cannot_answer, CORRECT  refused: The data model does not contain a fact table or columns that record returned units, so the 
+f15 [baseline] -> cannot_answer, CORRECT  refused: The data model does not contain a table or column that records website visits, so the quest
+f15 [nlp_retry] -> cannot_answer, CORRECT  refused: The data model does not contain any table or column that records website visits, so the que
+f16 [baseline] -> dax, WRONG  should have refused
+f16 [nlp_retry] -> cannot_answer, CORRECT  refused: The data model does not contain any dimension or column that identifies competitors, so mar
+
+Evaluation sheet: E:\3eme SD\nl2dax\results\openai_gpt-oss-20b_full\evaluation.csv
+Next: python -m src.evaluate

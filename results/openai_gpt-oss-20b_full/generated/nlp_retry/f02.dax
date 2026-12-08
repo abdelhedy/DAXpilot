@@ -1,0 +1,1 @@
+EVALUATE ROW("CombinedRevenue", CALCULATE(SUM(FactInternetSales[SalesAmount]), TREATAS({2013}, DimDate[CalendarYear])) + CALCULATE(SUM(FactResellerSales[SalesAmount]), TREATAS({2013}, DimDate[CalendarYear])))

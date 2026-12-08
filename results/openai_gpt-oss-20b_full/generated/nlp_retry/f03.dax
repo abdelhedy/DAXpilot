@@ -1,0 +1,8 @@
+EVALUATE
+VAR ResellerCount =
+    CALCULATE(
+        DISTINCTCOUNT(FactResellerSales[ResellerKey]),
+        DimDate[CalendarYear] = 2013
+    )
+RETURN
+    ROW("ResellerCount", ResellerCount)

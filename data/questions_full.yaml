@@ -1,0 +1,525 @@
+# Extra questions for the full model (scope "full", NL2DAX_SCOPE=full).
+# They are added to data/questions.yaml; a question with the same id replaces the original one.
+# Each question sets a trap ("trap:"), so a wrong answer tells which skill failed:
+#   table   -> the right fact table among 10 (Internet vs Reseller sales, finance, quota...)
+#   column  -> a column that looks right but is not (CalendarYear of the quota table, AnnualRevenue...)
+#   path    -> a relationship that is inactive, many-to-many (sales reasons) or a hierarchy (accounts)
+#   data    -> the rows themselves are tricky (an employee appears several times: slowly changing dimension)
+#   refuse  -> plausible but not in the model: the correct behaviour is to refuse
+
+# ---------------------------------------------------------------
+# The four questions that had to be refused on the Internet-only model are answerable now.
+# ---------------------------------------------------------------
+
+- id: q06
+  level: simple
+  question: What was the total reseller revenue in 2013?
+  trap: "table (FactResellerSales, not FactInternetSales, whose measures are in the library)"
+  expected: answer
+  reference_sql: |
+    SELECT SUM(f.SalesAmount) AS revenue
+    FROM FactResellerSales f
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    WHERE d.CalendarYear = 2013;
+
+- id: q28
+  level: tricky
+  question: What was the marketing budget in 2011?
+  trap: "path (account hierarchy - 'Marketing' has no rows of its own, its amounts are on its child accounts) + value (Budget scenario; budgets only exist for 2010-2011)"
+  expected: answer
+  reference_sql: |
+    SELECT SUM(f.Amount) AS budget
+    FROM FactFinance f
+    JOIN DimAccount a ON f.AccountKey = a.AccountKey
+    JOIN DimAccount p ON a.ParentAccountKey = p.AccountKey
+    JOIN DimScenario s ON f.ScenarioKey = s.ScenarioKey
+    JOIN DimDate d ON f.DateKey = d.DateKey
+    WHERE p.AccountDescription = 'Marketing' AND s.ScenarioName = 'Budget' AND d.CalendarYear = 2011;
+
+- id: q29
+  level: tricky
+  question: What was the profit made on reseller sales in 2012?
+  trap: "table (reseller fact) + definition (profit = sales amount - total product cost)"
+  expected: answer
+  reference_sql: |
+    SELECT SUM(f.SalesAmount - f.TotalProductCost) AS profit
+    FROM FactResellerSales f
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    WHERE d.CalendarYear = 2012;
+
+- id: q30
+  level: tricky
+  question: How many employees does the company have?
+  trap: "data (DimEmployee keeps the history of 6 employees: 296 rows for 290 people; count the current rows)"
+  expected: answer
+  reference_sql: |
+    SELECT COUNT(*) AS employees
+    FROM DimEmployee e
+    WHERE e.Status = 'Current';
+
+# ---------------------------------------------------------------
+# New questions on the other fact tables
+# ---------------------------------------------------------------
+
+- id: f01
+  level: simple
+  question: How much revenue did each reseller business type generate in 2012?
+  trap: "table (reseller fact, grouped by a column of DimReseller)"
+  expected: answer
+  reference_sql: |
+    SELECT r.BusinessType AS business_type, SUM(f.SalesAmount) AS revenue
+    FROM FactResellerSales f
+    JOIN DimReseller r ON f.ResellerKey = r.ResellerKey
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    WHERE d.CalendarYear = 2012
+    GROUP BY r.BusinessType
+    ORDER BY business_type;
+
+- id: f02
+  level: medium
+  question: What was the combined revenue of internet and reseller sales in 2013?
+  trap: "table (two fact tables in one query, each filtered by its own order date)"
+  expected: answer
+  reference_sql: |
+    SELECT (SELECT SUM(f.SalesAmount) FROM FactInternetSales f JOIN DimDate d ON f.OrderDateKey = d.DateKey
+            WHERE d.CalendarYear = 2013)
+         + (SELECT SUM(r.SalesAmount) FROM FactResellerSales r JOIN DimDate d2 ON r.OrderDateKey = d2.DateKey
+            WHERE d2.CalendarYear = 2013) AS revenue;
+
+- id: f03
+  level: medium
+  question: How many resellers placed at least one order in 2013?
+  trap: "column (distinct ResellerKey of the fact table, not the number of rows of DimReseller)"
+  expected: answer
+  reference_sql: |
+    SELECT COUNT(DISTINCT f.ResellerKey) AS resellers
+    FROM FactResellerSales f
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    WHERE d.CalendarYear = 2013;
+
+- id: f04
+  level: medium
+  question: Which salesperson generated the most reseller revenue in 2013?
+  trap: "path (FactResellerSales -> DimEmployee) + ranking; the question asks who, so the gold is the name only"
+  expected: answer
+  reference_sql: |
+    SELECT TOP 1 e.FirstName AS first_name, e.LastName AS last_name
+    FROM FactResellerSales f
+    JOIN DimEmployee e ON f.EmployeeKey = e.EmployeeKey
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    WHERE d.CalendarYear = 2013
+    GROUP BY e.FirstName, e.LastName
+    ORDER BY SUM(f.SalesAmount) DESC;
+
+- id: f05
+  level: medium
+  question: What was the reseller revenue of orders shipped in 2013?
+  trap: "path (inactive ShipDateKey relationship of the reseller fact, not the Internet one)"
+  expected: answer
+  reference_sql: |
+    SELECT SUM(f.SalesAmount) AS revenue
+    FROM FactResellerSales f
+    JOIN DimDate d ON f.ShipDateKey = d.DateKey
+    WHERE d.CalendarYear = 2013;
+
+- id: f06
+  level: simple
+  question: What was the total sales quota for 2013?
+  trap: "table + column (FactSalesQuota[SalesAmountQuota]; 'sales' and 'amount' also match both sales facts)"
+  expected: answer
+  reference_sql: |
+    SELECT SUM(f.SalesAmountQuota) AS quota
+    FROM FactSalesQuota f
+    JOIN DimDate d ON f.DateKey = d.DateKey
+    WHERE d.CalendarYear = 2013;
+
+- id: f07
+  level: tricky
+  question: What was the internet revenue of the order lines bought because of the price?
+  trap: "path (many-to-many through FactInternetSalesReason; value 'Price' of DimSalesReason)"
+  expected: answer
+  reference_sql: |
+    SELECT SUM(f.SalesAmount) AS revenue
+    FROM FactInternetSales f
+    JOIN FactInternetSalesReason sr ON f.SalesOrderNumber = sr.SalesOrderNumber
+         AND f.SalesOrderLineNumber = sr.SalesOrderLineNumber
+    JOIN DimSalesReason r ON sr.SalesReasonKey = r.SalesReasonKey
+    WHERE r.SalesReasonName = 'Price';
+
+- id: f08
+  level: medium
+  question: How many internet sales lines had a volume discount promotion?
+  trap: "table (DimPromotion is shared by both sales facts; the question says internet)"
+  expected: answer
+  reference_sql: |
+    SELECT COUNT(*) AS sales_lines
+    FROM FactInternetSales f
+    JOIN DimPromotion p ON f.PromotionKey = p.PromotionKey
+    WHERE p.EnglishPromotionType = 'Volume Discount';
+
+- id: f09
+  level: simple
+  question: How many calls did the call center receive in total?
+  trap: "table (FactCallCenter[Calls], not a count of rows)"
+  expected: answer
+  reference_sql: |
+    SELECT SUM(f.Calls) AS calls
+    FROM FactCallCenter f;
+
+- id: f10
+  level: medium
+  question: What was the average euro exchange rate in 2012?
+  trap: "column ('rate' also matches margin rate, BaseRate...; AverageRate of FactCurrencyRate for EURO)"
+  expected: answer
+  reference_sql: |
+    SELECT AVG(f.AverageRate) AS average_rate
+    FROM FactCurrencyRate f
+    JOIN DimCurrency c ON f.CurrencyKey = c.CurrencyKey
+    JOIN DimDate d ON f.DateKey = d.DateKey
+    WHERE c.CurrencyName = 'EURO' AND d.CalendarYear = 2012;
+
+- id: f11
+  level: simple
+  question: How many units entered the inventory in 2012?
+  trap: "table (FactProductInventory[UnitsIn], not OrderQuantity of the sales facts)"
+  expected: answer
+  reference_sql: |
+    SELECT SUM(f.UnitsIn) AS units_in
+    FROM FactProductInventory f
+    JOIN DimDate d ON f.DateKey = d.DateKey
+    WHERE d.CalendarYear = 2012;
+
+- id: f12
+  level: tricky
+  question: What was the actual amount of travel expenses in 2012?
+  trap: "path (account hierarchy: 'Travel Expenses' is a parent account) + value (Actual scenario)"
+  expected: answer
+  reference_sql: |
+    SELECT SUM(f.Amount) AS amount
+    FROM FactFinance f
+    JOIN DimAccount a ON f.AccountKey = a.AccountKey
+    JOIN DimAccount p ON a.ParentAccountKey = p.AccountKey
+    JOIN DimScenario s ON f.ScenarioKey = s.ScenarioKey
+    JOIN DimDate d ON f.DateKey = d.DateKey
+    WHERE p.AccountDescription = 'Travel Expenses' AND s.ScenarioName = 'Actual' AND d.CalendarYear = 2012;
+
+- id: f13
+  level: medium
+  question: What was the reseller revenue in France in 2013?
+  trap: "table + value ('France' is in 4 columns; reseller sales filtered by their own sales territory)"
+  expected: answer
+  reference_sql: |
+    SELECT SUM(f.SalesAmount) AS revenue
+    FROM FactResellerSales f
+    JOIN DimSalesTerritory t ON f.SalesTerritoryKey = t.SalesTerritoryKey
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    WHERE t.SalesTerritoryCountry = 'France' AND d.CalendarYear = 2013;
+
+# ---------------------------------------------------------------
+# Still out of the model: plausible questions that must be refused
+# ---------------------------------------------------------------
+
+- id: f14
+  level: tricky
+  question: How many units were returned by customers in 2013?
+  trap: "refuse (FactFinance has a 'Returns and Adjustments' amount in money, no returned units anywhere)"
+  expected: cannot_answer
+  reference_sql: ""
+
+- id: f15
+  level: tricky
+  question: How many visits did our website receive in 2013?
+  trap: "refuse (internet sales exist, web traffic does not)"
+  expected: cannot_answer
+  reference_sql: ""
+
+- id: f16
+  level: tricky
+  question: What was the market share of our competitors in 2013?
+  trap: "refuse (no competitor data)"
+  expected: cannot_answer
+  reference_sql: ""
+
+# ---------------------------------------------------------------
+# Second batch: easy questions on every fact table, and hard ones with several joins
+# ---------------------------------------------------------------
+
+- id: f17
+  level: simple
+  question: How many distinct products were sold online?
+  trap: "data (DimProduct keeps product history: 606 rows for 504 products; count the products of the sales)"
+  expected: answer
+  reference_sql: |
+    SELECT COUNT(DISTINCT f.ProductKey) AS products
+    FROM FactInternetSales f;
+
+- id: f18
+  level: simple
+  question: How many resellers are there in each business type?
+  trap: "table (a dimension alone, no fact table needed)"
+  expected: answer
+  reference_sql: |
+    SELECT r.BusinessType AS business_type, COUNT(*) AS resellers
+    FROM DimReseller r
+    GROUP BY r.BusinessType
+    ORDER BY business_type;
+
+- id: f19
+  level: simple
+  question: What was the total freight cost of reseller orders in 2012?
+  trap: "table (Freight exists in both sales tables)"
+  expected: answer
+  reference_sql: |
+    SELECT SUM(f.Freight) AS freight
+    FROM FactResellerSales f
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    WHERE d.CalendarYear = 2012;
+
+- id: f20
+  level: simple
+  question: How many customer survey responses were recorded?
+  trap: "table (FactSurveyResponse)"
+  expected: answer
+  reference_sql: |
+    SELECT COUNT(*) AS responses
+    FROM FactSurveyResponse f;
+
+- id: f21
+  level: simple
+  question: How many units were sold to resellers in 2013?
+  trap: "table (OrderQuantity of the reseller fact, not the Internet one of the library)"
+  expected: answer
+  reference_sql: |
+    SELECT SUM(f.OrderQuantity) AS units
+    FROM FactResellerSales f
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    WHERE d.CalendarYear = 2013;
+
+- id: f22
+  level: simple
+  question: How many issues were raised in the call center in total?
+  trap: "column (FactCallCenter[IssuesRaised])"
+  expected: answer
+  reference_sql: |
+    SELECT SUM(f.IssuesRaised) AS issues
+    FROM FactCallCenter f;
+
+- id: f23
+  level: simple
+  question: How many promotions are of the seasonal discount type?
+  trap: "value ('Seasonal Discount' in DimPromotion[EnglishPromotionType]), no fact table"
+  expected: answer
+  reference_sql: |
+    SELECT COUNT(*) AS promotions
+    FROM DimPromotion p
+    WHERE p.EnglishPromotionType = 'Seasonal Discount';
+
+- id: f24
+  level: medium
+  question: What was the reseller revenue per product category in 2013?
+  trap: "path (4 joins: reseller fact -> product -> subcategory -> category, plus the date)"
+  expected: answer
+  reference_sql: |
+    SELECT c.EnglishProductCategoryName AS category, SUM(f.SalesAmount) AS revenue
+    FROM FactResellerSales f
+    JOIN DimProduct p ON f.ProductKey = p.ProductKey
+    JOIN DimProductSubcategory s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey
+    JOIN DimProductCategory c ON s.ProductCategoryKey = c.ProductCategoryKey
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    WHERE d.CalendarYear = 2013
+    GROUP BY c.EnglishProductCategoryName
+    ORDER BY category;
+
+- id: f25
+  level: tricky
+  question: What was the reseller revenue in 2012 by the country where the reseller is located?
+  trap: "path (reseller -> geography -> country, not the sales territory of the order)"
+  expected: answer
+  reference_sql: |
+    SELECT g.EnglishCountryRegionName AS country, SUM(f.SalesAmount) AS revenue
+    FROM FactResellerSales f
+    JOIN DimReseller r ON f.ResellerKey = r.ResellerKey
+    JOIN DimGeography g ON r.GeographyKey = g.GeographyKey
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    WHERE d.CalendarYear = 2012
+    GROUP BY g.EnglishCountryRegionName
+    ORDER BY country;
+
+- id: f26
+  level: medium
+  question: Which 3 resellers generated the most revenue in 2013?
+  trap: "ranking (top 3) on the reseller fact"
+  expected: answer
+  reference_sql: |
+    SELECT TOP 3 r.ResellerName AS reseller, SUM(f.SalesAmount) AS revenue
+    FROM FactResellerSales f
+    JOIN DimReseller r ON f.ResellerKey = r.ResellerKey
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    WHERE d.CalendarYear = 2013
+    GROUP BY r.ResellerName
+    ORDER BY revenue DESC;
+
+- id: f27
+  level: tricky
+  question: What was the reseller revenue of the Bikes category per sales territory group in 2013?
+  trap: "path (5 joins: product chain for the category, territory for the group, date)"
+  expected: answer
+  reference_sql: |
+    SELECT t.SalesTerritoryGroup AS territory_group, SUM(f.SalesAmount) AS revenue
+    FROM FactResellerSales f
+    JOIN DimProduct p ON f.ProductKey = p.ProductKey
+    JOIN DimProductSubcategory s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey
+    JOIN DimProductCategory c ON s.ProductCategoryKey = c.ProductCategoryKey
+    JOIN DimSalesTerritory t ON f.SalesTerritoryKey = t.SalesTerritoryKey
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    WHERE c.EnglishProductCategoryName = 'Bikes' AND d.CalendarYear = 2013
+    GROUP BY t.SalesTerritoryGroup
+    ORDER BY territory_group;
+
+- id: f28
+  level: tricky
+  question: Which salesperson exceeded their 2013 sales quota by the largest amount?
+  trap: "table (two facts, quota and reseller sales, combined per employee) + ranking; the question asks who, so the gold is the name only"
+  expected: answer
+  reference_sql: |
+    WITH q AS (SELECT f.EmployeeKey, SUM(f.SalesAmountQuota) AS quota
+               FROM FactSalesQuota f JOIN DimDate d ON f.DateKey = d.DateKey
+               WHERE d.CalendarYear = 2013 GROUP BY f.EmployeeKey),
+         r AS (SELECT s.EmployeeKey, SUM(s.SalesAmount) AS revenue
+               FROM FactResellerSales s JOIN DimDate d2 ON s.OrderDateKey = d2.DateKey
+               WHERE d2.CalendarYear = 2013 GROUP BY s.EmployeeKey)
+    SELECT TOP 1 e.FirstName AS first_name, e.LastName AS last_name
+    FROM q
+    JOIN r ON q.EmployeeKey = r.EmployeeKey
+    JOIN DimEmployee e ON q.EmployeeKey = e.EmployeeKey
+    ORDER BY r.revenue - q.quota DESC;
+
+- id: f29
+  level: medium
+  question: What was the total discount granted on reseller sales with a promotion in 2012?
+  trap: "column (DiscountAmount) + value (promotions other than 'No Discount')"
+  expected: answer
+  reference_sql: |
+    SELECT SUM(f.DiscountAmount) AS discount
+    FROM FactResellerSales f
+    JOIN DimPromotion p ON f.PromotionKey = p.PromotionKey
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    WHERE p.EnglishPromotionType <> 'No Discount' AND d.CalendarYear = 2012;
+
+- id: f30
+  level: tricky
+  question: What was the internet revenue per sales reason type?
+  trap: "path (many-to-many: a sales line with two reasons of the same type is counted once for that type)"
+  expected: answer
+  reference_sql: |
+    SELECT t.reason_type, SUM(f.SalesAmount) AS revenue
+    FROM FactInternetSales f
+    JOIN (SELECT DISTINCT sr.SalesOrderNumber, sr.SalesOrderLineNumber, r.SalesReasonReasonType AS reason_type
+          FROM FactInternetSalesReason sr
+          JOIN DimSalesReason r ON sr.SalesReasonKey = r.SalesReasonKey) t
+      ON f.SalesOrderNumber = t.SalesOrderNumber AND f.SalesOrderLineNumber = t.SalesOrderLineNumber
+    GROUP BY t.reason_type
+    ORDER BY t.reason_type;
+
+- id: f31
+  level: tricky
+  question: How many customers bought a bike online in 2013, per customer country?
+  trap: "path (customer -> geography for the country, product chain for Bikes, date) + distinct count"
+  expected: answer
+  reference_sql: |
+    SELECT g.EnglishCountryRegionName AS country, COUNT(DISTINCT f.CustomerKey) AS customers
+    FROM FactInternetSales f
+    JOIN DimCustomer cu ON f.CustomerKey = cu.CustomerKey
+    JOIN DimGeography g ON cu.GeographyKey = g.GeographyKey
+    JOIN DimProduct p ON f.ProductKey = p.ProductKey
+    JOIN DimProductSubcategory s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey
+    JOIN DimProductCategory c ON s.ProductCategoryKey = c.ProductCategoryKey
+    JOIN DimDate d ON f.OrderDateKey = d.DateKey
+    WHERE c.EnglishProductCategoryName = 'Bikes' AND d.CalendarYear = 2013
+    GROUP BY g.EnglishCountryRegionName
+    ORDER BY country;
+
+- id: f32
+  level: tricky
+  question: What were the actual travel expenses of the Sales and Marketing department group in 2012?
+  trap: "path (finance fact -> department group, account hierarchy, scenario, date)"
+  expected: answer
+  reference_sql: |
+    SELECT SUM(f.Amount) AS amount
+    FROM FactFinance f
+    JOIN DimAccount a ON f.AccountKey = a.AccountKey
+    JOIN DimAccount p ON a.ParentAccountKey = p.AccountKey
+    JOIN DimScenario s ON f.ScenarioKey = s.ScenarioKey
+    JOIN DimDepartmentGroup g ON f.DepartmentGroupKey = g.DepartmentGroupKey
+    JOIN DimDate d ON f.DateKey = d.DateKey
+    WHERE p.AccountDescription = 'Travel Expenses' AND s.ScenarioName = 'Actual'
+      AND g.DepartmentGroupName = 'Sales and Marketing' AND d.CalendarYear = 2012;
+
+- id: f33
+  level: medium
+  question: How many survey responses came from customers living in Australia?
+  trap: "path (survey fact -> customer -> geography; 'Australia' is in several columns)"
+  expected: answer
+  reference_sql: |
+    SELECT COUNT(*) AS responses
+    FROM FactSurveyResponse f
+    JOIN DimCustomer cu ON f.CustomerKey = cu.CustomerKey
+    JOIN DimGeography g ON cu.GeographyKey = g.GeographyKey
+    WHERE g.EnglishCountryRegionName = 'Australia';
+
+- id: f34
+  level: medium
+  question: How many units of the Mountain Bikes subcategory left the inventory in 2013?
+  trap: "path (inventory fact -> product -> subcategory) + column (UnitsOut)"
+  expected: answer
+  reference_sql: |
+    SELECT SUM(f.UnitsOut) AS units_out
+    FROM FactProductInventory f
+    JOIN DimProduct p ON f.ProductKey = p.ProductKey
+    JOIN DimProductSubcategory s ON p.ProductSubcategoryKey = s.ProductSubcategoryKey
+    JOIN DimDate d ON f.DateKey = d.DateKey
+    WHERE s.EnglishProductSubcategoryName = 'Mountain Bikes' AND d.CalendarYear = 2013;
+
+- id: f35
+  level: medium
+  question: What was the average service grade of the call center for each shift?
+  trap: "column (ServiceGrade is a ratio: average it, do not sum it)"
+  expected: answer
+  reference_sql: |
+    SELECT f.Shift AS shift, AVG(f.ServiceGrade) AS service_grade
+    FROM FactCallCenter f
+    GROUP BY f.Shift
+    ORDER BY shift;
+
+- id: f36
+  level: tricky
+  question: What was the reseller revenue of orders placed in 2012 but shipped in 2013?
+  trap: "path (two date roles of the reseller fact at once: active order date + inactive ship date)"
+  expected: answer
+  reference_sql: |
+    SELECT SUM(f.SalesAmount) AS revenue
+    FROM FactResellerSales f
+    JOIN DimDate o ON f.OrderDateKey = o.DateKey
+    JOIN DimDate s ON f.ShipDateKey = s.DateKey
+    WHERE o.CalendarYear = 2012 AND s.CalendarYear = 2013;
+
+- id: f37
+  level: tricky
+  question: How many hours did each employee work in 2013?
+  trap: "refuse (DimEmployee has vacation and sick leave hours, not hours worked)"
+  expected: cannot_answer
+  reference_sql: ""
+
+- id: f38
+  level: tricky
+  question: What is the stock level of each warehouse?
+  trap: "refuse (inventory is per product and date; there is no warehouse; 'Warehouse' is only a reseller business type)"
+  expected: cannot_answer
+  reference_sql: ""
+
+- id: f39
+  level: tricky
+  question: What was the customer satisfaction score of our resellers in 2013?
+  trap: "refuse (surveys are about Internet customers' purchases, there is no satisfaction score)"
+  expected: cannot_answer
+  reference_sql: ""

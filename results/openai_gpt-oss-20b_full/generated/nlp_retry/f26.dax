@@ -1,0 +1,9 @@
+EVALUATE
+VAR SalesByReseller =
+    SUMMARIZECOLUMNS(
+        DimReseller[ResellerName],
+        TREATAS({2013}, DimDate[CalendarYear]),
+        "Revenue", CALCULATE(SUM(FactResellerSales[SalesAmount]))
+    )
+RETURN
+TOPN(3, SalesByReseller, [Revenue], DESC)

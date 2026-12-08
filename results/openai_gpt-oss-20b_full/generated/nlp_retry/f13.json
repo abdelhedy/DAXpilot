@@ -1,0 +1,44 @@
+{
+  "question": "What was the reseller revenue in France in 2013?",
+  "config": "nlp_retry",
+  "nlp": {
+    "linked_columns": [
+      "DimGeography[EnglishCountryRegionName]",
+      "DimSalesTerritory[SalesTerritoryRegion]",
+      "DimSalesTerritory[SalesTerritoryCountry]",
+      "DimOrganization[OrganizationName]",
+      "DimDate[DayNumberOfYear]",
+      "DimDate[WeekNumberOfYear]",
+      "DimDate[MonthNumberOfYear]",
+      "DimDate[CalendarYear]",
+      "FactResellerSales[SalesAmount]",
+      "DimDate[FullDateAlternateKey]",
+      "FactResellerSales[SalesOrderNumber]",
+      "DimReseller[AnnualRevenue]",
+      "DimReseller[ResellerName]",
+      "DimReseller[AnnualSales]",
+      "DimReseller[MinPaymentAmount]"
+    ],
+    "linked_measures": [],
+    "frame": "QUESTION ANALYSIS (automatic NLP pre-processing; use it, but trust the model if they disagree):\n- Main fact table (schema linking): FactResellerSales\n- Year(s): 2013 (calendar year)\n- Date role: the active relationship (FactResellerSales[OrderDateKey] -> DimDate[DateKey])\n- Value \"France\" = 'France' in DimGeography[EnglishCountryRegionName], DimSalesTerritory[SalesTerritoryRegion], DimSalesTerritory[SalesTerritoryCountry], DimOrganization[OrganizationName] (choose the one that fits the meaning)"
+  },
+  "steps": [
+    {
+      "attempt": 1,
+      "output_type": "dax",
+      "plan": "Sum FactResellerSales[SalesAmount] filtered by DimGeography[EnglishCountryRegionName] = \"France\" and DimDate[CalendarYear] = 2013, no grouping",
+      "content": "EVALUATE\nVAR Revenue =\n    CALCULATE(\n        SUM(FactResellerSales[SalesAmount]),\n        DimGeography[EnglishCountryRegionName] = \"France\",\n        DimDate[CalendarYear] = 2013\n    )\nRETURN\n    ROW(\"ResellerRevenue\", Revenue)",
+      "power_bi": "1 row(s)"
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a Power BI expert. You write DAX queries against the data model described below.\n\nRules:\n- Use only the tables and columns of the model, with their exact names.\n- Write ONE DAX query (optional DEFINE block, then EVALUATE) that returns a table answering the question.\n- Return only the columns the question asks for.\n- Text filter values must match the listed values exactly.\n- An INACTIVE relationship is only used if you activate it with USERELATIONSHIP inside CALCULATE or CALCULATETABLE.\n- In SUMMARIZECOLUMNS, a filter argument must be a table (e.g. TREATAS({2013}, DimDate[CalendarYear])),\n  never a boolean expression such as DimDate[CalendarYear] = 2013.\n- If the question cannot be answered with this model, or is too ambiguous, refuse.\n\nAnswer with a JSON object only, no other text:\n{\"plan\": \"one or two sentences: measure, filters, grouping, date relationship to use\",\n  \"status\": \"answer\" or \"cannot_answer\",\n  \"dax\": \"the DAX query (empty string when refusing)\",\n  \"reason\": \"why you refuse (empty string when answering)\"}\n\nDATA MODEL: AdventureWorksDW2025 - full model\n\n(Only the columns most relevant to this question are listed.)\n\nTABLE DimDate (dimension)\n  - DateKey (integer)\n  - FullDateAlternateKey (date)\n  - DayNumberOfYear (integer)\n  - WeekNumberOfYear (integer)\n  - MonthNumberOfYear (integer)\n  - CalendarYear (integer)\n\nTABLE DimGeography (dimension)\n  - GeographyKey (integer)\n  - EnglishCountryRegionName (text) values: Australia, Canada, France, Germany, United Kingdom, United States\n  - SalesTerritoryKey (integer)\n\nTABLE DimSalesTerritory (dimension)\n  - SalesTerritoryKey (integer)\n  - SalesTerritoryRegion (text) values: Australia, Canada, Central, France, Germany, NA, Northeast, Northwest, Southeast, Southwest, United Kingdom\n  - SalesTerritoryCountry (text) values: Australia, Canada, France, Germany, NA, United Kingdom, United States\n\nTABLE DimEmployee (dimension)\n  - EmployeeKey (integer)\n  - SalesTerritoryKey (integer)\n\nTABLE DimOrganization (dimension)\n  - OrganizationName (text) values: AdventureWorks Cycle, Australia, Canadian Division, Central Division, European Operations, France, Germany, North America Operations, Northeast Division, Northwest Division, Pacific Operations, Southeast Division\n\nTABLE DimReseller (dimension)\n  - ResellerKey (integer)\n  - GeographyKey (integer)\n  - ResellerName (text)\n  - AnnualSales (fixed decimal)\n  - MinPaymentAmount (fixed decimal)\n  - AnnualRevenue (fixed decimal)\n\nTABLE FactResellerSales (fact)\n  - OrderDateKey (integer)\n  - DueDateKey (integer)\n  - ShipDateKey (integer)\n  - ResellerKey (integer)\n  - EmployeeKey (integer)\n  - SalesTerritoryKey (integer)\n  - SalesOrderNumber (text)\n  - SalesAmount (fixed decimal)\n\nRELATIONSHIPS (many -> one):\n  - DimGeography[SalesTerritoryKey] -> DimSalesTerritory[SalesTerritoryKey] [INACTIVE (use USERELATIONSHIP)]\n  - FactResellerSales[EmployeeKey] -> DimEmployee[EmployeeKey] [active]\n  - FactResellerSales[ResellerKey] -> DimReseller[ResellerKey] [active]\n  - FactResellerSales[DueDateKey] -> DimDate[DateKey] [INACTIVE (use USERELATIONSHIP)]\n  - FactResellerSales[ShipDateKey] -> DimDate[DateKey] [INACTIVE (use USERELATIONSHIP)]\n  - DimEmployee[SalesTerritoryKey] -> DimSalesTerritory[SalesTerritoryKey] [INACTIVE (use USERELATIONSHIP)]\n  - FactResellerSales[SalesTerritoryKey] -> DimSalesTerritory[SalesTerritoryKey] [active]\n  - DimReseller[GeographyKey] -> DimGeography[GeographyKey] [active]\n  - FactResellerSales[OrderDateKey] -> DimDate[DateKey] [active]\n\nDATE TABLE: DimDate[FullDateAlternateKey] (marked as date table)"
+    },
+    {
+      "role": "user",
+      "content": "Question: What was the reseller revenue in France in 2013?\n\nQUESTION ANALYSIS (automatic NLP pre-processing; use it, but trust the model if they disagree):\n- Main fact table (schema linking): FactResellerSales\n- Year(s): 2013 (calendar year)\n- Date role: the active relationship (FactResellerSales[OrderDateKey] -> DimDate[DateKey])\n- Value \"France\" = 'France' in DimGeography[EnglishCountryRegionName], DimSalesTerritory[SalesTerritoryRegion], DimSalesTerritory[SalesTerritoryCountry], DimOrganization[OrganizationName] (choose the one that fits the meaning)"
+    }
+  ]
+}

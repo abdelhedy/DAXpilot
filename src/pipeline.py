@@ -19,7 +19,7 @@ import sys
 
 import pandas as pd
 
-from src.config import load_settings, load_yaml, path
+from src.config import load_questions, load_settings, load_yaml, path
 from src.extract_model import card_to_text
 from src.llm import chat
 from src.prompts import RETRY_EMPTY, RETRY_ERROR, build_messages, parse_answer
@@ -32,12 +32,12 @@ COLUMNS = ["question_id", "level", "config", "expected", "output_type", "attempt
 def prepare(q: dict, exp: dict, card: dict, library: list[dict], frame: dict | None) -> tuple[list[dict], dict]:
     """Prompt messages for one question and one experiment, plus what the NLP layer selected."""
     info = {}
-    keep, lib = None, (library if exp["library"] else None)
+    keep, fact, lib = None, None, (library if exp["library"] else None)
     if exp["schema"] == "linked":
         from src.nlp.schema_linking import default_index
 
         linked = default_index().link(q["question"], frame)
-        keep = linked["columns"]
+        keep, fact = linked["columns"], linked["main_fact"]
         info["linked_columns"] = keep
         if lib:
             lib = [m for m in lib if m["name"] in linked["measures"]] or None
@@ -46,7 +46,7 @@ def prepare(q: dict, exp: dict, card: dict, library: list[dict], frame: dict | N
     if exp["entities"] and frame is not None:
         from src.nlp.entities import frame_to_text
 
-        frame_text = frame_to_text(frame, card, keep)
+        frame_text = frame_to_text(frame, card, keep, fact)
         info["frame"] = frame_text
     return build_messages(card_to_text(card, keep), q["question"], lib, frame_text), info
 
@@ -143,7 +143,7 @@ def main(args: list[str]):
 
     card = json.loads(path("model_card_json").read_text(encoding="utf-8"))
     library = load_yaml("library")
-    questions = [q for q in load_yaml("questions") if not ids or q["id"] in ids]
+    questions = [q for q in load_questions() if not ids or q["id"] in ids]
     need_frame = any(experiments[c]["entities"] or experiments[c]["schema"] == "linked" for c in configs)
 
     conn = None

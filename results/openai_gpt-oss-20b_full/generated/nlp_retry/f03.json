@@ -1,0 +1,44 @@
+{
+  "question": "How many resellers placed at least one order in 2013?",
+  "config": "nlp_retry",
+  "nlp": {
+    "linked_columns": [
+      "FactResellerSales[ResellerKey]",
+      "DimDate[DayNumberOfYear]",
+      "DimDate[WeekNumberOfYear]",
+      "DimDate[MonthNumberOfYear]",
+      "DimDate[CalendarYear]",
+      "FactResellerSales[SalesOrderNumber]",
+      "FactResellerSales[SalesAmount]",
+      "DimDate[FullDateAlternateKey]",
+      "FactResellerSales[OrderQuantity]",
+      "DimReseller[LastOrderYear]",
+      "DimReseller[FirstOrderYear]",
+      "DimReseller[OrderMonth]",
+      "FactResellerSales[OrderDate]",
+      "FactResellerSales[SalesOrderLineNumber]",
+      "DimReseller[ResellerName]"
+    ],
+    "linked_measures": [],
+    "frame": "QUESTION ANALYSIS (automatic NLP pre-processing; use it, but trust the model if they disagree):\n- Main fact table (schema linking): FactResellerSales\n- Year(s): 2013 (calendar year)\n- Ranking: keep the top 1, ascending (lowest first) (word: \"least\")\n- Date role: the active relationship (FactResellerSales[OrderDateKey] -> DimDate[DateKey])\n- Calculation: count"
+  },
+  "steps": [
+    {
+      "attempt": 1,
+      "output_type": "dax",
+      "plan": "Use DISTINCTCOUNT(FactResellerSales[ResellerKey]) filtered by DimDate[CalendarYear] = 2013 via the active OrderDate relationship.",
+      "content": "EVALUATE\nVAR ResellerCount =\n    CALCULATE(\n        DISTINCTCOUNT(FactResellerSales[ResellerKey]),\n        DimDate[CalendarYear] = 2013\n    )\nRETURN\n    ROW(\"ResellerCount\", ResellerCount)",
+      "power_bi": "1 row(s)"
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a Power BI expert. You write DAX queries against the data model described below.\n\nRules:\n- Use only the tables and columns of the model, with their exact names.\n- Write ONE DAX query (optional DEFINE block, then EVALUATE) that returns a table answering the question.\n- Return only the columns the question asks for.\n- Text filter values must match the listed values exactly.\n- An INACTIVE relationship is only used if you activate it with USERELATIONSHIP inside CALCULATE or CALCULATETABLE.\n- In SUMMARIZECOLUMNS, a filter argument must be a table (e.g. TREATAS({2013}, DimDate[CalendarYear])),\n  never a boolean expression such as DimDate[CalendarYear] = 2013.\n- If the question cannot be answered with this model, or is too ambiguous, refuse.\n\nAnswer with a JSON object only, no other text:\n{\"plan\": \"one or two sentences: measure, filters, grouping, date relationship to use\",\n  \"status\": \"answer\" or \"cannot_answer\",\n  \"dax\": \"the DAX query (empty string when refusing)\",\n  \"reason\": \"why you refuse (empty string when answering)\"}\n\nDATA MODEL: AdventureWorksDW2025 - full model\n\n(Only the columns most relevant to this question are listed.)\n\nTABLE DimDate (dimension)\n  - DateKey (integer)\n  - FullDateAlternateKey (date)\n  - DayNumberOfYear (integer)\n  - WeekNumberOfYear (integer)\n  - MonthNumberOfYear (integer)\n  - CalendarYear (integer)\n\nTABLE DimReseller (dimension)\n  - ResellerKey (integer)\n  - ResellerName (text)\n  - OrderMonth (integer)\n  - FirstOrderYear (integer)\n  - LastOrderYear (integer)\n\nTABLE FactResellerSales (fact)\n  - OrderDateKey (integer)\n  - DueDateKey (integer)\n  - ShipDateKey (integer)\n  - ResellerKey (integer)\n  - SalesOrderNumber (text)\n  - SalesOrderLineNumber (integer)\n  - OrderQuantity (integer)\n  - SalesAmount (fixed decimal)\n  - OrderDate (date)\n\nRELATIONSHIPS (many -> one):\n  - FactResellerSales[ResellerKey] -> DimReseller[ResellerKey] [active]\n  - FactResellerSales[DueDateKey] -> DimDate[DateKey] [INACTIVE (use USERELATIONSHIP)]\n  - FactResellerSales[ShipDateKey] -> DimDate[DateKey] [INACTIVE (use USERELATIONSHIP)]\n  - FactResellerSales[OrderDateKey] -> DimDate[DateKey] [active]\n\nDATE TABLE: DimDate[FullDateAlternateKey] (marked as date table)"
+    },
+    {
+      "role": "user",
+      "content": "Question: How many resellers placed at least one order in 2013?\n\nQUESTION ANALYSIS (automatic NLP pre-processing; use it, but trust the model if they disagree):\n- Main fact table (schema linking): FactResellerSales\n- Year(s): 2013 (calendar year)\n- Ranking: keep the top 1, ascending (lowest first) (word: \"least\")\n- Date role: the active relationship (FactResellerSales[OrderDateKey] -> DimDate[DateKey])\n- Calculation: count"
+    }
+  ]
+}

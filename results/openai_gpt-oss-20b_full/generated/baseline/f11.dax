@@ -1,0 +1,1 @@
+EVALUATE ROW("UnitsIn2012", CALCULATE(SUM(FactProductInventory[UnitsIn]), DimDate[CalendarYear] = 2012))

@@ -1,0 +1,47 @@
+question_id,level,config,expected,output_type,attempts,runs,correct,notes,prompt_tokens,completion_tokens,latency_s,cached
+f01,simple,baseline,answer,dax,1,no,no,"error: Query (5, 5) La fonction SUMMARIZECOLUMNS attend un nom de colonne comme argument numéro 4.",4438,842,25.77,False
+f01,simple,nlp_retry,answer,dax,1,yes,yes,,916,452,0.8,False
+f02,medium,baseline,answer,dax,1,yes,yes,,4439,1065,6.84,False
+f02,medium,nlp_retry,answer,dax,1,yes,yes,,1005,367,0.86,False
+f03,medium,baseline,answer,dax,1,yes,yes,,4438,498,32.41,False
+f03,medium,nlp_retry,answer,dax,1,yes,yes,,794,740,9.61,False
+f04,medium,baseline,answer,dax,1,no,no,"error: Query (8, 9) La fonction SUMMARIZECOLUMNS attend un nom de colonne comme argument numéro 6.",4436,718,32.88,False
+f04,medium,nlp_retry,answer,dax,1,yes,yes,"extra column(s) ignored: DimEmployee[EmployeeKey], [TotalRevenue]",946,3380,4.06,False
+f05,medium,baseline,answer,dax,1,yes,yes,,4437,792,33.09,False
+f05,medium,nlp_retry,answer,dax,1,yes,yes,,780,487,4.99,False
+f06,simple,baseline,answer,dax,1,yes,yes,,4435,507,37.46,False
+f06,simple,nlp_retry,answer,dax,1,yes,yes,,860,558,3.25,False
+f07,tricky,baseline,answer,dax,1,yes,yes,,4439,851,2.01,False
+f07,tricky,nlp_retry,answer,dax,1,yes,yes,,1408,756,1.36,False
+f08,medium,baseline,answer,dax,1,yes,yes,,4435,834,33.78,False
+f08,medium,nlp_retry,answer,dax,1,yes,yes,,1287,1042,8.0,False
+f09,simple,baseline,answer,dax,1,yes,yes,,4435,258,0.9,False
+f09,simple,nlp_retry,answer,dax,1,yes,yes,,643,277,0.59,False
+f10,medium,baseline,answer,dax,1,yes,yes,,4436,839,28.89,False
+f10,medium,nlp_retry,answer,dax,1,yes,yes,,823,509,8.12,False
+f11,simple,baseline,answer,dax,1,yes,yes,,4435,785,35.24,False
+f11,simple,nlp_retry,answer,dax,1,yes,yes,,865,567,8.59,False
+f12,tricky,baseline,answer,cannot_answer,1,n/a,no,"refused: The model does not provide a dimension or column that identifies travel expenses, so the query cannot be answered.",4437,330,32.47,False
+f12,tricky,nlp_retry,answer,dax,2,yes,yes,2 attempts; ,2082,2105,3.11,False
+f13,medium,baseline,answer,dax,1,yes,yes,,4436,908,1.74,False
+f13,medium,nlp_retry,answer,dax,1,yes,yes,,1153,822,1.22,False
+f14,tricky,baseline,cannot_answer,cannot_answer,1,n/a,yes,"refused: The data model does not contain a table that records returned units (e.g., FactInternetReturns). Therefore the question cannot be answered with the av",4436,158,41.47,False
+f14,tricky,nlp_retry,cannot_answer,cannot_answer,1,n/a,yes,"refused: The data model does not contain a fact table or columns that record returned units, so the question cannot be answered with the available tables.",914,211,0.52,False
+f15,tricky,baseline,cannot_answer,cannot_answer,1,n/a,yes,"refused: The data model does not contain a table or column that records website visits, so the question cannot be answered with the available data.",4436,183,29.32,False
+f15,tricky,nlp_retry,cannot_answer,cannot_answer,1,n/a,yes,"refused: The data model does not contain any table or column that records website visits, so the question cannot be answered with the available data.",1074,136,1.59,False
+f16,tricky,baseline,cannot_answer,dax,1,yes,no,should have refused,4437,1076,36.99,False
+f16,tricky,nlp_retry,cannot_answer,cannot_answer,1,n/a,yes,"refused: The data model does not contain any dimension or column that identifies competitors, so market share of competitors cannot be calculated.",1072,169,17.97,False
+f24,medium,nlp_retry,answer,dax,1,yes,yes,,1081,520,0.92,False
+f26,medium,nlp_retry,answer,dax,1,yes,yes,,895,903,7.61,False
+f28,tricky,nlp_retry,answer,dax,1,yes,yes,,1018,1612,10.7,False
+f29,medium,nlp_retry,answer,dax,1,yes,yes,,1131,1603,2.23,False
+f32,tricky,baseline,answer,cannot_answer,1,n/a,no,"refused: The model does not provide a way to identify which accounts represent travel expenses, so the question cannot be answered unambiguously.",4442,487,31.97,False
+f32,tricky,nlp_retry,answer,dax,1,yes,yes,,1117,1747,4.31,False
+q06,simple,baseline,answer,dax,1,yes,yes,,4435,672,1.55,False
+q06,simple,nlp_retry,answer,dax,1,yes,yes,,1004,779,1.91,False
+q28,tricky,baseline,answer,dax,1,yes,no,"1 expected row(s) missing, e.g. (('n', 48610.0),); 1 unexpected row(s), e.g. (('n', 96370.0),)",4434,973,9.11,False
+q28,tricky,nlp_retry,answer,dax,3,yes,yes,3 attempts; ,3999,2114,3.71,False
+q29,tricky,baseline,answer,dax,1,yes,yes,,4437,528,39.47,False
+q29,tricky,nlp_retry,answer,dax,1,yes,yes,,770,554,0.88,False
+q30,tricky,baseline,answer,dax,1,yes,yes,,4432,412,6.38,False
+q30,tricky,nlp_retry,answer,dax,1,yes,yes,,942,345,1.19,False

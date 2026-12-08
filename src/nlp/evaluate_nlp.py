@@ -15,9 +15,9 @@ import re
 
 import pandas as pd
 
-from src.config import load_settings, load_yaml, path
+from src.config import load_questions, load_settings, load_yaml, path
 from src.extract_model import card_to_text
-from src.nlp.entities import _date_roles, extract, main_fact, predicted_roles
+from src.nlp.entities import _date_roles, extract, predicted_roles
 from src.nlp.schema_linking import default_index
 from src.nlp.text import split_identifier
 from src.prompts import format_library
@@ -36,7 +36,9 @@ def gold_from_sql(sql: str, card: dict) -> dict:
     roles = set()
     for a, c in REF_RE.findall(on_text):
         if a in aliases and aliases[a] != date and c.lower().endswith("datekey"):
-            roles.add(" ".join(w for w in split_identifier(c).split() if w not in ("date", "key")))
+            role = " ".join(w for w in split_identifier(c).split() if w not in ("date", "key"))
+            if role:   # a plain DateKey (finance, quota...) has no role to choose
+                roles.add(role)
     where = sql.split("WHERE", 1)[1] if "WHERE" in sql.upper() else ""
     return {
         "columns": columns,
@@ -55,7 +57,7 @@ def main():
     cfg = load_settings()["nlp"]
     idx = default_index()
     card, library = idx.card, load_yaml("library")
-    questions = [q for q in load_yaml("questions") if q["expected"] == "answer"]
+    questions = [q for q in load_questions() if q["expected"] == "answer"]
     k = cfg["top_k_columns"]
     full_card = card_to_text(card)
     full_lib = format_library(library)
@@ -80,7 +82,7 @@ def main():
         row["no spurious value"] = not spurious
         facts = {t["name"] for t in card["tables"] if t["role"] == "fact"}
         gold_facts = {c.split("[")[0] for c in gold["columns"]} & facts
-        predicted_fact = main_fact(card, linked["columns"]) or next(iter(facts))
+        predicted_fact = linked["main_fact"] or next(iter(facts))
         row["main fact"] = predicted_fact in gold_facts if gold_facts else True
         frame_years = set(frame["years"]) | {int(d[:4]) for d in frame["dates"]}
         row["years"] = set(gold["years"]) <= frame_years

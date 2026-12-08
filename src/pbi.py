@@ -31,11 +31,30 @@ def find_server(cfg: dict) -> str:
     return f"localhost:{port}"
 
 
+ADOMD_DIRS = r"C:\Program Files\Microsoft.NET\ADOMD.NET\*"
+
+
+def find_adomd(cfg: dict) -> str:
+    """Folder of the ADOMD.NET client: the configured one, or the newest version installed."""
+    configured = cfg.get("adomd_dir", "auto")
+    if configured != "auto" and os.path.isfile(os.path.join(configured, "Microsoft.AnalysisServices.AdomdClient.dll")):
+        return configured
+    found = [d for d in glob.glob(ADOMD_DIRS)
+             if os.path.isfile(os.path.join(d, "Microsoft.AnalysisServices.AdomdClient.dll"))]
+    if not found:
+        sys.exit("ADOMD.NET client not found. Install it from "
+                 "https://learn.microsoft.com/analysis-services/client-libraries and retry.")
+    newest = max(found, key=lambda d: int(os.path.basename(d)) if os.path.basename(d).isdigit() else 0)
+    if configured != "auto":
+        print(f"ADOMD.NET not found in {configured}, using {newest}.")
+    return newest
+
+
 def connect():
     import clr  # pythonnet
 
     cfg = load_settings()["dax"]
-    sys.path.append(cfg["adomd_dir"])
+    sys.path.append(find_adomd(cfg))
     clr.AddReference("Microsoft.AnalysisServices.AdomdClient")
     from Microsoft.AnalysisServices.AdomdClient import AdomdConnection
 

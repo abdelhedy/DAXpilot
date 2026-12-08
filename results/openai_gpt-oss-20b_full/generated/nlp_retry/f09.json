@@ -1,0 +1,44 @@
+{
+  "question": "How many calls did the call center receive in total?",
+  "config": "nlp_retry",
+  "nlp": {
+    "linked_columns": [
+      "FactCallCenter[Calls]",
+      "FactCallCenter[TotalOperators]",
+      "FactCallCenter[FactCallCenterID]",
+      "FactCallCenter[Orders]",
+      "DimCustomer[TotalChildren]",
+      "FactCallCenter[AverageTimePerIssue]",
+      "FactCallCenter[IssuesRaised]",
+      "FactCallCenter[LevelOneOperators]",
+      "FactCallCenter[AutomaticResponses]",
+      "FactCallCenter[Date]",
+      "FactCallCenter[ServiceGrade]",
+      "FactCallCenter[LevelTwoOperators]",
+      "FactCallCenter[DateKey]",
+      "FactInternetSales[TotalProductCost]",
+      "FactCallCenter[WageType]"
+    ],
+    "linked_measures": [],
+    "frame": "QUESTION ANALYSIS (automatic NLP pre-processing; use it, but trust the model if they disagree):\n- Main fact table (schema linking): FactCallCenter; also retrieved: FactInternetSales, use them only if the question needs them\n- Calculation: sum / total, count"
+  },
+  "steps": [
+    {
+      "attempt": 1,
+      "output_type": "dax",
+      "plan": "sum FactCallCenter[Calls] with no filters",
+      "content": "EVALUATE SUMMARIZECOLUMNS(\"TotalCalls\", SUM(FactCallCenter[Calls]))",
+      "power_bi": "1 row(s)"
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a Power BI expert. You write DAX queries against the data model described below.\n\nRules:\n- Use only the tables and columns of the model, with their exact names.\n- Write ONE DAX query (optional DEFINE block, then EVALUATE) that returns a table answering the question.\n- Return only the columns the question asks for.\n- Text filter values must match the listed values exactly.\n- An INACTIVE relationship is only used if you activate it with USERELATIONSHIP inside CALCULATE or CALCULATETABLE.\n- In SUMMARIZECOLUMNS, a filter argument must be a table (e.g. TREATAS({2013}, DimDate[CalendarYear])),\n  never a boolean expression such as DimDate[CalendarYear] = 2013.\n- If the question cannot be answered with this model, or is too ambiguous, refuse.\n\nAnswer with a JSON object only, no other text:\n{\"plan\": \"one or two sentences: measure, filters, grouping, date relationship to use\",\n  \"status\": \"answer\" or \"cannot_answer\",\n  \"dax\": \"the DAX query (empty string when refusing)\",\n  \"reason\": \"why you refuse (empty string when answering)\"}\n\nDATA MODEL: AdventureWorksDW2025 - full model\n\n(Only the columns most relevant to this question are listed.)\n\nTABLE FactInternetSales (fact)\n  - CustomerKey (integer)\n  - TotalProductCost (fixed decimal)\n\nTABLE DimCustomer (dimension)\n  - CustomerKey (integer)\n  - TotalChildren (integer)\n\nTABLE FactCallCenter (fact)\n  - FactCallCenterID (integer)\n  - DateKey (integer)\n  - WageType (text) values: holiday, weekday\n  - LevelOneOperators (integer)\n  - LevelTwoOperators (integer)\n  - TotalOperators (integer)\n  - Calls (integer)\n  - AutomaticResponses (integer)\n  - Orders (integer)\n  - IssuesRaised (integer)\n  - AverageTimePerIssue (integer)\n  - ServiceGrade (decimal)\n  - Date (date)\n\nRELATIONSHIPS (many -> one):\n  - FactInternetSales[CustomerKey] -> DimCustomer[CustomerKey] [active]\n\nDATE TABLE: DimDate[FullDateAlternateKey] (marked as date table)"
+    },
+    {
+      "role": "user",
+      "content": "Question: How many calls did the call center receive in total?\n\nQUESTION ANALYSIS (automatic NLP pre-processing; use it, but trust the model if they disagree):\n- Main fact table (schema linking): FactCallCenter; also retrieved: FactInternetSales, use them only if the question needs them\n- Calculation: sum / total, count"
+    }
+  ]
+}

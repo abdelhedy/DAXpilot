@@ -45,3 +45,15 @@ def path(key: str) -> Path:
 def load_yaml(key: str):
     with open(path(key), encoding="utf-8") as f:
         return yaml.safe_load(f)
+
+
+def load_questions() -> list[dict]:
+    """Test questions of the current scope: data/questions.yaml, plus data/questions_full.yaml for the
+    full model (a question with the same id, e.g. a refusal that became answerable, is replaced)."""
+    questions = {q["id"]: q for q in load_yaml("questions")}
+    if scope_suffix():
+        extra = ROOT / "data" / f"questions{scope_suffix()}.yaml"
+        if extra.exists():
+            with open(extra, encoding="utf-8") as f:
+                questions.update({q["id"]: q for q in yaml.safe_load(f)})
+    return list(questions.values())

@@ -11,7 +11,12 @@ Rules:
 - Text filter values must match the listed values exactly.
 - An INACTIVE relationship is only used if you activate it with USERELATIONSHIP inside CALCULATE or CALCULATETABLE.
 - In SUMMARIZECOLUMNS, a filter argument must be a table (e.g. TREATAS({{2013}}, DimDate[CalendarYear])),
-  never a boolean expression such as DimDate[CalendarYear] = 2013.
+  never a boolean expression such as DimDate[CalendarYear] = 2013. Its arguments come in this order:
+  group-by columns, then filter tables, then "name", expression pairs.
+- Put the aggregations inside SUMMARIZECOLUMNS as "name", expression pairs: the filter tables of
+  SUMMARIZECOLUMNS do NOT reach an ADDCOLUMNS written around it. Inside ADDCOLUMNS or FILTER, wrap
+  each aggregation in CALCULATE and repeat the filters it needs.
+- DAX has no ";" statement separator: VAR ... VAR ... RETURN, with nothing between them.
 - If the question cannot be answered with this model, or is too ambiguous, refuse.
 
 Answer with a JSON object only, no other text:

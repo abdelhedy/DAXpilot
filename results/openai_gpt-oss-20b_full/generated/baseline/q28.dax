@@ -1,0 +1,7 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    TREATAS({2011}, DimDate[CalendarYear]),
+    TREATAS({"Sales and Marketing"}, DimDepartmentGroup[DepartmentGroupName]),
+    TREATAS({"Budget"}, DimScenario[ScenarioName]),
+    "MarketingBudget", SUM(FactFinance[Amount])
+)

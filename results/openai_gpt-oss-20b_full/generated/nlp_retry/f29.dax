@@ -1,0 +1,2 @@
+EVALUATE
+ROW("TotalDiscount", CALCULATE( SUM(FactResellerSales[DiscountAmount]), FactResellerSales[PromotionKey] <> BLANK(), TREATAS({2012}, DimDate[CalendarYear]) ))

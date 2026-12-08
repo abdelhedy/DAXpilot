@@ -1,0 +1,11 @@
+EVALUATE
+VAR kAccount = LOOKUPVALUE(DimAccount[AccountKey], DimAccount[AccountDescription], "Travel Expenses")
+VAR kDept = LOOKUPVALUE(DimDepartmentGroup[DepartmentGroupKey], DimDepartmentGroup[DepartmentGroupName], "Sales and Marketing")
+RETURN
+SUMMARIZECOLUMNS(
+    TREATAS({2012}, DimDate[CalendarYear]),
+    TREATAS({"Actual"}, DimScenario[ScenarioName]),
+    FILTER(ALL(DimAccount), DimAccount[AccountKey] = kAccount || DimAccount[ParentAccountKey] = kAccount),
+    FILTER(ALL(DimDepartmentGroup), DimDepartmentGroup[DepartmentGroupKey] = kDept || DimDepartmentGroup[ParentDepartmentGroupKey] = kDept),
+    "TravelExpenses", SUM(FactFinance[Amount])
+)

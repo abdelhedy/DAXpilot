@@ -129,6 +129,7 @@ TABLE DimAccount (dimension)
   - ParentAccountKey (integer)
   - AccountCodeAlternateKey (integer)
   - ParentAccountCodeAlternateKey (integer)
+  - AccountDescription (text)
   - AccountType (text) values: Assets, Balances, Expenditures, Flow, Liabilities, Revenue, Statistical
   - Operator (text) values: -, ~, +
   - CustomMembers (text) values: [Account].[Accounts].[Account Level 04].&[50]/[Account].[Accounts].[Account Level 02].&[97]

@@ -1,0 +1,7 @@
+EVALUATE
+VAR Revenue = CALCULATE(SUM(FactInternetSales[SalesAmount]) + SUM(FactResellerSales[SalesAmount]), DimDate[CalendarYear] = 2013)
+RETURN
+SELECTCOLUMNS(
+    {1},
+    "CombinedRevenue", Revenue
+)

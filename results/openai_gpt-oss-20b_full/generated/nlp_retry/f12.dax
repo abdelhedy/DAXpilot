@@ -1,0 +1,5 @@
+EVALUATE
+VAR k = LOOKUPVALUE(DimAccount[AccountKey], DimAccount[AccountDescription], "Travel Expenses")
+VAR accountKeys = CALCULATETABLE(VALUES(DimAccount[AccountKey]), DimAccount[AccountKey] = k || DimAccount[ParentAccountKey] = k)
+RETURN
+ROW("ActualAmount", CALCULATE(SUM(FactFinance[Amount]), DimScenario[ScenarioName] = "Actual", DimDate[CalendarYear] = 2012, FactFinance[AccountKey] IN accountKeys))

@@ -1,0 +1,8 @@
+EVALUATE
+VAR Profit =
+    CALCULATE(
+        SUM(FactResellerSales[SalesAmount]) - SUM(FactResellerSales[TotalProductCost]),
+        DimDate[CalendarYear] = 2012
+    )
+RETURN
+    ROW("Profit", Profit)

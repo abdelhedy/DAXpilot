@@ -32,24 +32,30 @@ def read_metadata(conn) -> dict[str, pd.DataFrame]:
     }
 
 
-def sample_values(conn, table: str, columns: list[str], max_distinct: int, max_values: int) -> dict:
-    """Example values of the text columns that have few distinct values."""
+def sample_values(conn, table: str, columns: list[str], max_distinct: int, max_values: int,
+                  index_max: int = 0) -> tuple[dict, dict]:
+    """Example values of the text columns that have few distinct values (shown in the prompt), and
+    every value of the columns with up to `index_max` values (only used to link question words to
+    values: 'EURO' is one of 105 currency names, 'Travel Expenses' one of 99 account names)."""
     if not columns:
-        return {}
+        return {}, {}
     counts = ", ".join(
         f'"c{i}", COUNTROWS(FILTER(DISTINCT({ref(table, c)}), NOT ISBLANK({ref(table, c)})))'
         for i, c in enumerate(columns)
     )
     n = run_query(conn, f"EVALUATE ROW({counts})").iloc[0].tolist()
-    samples = {}
+    samples, index = {}, {}
     for c, count in zip(columns, n):
-        if not count or count > max_distinct:
+        if not count or count > max(max_distinct, index_max):
             continue
         col = ref(table, c)
-        df = run_query(conn, f"EVALUATE TOPN({max_values}, FILTER(DISTINCT({col}), NOT ISBLANK({col})), {col}, ASC) "
-                             f"ORDER BY {col}")
-        samples[c] = [str(v) for v in df.iloc[:, 0]]
-    return samples
+        df = run_query(conn, f"EVALUATE FILTER(DISTINCT({col}), NOT ISBLANK({col})) ORDER BY {col}")
+        values = [str(v) for v in df.iloc[:, 0]]
+        if count <= max_distinct:
+            samples[c] = values[:max_values]
+        if count > max_distinct or len(values) > max_values:
+            index[c] = values
+    return samples, index
 
 
 def build_card() -> dict:
@@ -100,12 +106,16 @@ def build_card() -> dict:
                     or not any(k in c.Name.lower() for k in excluded)]
             kept = [c for c in kept if c.ExplicitDataType != 17]  # binary (images)
             text_cols = [c.Name for c in kept if c.ExplicitDataType == 2]
-            samples = sample_values(conn, t.Name, text_cols, cfg["max_distinct_for_samples"], cfg["max_sample_values"])
+            samples, index = sample_values(conn, t.Name, text_cols, cfg["max_distinct_for_samples"],
+                                           cfg["max_sample_values"], cfg.get("value_index_max_distinct", 0))
             columns = []
             for c in kept:
                 col = {"name": c.Name, "type": DATA_TYPES.get(c.ExplicitDataType, "other")}
                 if c.Name in samples:
                     col["sample_values"] = samples[c.Name]
+                if c.Name in index and not any(k.lower() in c.Name.lower()
+                                               for k in cfg.get("value_index_exclude_keywords", [])):
+                    col["value_index"] = index[c.Name]
                 columns.append(col)
             card_tables.append({
                 "name": t.Name,

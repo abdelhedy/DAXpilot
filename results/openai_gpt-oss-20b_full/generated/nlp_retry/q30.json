@@ -1,0 +1,49 @@
+{
+  "question": "How many employees does the company have?",
+  "config": "nlp_retry",
+  "nlp": {
+    "linked_columns": [
+      "DimEmployee[Status]",
+      "DimEmployee[EmployeeKey]",
+      "DimEmployee[EmployeeNationalIDAlternateKey]",
+      "DimEmployee[ParentEmployeeNationalIDAlternateKey]",
+      "FactInternetSales[OrderQuantity]",
+      "FactInternetSales[SalesOrderNumber]",
+      "FactInternetSales[SalesAmount]",
+      "DimEmployee[FirstName]",
+      "DimEmployee[Title]",
+      "DimEmployee[LastName]",
+      "DimEmployee[MiddleName]",
+      "DimEmployee[PayFrequency]",
+      "DimReseller[NumberEmployees]",
+      "DimEmployee[BaseRate]",
+      "DimEmployee[NameStyle]"
+    ],
+    "linked_measures": [
+      "Revenue",
+      "Quantity",
+      "Orders",
+      "Average Order Value"
+    ],
+    "frame": "QUESTION ANALYSIS (automatic NLP pre-processing; use it, but trust the model if they disagree):\n- Main fact table (schema linking): FactInternetSales\n- DimEmployee keeps history (an employee can have several rows); count the current ones only, DimEmployee[Status] = \"Current\".\n- Calculation: count"
+  },
+  "steps": [
+    {
+      "attempt": 1,
+      "output_type": "dax",
+      "plan": "count distinct DimEmployee[EmployeeKey] where Status='Current'",
+      "content": "EVALUATE ROW(\"EmployeeCount\", CALCULATE(DISTINCTCOUNT(DimEmployee[EmployeeKey]), DimEmployee[Status] = \"Current\"))",
+      "power_bi": "1 row(s)"
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a Power BI expert. You write DAX queries against the data model described below.\n\nRules:\n- Use only the tables and columns of the model, with their exact names.\n- Write ONE DAX query (optional DEFINE block, then EVALUATE) that returns a table answering the question.\n- Return only the columns the question asks for.\n- Text filter values must match the listed values exactly.\n- An INACTIVE relationship is only used if you activate it with USERELATIONSHIP inside CALCULATE or CALCULATETABLE.\n- In SUMMARIZECOLUMNS, a filter argument must be a table (e.g. TREATAS({2013}, DimDate[CalendarYear])),\n  never a boolean expression such as DimDate[CalendarYear] = 2013.\n- If the question cannot be answered with this model, or is too ambiguous, refuse.\n\nAnswer with a JSON object only, no other text:\n{\"plan\": \"one or two sentences: measure, filters, grouping, date relationship to use\",\n  \"status\": \"answer\" or \"cannot_answer\",\n  \"dax\": \"the DAX query (empty string when refusing)\",\n  \"reason\": \"why you refuse (empty string when answering)\"}\n\nDATA MODEL: AdventureWorksDW2025 - full model\n\n(Only the columns most relevant to this question are listed.)\n\nTABLE FactInternetSales (fact)\n  - SalesOrderNumber (text)\n  - OrderQuantity (integer)\n  - SalesAmount (fixed decimal)\n\nTABLE DimEmployee (dimension)\n  - EmployeeKey (integer)\n  - EmployeeNationalIDAlternateKey (text)\n  - ParentEmployeeNationalIDAlternateKey (text)\n  - FirstName (text)\n  - LastName (text)\n  - MiddleName (text)\n  - NameStyle (boolean)\n  - Title (text)\n  - PayFrequency (integer)\n  - BaseRate (fixed decimal)\n  - Status (text) values: Current\n\nTABLE DimReseller (dimension)\n  - NumberEmployees (integer)\n\nRELATIONSHIPS (many -> one):\n\nDATE TABLE: DimDate[FullDateAlternateKey] (marked as date table)\n\nVALIDATED MEASURES LIBRARY\nThese measures do NOT exist in the model yet. They are validated definitions that you must reuse.\nWhen the question needs one of them:\n- define it in the DEFINE block, with exactly the expression given below,\n- then reference it by its name only, in brackets: [Revenue].\n  Never write the table name in a measure reference: [FactInternetSales[Revenue]] is invalid DAX.\n  The table name only appears in the DEFINE line.\nEvery measure you reference must be defined in the DEFINE block of your query, otherwise the query fails.\n\nExample:\nDEFINE\n    MEASURE FactInternetSales[Revenue] = SUM(FactInternetSales[SalesAmount])\nEVALUATE\nROW(\"Revenue\", CALCULATE([Revenue]))\n\n- FactInternetSales[Revenue] (synonyms: sales, revenue, turnover, sales amount): Internet sales amount (resellers are not in the model).\n  = SUM(FactInternetSales[SalesAmount])\n- FactInternetSales[Quantity] (synonyms: units sold, quantity sold, volume): Number of units sold.\n  = SUM(FactInternetSales[OrderQuantity])\n- FactInternetSales[Orders] (synonyms: number of orders, order count): Number of distinct sales orders.\n  = DISTINCTCOUNT(FactInternetSales[SalesOrderNumber])\n- FactInternetSales[Average Order Value] (synonyms: average basket, AOV, average order amount): Revenue divided by number of orders.\n  = DIVIDE(SUM(FactInternetSales[SalesAmount]), DISTINCTCOUNT(FactInternetSales[SalesOrderNumber]))"
+    },
+    {
+      "role": "user",
+      "content": "Question: How many employees does the company have?\n\nQUESTION ANALYSIS (automatic NLP pre-processing; use it, but trust the model if they disagree):\n- Main fact table (schema linking): FactInternetSales\n- DimEmployee keeps history (an employee can have several rows); count the current ones only, DimEmployee[Status] = \"Current\".\n- Calculation: count"
+    }
+  ]
+}
