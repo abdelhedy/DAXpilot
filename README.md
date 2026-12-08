@@ -1,6 +1,15 @@
+<div align="center">
+
 # DAXpilot
 
-From business questions to validated DAX.
+**From business questions to validated DAX.**
+
+<p align="center">
+  <a href="./README.md"><strong>🇬🇧 English</strong></a> ·
+  <a href="./README.fr.md">🇫🇷 Français</a>
+</p>
+
+</div>
 
 Turn a business question written in plain language (typed or spoken, English or French) into a **DAX query** on a Power BI model, run it, and **measure how often the result is correct**.
 
@@ -77,7 +86,7 @@ The gold answers are read automatically from each question's reference SQL.
 
 ```
 DAXpilot/
-├── README.md                       # this file
+├── README.md / README.fr.md        # this file (EN / FR)
 ├── GUIDE_INTERFACE_FR.md           # how to launch and use the web interface (French)
 ├── DAXpilot_architecture.pdf       # architecture diagram
 ├── requirements.txt                # Python dependencies
