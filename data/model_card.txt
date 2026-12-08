@@ -27,6 +27,7 @@ TABLE FactInternetSales (fact)
   - OrderDate (date)
   - DueDate (date)
   - ShipDate (date)
+  - OrderLineKey (text)
 
 TABLE DimDate (dimension)
   - DateKey (integer)

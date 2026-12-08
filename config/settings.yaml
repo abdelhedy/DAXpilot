@@ -50,17 +50,18 @@ default_experiments: [baseline, library, nlp, nlp_retry]
 model:
   # The model card is read from the .pbix open in Power BI Desktop (python -m src.extract_model):
   # tables, columns, relationships (active or not), date table and measures come from the model itself.
-  name: "AdventureWorksDW2025 - Internet sales"
-  # Optional: only describe these tables (leave empty to describe every visible table of the .pbix)
-  tables:
-    - FactInternetSales
-    - DimDate
-    - DimProduct
-    - DimProductSubcategory
-    - DimProductCategory
-    - DimCustomer
-    - DimGeography
-    - DimSalesTerritory
+  # Which part of the .pbix to describe (override with the NL2DAX_SCOPE environment variable):
+  #   internet = the 8 Internet-sales tables (the original setup), full = every visible table of the model.
+  # Each scope gets its own model card and results folder, so the two can be compared.
+  scope: internet
+  scopes:
+    internet:
+      name: "AdventureWorksDW2025 - Internet sales"
+      tables: [FactInternetSales, DimDate, DimProduct, DimProductSubcategory, DimProductCategory,
+               DimCustomer, DimGeography, DimSalesTerritory]
+    full:
+      name: "AdventureWorksDW2025 - full model"
+      tables: []   # empty = every visible table
   # Columns whose name contains one of these words are left out (saves tokens)
   exclude_column_keywords: [Spanish, French, Photo, Description, Label, Phone, AddressLine, Email]
   # Text columns with few distinct values get example values in the model card
@@ -76,15 +77,16 @@ dax:
   ignore_blank_rows: true   # rows with a blank value are hidden in Power BI visuals too
 
 paths:
-  model_card_json: "data/model_card.json"
-  model_card_txt: "data/model_card.txt"
+  model_card_json: "data/model_card{scope}.json"
+  model_card_txt: "data/model_card{scope}.txt"
   library: "data/library.yaml"
   questions: "data/questions.yaml"
   gold_dir: "data/gold"
-  # {run} = the LLM model name, so each model gets its own results folder
+  # {run} = the LLM model name (+ "_full" for the full scope), so each model and scope gets its own folder
+  # {scope} = "" for the internet scope, "_full" for the full one
   generated_dir: "results/{run}/generated"
   actual_dir: "results/{run}/actual"
   evaluation: "results/{run}/evaluation.csv"
   summary: "results/{run}/summary.md"
   comparison: "results/comparison.md"
-  nlp_evaluation: "results/nlp_evaluation.md"
+  nlp_evaluation: "results/nlp_evaluation{scope}.md"

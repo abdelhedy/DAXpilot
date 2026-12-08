@@ -1,0 +1,370 @@
+DATA MODEL: AdventureWorksDW2025 - full model
+
+TABLE FactInternetSales (fact)
+  - ProductKey (integer)
+  - OrderDateKey (integer)
+  - DueDateKey (integer)
+  - ShipDateKey (integer)
+  - CustomerKey (integer)
+  - PromotionKey (integer)
+  - CurrencyKey (integer)
+  - SalesTerritoryKey (integer)
+  - SalesOrderNumber (text)
+  - SalesOrderLineNumber (integer)
+  - RevisionNumber (integer)
+  - OrderQuantity (integer)
+  - UnitPrice (fixed decimal)
+  - ExtendedAmount (fixed decimal)
+  - UnitPriceDiscountPct (decimal)
+  - DiscountAmount (decimal)
+  - ProductStandardCost (fixed decimal)
+  - TotalProductCost (fixed decimal)
+  - SalesAmount (fixed decimal)
+  - TaxAmt (fixed decimal)
+  - Freight (fixed decimal)
+  - CarrierTrackingNumber (text)
+  - CustomerPONumber (text)
+  - OrderDate (date)
+  - DueDate (date)
+  - ShipDate (date)
+  - OrderLineKey (text)
+
+TABLE DimDate (dimension)
+  - DateKey (integer)
+  - FullDateAlternateKey (date)
+  - DayNumberOfWeek (integer)
+  - EnglishDayNameOfWeek (text) values: Friday, Monday, Saturday, Sunday, Thursday, Tuesday, Wednesday
+  - DayNumberOfMonth (integer)
+  - DayNumberOfYear (integer)
+  - WeekNumberOfYear (integer)
+  - EnglishMonthName (text) values: April, August, December, February, January, July, June, March, May, November, October, September
+  - MonthNumberOfYear (integer)
+  - CalendarQuarter (integer)
+  - CalendarYear (integer)
+  - CalendarSemester (integer)
+  - FiscalQuarter (integer)
+  - FiscalYear (integer)
+  - FiscalSemester (integer)
+
+TABLE DimProduct (dimension)
+  - ProductKey (integer)
+  - ProductAlternateKey (text)
+  - ProductSubcategoryKey (integer)
+  - WeightUnitMeasureCode (text) values: G, LB
+  - SizeUnitMeasureCode (text) values: CM
+  - EnglishProductName (text)
+  - StandardCost (fixed decimal)
+  - FinishedGoodsFlag (boolean)
+  - Color (text) values: Black, Blue, Grey, Multi, NA, Red, Silver, Silver/Black, White, Yellow
+  - SafetyStockLevel (integer)
+  - ReorderPoint (integer)
+  - ListPrice (fixed decimal)
+  - Size (text) values: 38, 40, 42, 44, 46, 48, 50, 52, 54, 56, 58, 60
+  - SizeRange (text) values: 38-40 CM, 42-46 CM, 48-52 CM, 54-58 CM, 60-62 CM, 70, L, M, NA, S, XL
+  - Weight (decimal)
+  - DaysToManufacture (integer)
+  - ProductLine (text) values: M, R, S, T
+  - DealerPrice (fixed decimal)
+  - Class (text) values: H, L, M
+  - Style (text) values: M, U, W
+  - ModelName (text)
+  - StartDate (date)
+  - EndDate (date)
+  - Status (text) values: Current
+
+TABLE DimProductCategory (dimension)
+  - ProductCategoryKey (integer)
+  - ProductCategoryAlternateKey (integer)
+  - EnglishProductCategoryName (text) values: Accessories, Bikes, Clothing, Components
+
+TABLE DimProductSubcategory (dimension)
+  - ProductSubcategoryKey (integer)
+  - ProductSubcategoryAlternateKey (integer)
+  - EnglishProductSubcategoryName (text)
+  - ProductCategoryKey (integer)
+
+TABLE DimCustomer (dimension)
+  - CustomerKey (integer)
+  - GeographyKey (integer)
+  - CustomerAlternateKey (text)
+  - Title (text) values: Mr., Mrs., Ms, Ms., Sr.
+  - FirstName (text)
+  - MiddleName (text)
+  - LastName (text)
+  - NameStyle (boolean)
+  - BirthDate (date)
+  - MaritalStatus (text) values: M, S
+  - Suffix (text) values: Jr.
+  - Gender (text) values: F, M
+  - YearlyIncome (fixed decimal)
+  - TotalChildren (integer)
+  - NumberChildrenAtHome (integer)
+  - EnglishEducation (text) values: Bachelors, Graduate Degree, High School, Partial College, Partial High School
+  - EnglishOccupation (text) values: Clerical, Management, Manual, Professional, Skilled Manual
+  - HouseOwnerFlag (text) values: 0, 1
+  - NumberCarsOwned (integer)
+  - DateFirstPurchase (date)
+  - CommuteDistance (text) values: 0-1 Miles, 10+ Miles, 1-2 Miles, 2-5 Miles, 5-10 Miles
+
+TABLE DimGeography (dimension)
+  - GeographyKey (integer)
+  - City (text)
+  - StateProvinceCode (text)
+  - StateProvinceName (text)
+  - CountryRegionCode (text) values: AU, CA, DE, FR, GB, US
+  - EnglishCountryRegionName (text) values: Australia, Canada, France, Germany, United Kingdom, United States
+  - PostalCode (text)
+  - SalesTerritoryKey (integer)
+  - IpAddressLocator (text)
+
+TABLE DimSalesTerritory (dimension)
+  - SalesTerritoryKey (integer)
+  - SalesTerritoryAlternateKey (integer)
+  - SalesTerritoryRegion (text) values: Australia, Canada, Central, France, Germany, NA, Northeast, Northwest, Southeast, Southwest, United Kingdom
+  - SalesTerritoryCountry (text) values: Australia, Canada, France, Germany, NA, United Kingdom, United States
+  - SalesTerritoryGroup (text) values: Europe, NA, North America, Pacific
+
+TABLE DimAccount (dimension)
+  - AccountKey (integer)
+  - ParentAccountKey (integer)
+  - AccountCodeAlternateKey (integer)
+  - ParentAccountCodeAlternateKey (integer)
+  - AccountType (text) values: Assets, Balances, Expenditures, Flow, Liabilities, Revenue, Statistical
+  - Operator (text) values: -, ~, +
+  - CustomMembers (text) values: [Account].[Accounts].[Account Level 04].&[50]/[Account].[Accounts].[Account Level 02].&[97]
+  - ValueType (text) values: Currency, Units
+  - CustomMemberOptions (text)
+
+TABLE DimCurrency (dimension)
+  - CurrencyKey (integer)
+  - CurrencyAlternateKey (text)
+  - CurrencyName (text)
+
+TABLE DimDepartmentGroup (dimension)
+  - DepartmentGroupKey (integer)
+  - ParentDepartmentGroupKey (integer)
+  - DepartmentGroupName (text) values: Corporate, Executive General and Administration, Inventory Management, Manufacturing, Quality Assurance, Research and Development, Sales and Marketing
+
+TABLE DimEmployee (dimension)
+  - EmployeeKey (integer)
+  - ParentEmployeeKey (integer)
+  - EmployeeNationalIDAlternateKey (text)
+  - ParentEmployeeNationalIDAlternateKey (text)
+  - SalesTerritoryKey (integer)
+  - FirstName (text)
+  - LastName (text)
+  - MiddleName (text)
+  - NameStyle (boolean)
+  - Title (text)
+  - HireDate (date)
+  - BirthDate (date)
+  - LoginID (text)
+  - MaritalStatus (text) values: M, S
+  - EmergencyContactName (text)
+  - SalariedFlag (boolean)
+  - Gender (text) values: F, M
+  - PayFrequency (integer)
+  - BaseRate (fixed decimal)
+  - VacationHours (integer)
+  - SickLeaveHours (integer)
+  - CurrentFlag (boolean)
+  - SalesPersonFlag (boolean)
+  - DepartmentName (text) values: Document Control, Engineering, Executive, Facilities and Maintenance, Finance, Human Resources, Information Services, Marketing, Production, Production Control, Purchasing, Quality Assurance
+  - StartDate (date)
+  - EndDate (date)
+  - Status (text) values: Current
+
+TABLE DimOrganization (dimension)
+  - OrganizationKey (integer)
+  - ParentOrganizationKey (integer)
+  - PercentageOfOwnership (text) values: .25, .50, .75, 1
+  - OrganizationName (text) values: AdventureWorks Cycle, Australia, Canadian Division, Central Division, European Operations, France, Germany, North America Operations, Northeast Division, Northwest Division, Pacific Operations, Southeast Division
+  - CurrencyKey (integer)
+
+TABLE DimPromotion (dimension)
+  - PromotionKey (integer)
+  - PromotionAlternateKey (integer)
+  - EnglishPromotionName (text) values: Half-Price Pedal Sale, LL Road Frame Sale, Mountain Tire Sale, Mountain-100 Clearance Sale, Mountain-500 Silver Clearance Sale, No Discount, Road-650 Overstock, Sport Helmet Discount-2002, Sport Helmet Discount-2003, Touring-1000 Promotion, Touring-3000 Promotion, Volume Discount 11 to 14
+  - DiscountPct (decimal)
+  - EnglishPromotionType (text) values: Discontinued Product, Excess Inventory, New Product, No Discount, Seasonal Discount, Volume Discount
+  - EnglishPromotionCategory (text) values: Customer, No Discount, Reseller
+  - StartDate (date)
+  - EndDate (date)
+  - MinQty (integer)
+  - MaxQty (integer)
+
+TABLE DimReseller (dimension)
+  - ResellerKey (integer)
+  - GeographyKey (integer)
+  - ResellerAlternateKey (text)
+  - BusinessType (text) values: Specialty Bike Shop, Value Added Reseller, Warehouse
+  - ResellerName (text)
+  - NumberEmployees (integer)
+  - OrderFrequency (text) values: A, Q, S
+  - OrderMonth (integer)
+  - FirstOrderYear (integer)
+  - LastOrderYear (integer)
+  - ProductLine (text) values: Mountain, Road, Touring
+  - AnnualSales (fixed decimal)
+  - BankName (text) values: Guardian Bank, International Bank, International Security, Primary Bank & Reserve, Primary International, Reserve Security, United Security
+  - MinPaymentType (integer)
+  - MinPaymentAmount (fixed decimal)
+  - AnnualRevenue (fixed decimal)
+  - YearOpened (integer)
+
+TABLE DimSalesReason (dimension)
+  - SalesReasonKey (integer)
+  - SalesReasonAlternateKey (integer)
+  - SalesReasonName (text) values: Demo Event, Magazine Advertisement, Manufacturer, On Promotion, Other, Price, Quality, Review, Sponsorship, Television  Advertisement
+  - SalesReasonReasonType (text) values: Marketing, Other, Promotion
+
+TABLE DimScenario (dimension)
+  - ScenarioKey (integer)
+  - ScenarioName (text) values: Actual, Budget, Forecast
+
+TABLE FactAdditionalInternationalProductDescription (fact)
+  - ProductKey (integer)
+  - CultureName (text)
+
+TABLE FactSurveyResponse (fact)
+  - SurveyResponseKey (integer)
+  - DateKey (integer)
+  - CustomerKey (integer)
+  - ProductCategoryKey (integer)
+  - EnglishProductCategoryName (text) values: Accessories, Clothing
+  - ProductSubcategoryKey (integer)
+  - EnglishProductSubcategoryName (text) values: Bib-Shorts, Bike Racks, Bike Stands, Bottles and Cages, Caps, Cleaners, Fenders, Gloves, Helmets, Hydration Packs, Jerseys, Lights
+  - Date (date)
+
+TABLE FactProductInventory (fact)
+  - ProductKey (integer)
+  - DateKey (integer)
+  - MovementDate (date)
+  - UnitCost (fixed decimal)
+  - UnitsIn (integer)
+  - UnitsOut (integer)
+  - UnitsBalance (integer)
+
+TABLE FactCallCenter (fact)
+  - FactCallCenterID (integer)
+  - DateKey (integer)
+  - WageType (text) values: holiday, weekday
+  - Shift (text) values: AM, midnight, PM1, PM2
+  - LevelOneOperators (integer)
+  - LevelTwoOperators (integer)
+  - TotalOperators (integer)
+  - Calls (integer)
+  - AutomaticResponses (integer)
+  - Orders (integer)
+  - IssuesRaised (integer)
+  - AverageTimePerIssue (integer)
+  - ServiceGrade (decimal)
+  - Date (date)
+
+TABLE FactCurrencyRate (fact)
+  - CurrencyKey (integer)
+  - DateKey (integer)
+  - AverageRate (decimal)
+  - EndOfDayRate (decimal)
+  - Date (date)
+
+TABLE FactFinance (fact)
+  - FinanceKey (integer)
+  - DateKey (integer)
+  - OrganizationKey (integer)
+  - DepartmentGroupKey (integer)
+  - ScenarioKey (integer)
+  - AccountKey (integer)
+  - Amount (decimal)
+  - Date (date)
+
+TABLE FactSalesQuota (fact)
+  - SalesQuotaKey (integer)
+  - EmployeeKey (integer)
+  - DateKey (integer)
+  - CalendarYear (integer)
+  - CalendarQuarter (integer)
+  - SalesAmountQuota (fixed decimal)
+  - Date (date)
+
+TABLE FactInternetSalesReason (fact)
+  - SalesOrderNumber (text)
+  - SalesOrderLineNumber (integer)
+  - SalesReasonKey (integer)
+  - OrderLineKey (text)
+
+TABLE FactResellerSales (fact)
+  - ProductKey (integer)
+  - OrderDateKey (integer)
+  - DueDateKey (integer)
+  - ShipDateKey (integer)
+  - ResellerKey (integer)
+  - EmployeeKey (integer)
+  - PromotionKey (integer)
+  - CurrencyKey (integer)
+  - SalesTerritoryKey (integer)
+  - SalesOrderNumber (text)
+  - SalesOrderLineNumber (integer)
+  - RevisionNumber (integer)
+  - OrderQuantity (integer)
+  - UnitPrice (fixed decimal)
+  - ExtendedAmount (fixed decimal)
+  - UnitPriceDiscountPct (decimal)
+  - DiscountAmount (decimal)
+  - ProductStandardCost (fixed decimal)
+  - TotalProductCost (fixed decimal)
+  - SalesAmount (fixed decimal)
+  - TaxAmt (fixed decimal)
+  - Freight (fixed decimal)
+  - CarrierTrackingNumber (text)
+  - CustomerPONumber (text)
+  - OrderDate (date)
+  - DueDate (date)
+  - ShipDate (date)
+
+RELATIONSHIPS (many -> one):
+  - FactInternetSales[CustomerKey] -> DimCustomer[CustomerKey] [active]
+  - FactInternetSales[DueDateKey] -> DimDate[DateKey] [INACTIVE (use USERELATIONSHIP)]
+  - FactInternetSales[OrderDateKey] -> DimDate[DateKey] [active]
+  - FactInternetSales[ShipDateKey] -> DimDate[DateKey] [INACTIVE (use USERELATIONSHIP)]
+  - FactInternetSales[ProductKey] -> DimProduct[ProductKey] [active]
+  - FactInternetSales[SalesTerritoryKey] -> DimSalesTerritory[SalesTerritoryKey] [active]
+  - DimProduct[ProductSubcategoryKey] -> DimProductSubcategory[ProductSubcategoryKey] [active]
+  - DimProductSubcategory[ProductCategoryKey] -> DimProductCategory[ProductCategoryKey] [active]
+  - DimCustomer[GeographyKey] -> DimGeography[GeographyKey] [active]
+  - DimGeography[SalesTerritoryKey] -> DimSalesTerritory[SalesTerritoryKey] [INACTIVE (use USERELATIONSHIP)]
+  - DimOrganization[CurrencyKey] -> DimCurrency[CurrencyKey] [active]
+  - FactCurrencyRate[CurrencyKey] -> DimCurrency[CurrencyKey] [active]
+  - FactFinance[AccountKey] -> DimAccount[AccountKey] [active]
+  - FactFinance[DepartmentGroupKey] -> DimDepartmentGroup[DepartmentGroupKey] [active]
+  - FactFinance[OrganizationKey] -> DimOrganization[OrganizationKey] [active]
+  - FactFinance[ScenarioKey] -> DimScenario[ScenarioKey] [active]
+  - FactSalesQuota[EmployeeKey] -> DimEmployee[EmployeeKey] [active]
+  - FactResellerSales[CurrencyKey] -> DimCurrency[CurrencyKey] [active]
+  - FactResellerSales[EmployeeKey] -> DimEmployee[EmployeeKey] [active]
+  - FactResellerSales[PromotionKey] -> DimPromotion[PromotionKey] [active]
+  - FactResellerSales[ResellerKey] -> DimReseller[ResellerKey] [active]
+  - FactResellerSales[DueDateKey] -> DimDate[DateKey] [INACTIVE (use USERELATIONSHIP)]
+  - FactResellerSales[ShipDateKey] -> DimDate[DateKey] [INACTIVE (use USERELATIONSHIP)]
+  - FactResellerSales[ProductKey] -> DimProduct[ProductKey] [active]
+  - FactInternetSales[PromotionKey] -> DimPromotion[PromotionKey] [active]
+  - FactAdditionalInternationalProductDescription[ProductKey] -> DimProduct[ProductKey] [active]
+  - FactProductInventory[ProductKey] -> DimProduct[ProductKey] [active]
+  - FactSurveyResponse[CustomerKey] -> DimCustomer[CustomerKey] [active]
+  - FactInternetSales[CurrencyKey] -> DimCurrency[CurrencyKey] [active]
+  - DimEmployee[SalesTerritoryKey] -> DimSalesTerritory[SalesTerritoryKey] [INACTIVE (use USERELATIONSHIP)]
+  - FactResellerSales[SalesTerritoryKey] -> DimSalesTerritory[SalesTerritoryKey] [active]
+  - FactSurveyResponse[DateKey] -> DimDate[DateKey] [active]
+  - FactProductInventory[DateKey] -> DimDate[DateKey] [active]
+  - FactCallCenter[DateKey] -> DimDate[DateKey] [active]
+  - FactCurrencyRate[DateKey] -> DimDate[DateKey] [active]
+  - FactFinance[DateKey] -> DimDate[DateKey] [active]
+  - FactSalesQuota[DateKey] -> DimDate[DateKey] [active]
+  - FactSurveyResponse[ProductSubcategoryKey] -> DimProductSubcategory[ProductSubcategoryKey] [active]
+  - FactSurveyResponse[ProductCategoryKey] -> DimProductCategory[ProductCategoryKey] [INACTIVE (use USERELATIONSHIP)]
+  - DimReseller[GeographyKey] -> DimGeography[GeographyKey] [active]
+  - FactResellerSales[OrderDateKey] -> DimDate[DateKey] [active]
+  - FactInternetSalesReason[OrderLineKey] -> FactInternetSales[OrderLineKey] [active, filters in both directions]
+  - FactInternetSalesReason[SalesReasonKey] -> DimSalesReason[SalesReasonKey] [active]
+
+DATE TABLE: DimDate[FullDateAlternateKey] (marked as date table)

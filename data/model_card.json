@@ -112,6 +112,10 @@
         {
           "name": "ShipDate",
           "type": "date"
+        },
+        {
+          "name": "OrderLineKey",
+          "type": "text"
         }
       ]
     },

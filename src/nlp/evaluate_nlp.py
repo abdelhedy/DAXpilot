@@ -17,7 +17,7 @@ import pandas as pd
 
 from src.config import load_settings, load_yaml, path
 from src.extract_model import card_to_text
-from src.nlp.entities import _date_roles, extract, predicted_roles
+from src.nlp.entities import _date_roles, extract, main_fact, predicted_roles
 from src.nlp.schema_linking import default_index
 from src.nlp.text import split_identifier
 from src.prompts import format_library
@@ -75,6 +75,13 @@ def main():
 
         found_values = {v["value"] for v in frame["values"]}
         row["values"] = recall([v for v in gold["values"] if v.lower() in found_values], gold["values"])
+        # precision: no word linked to a value the query does not filter on ("revenue" -> AccountType 'Revenue')
+        spurious = sorted(found_values - {v.lower() for v in gold["values"]})
+        row["no spurious value"] = not spurious
+        facts = {t["name"] for t in card["tables"] if t["role"] == "fact"}
+        gold_facts = {c.split("[")[0] for c in gold["columns"]} & facts
+        predicted_fact = main_fact(card, linked["columns"]) or next(iter(facts))
+        row["main fact"] = predicted_fact in gold_facts if gold_facts else True
         frame_years = set(frame["years"]) | {int(d[:4]) for d in frame["dates"]}
         row["years"] = set(gold["years"]) <= frame_years
         row["fiscal"] = gold["fiscal"] == frame["fiscal"]
@@ -86,9 +93,10 @@ def main():
         row["pruned chars"] = len(pruned) + len(lib)
         rows.append(row)
         missing = sorted(set(gold["columns"]) - set(linked["columns"]))
-        if missing or row["values"] < 1 or not row["years"] or not row["fiscal"] or not row["date role"]:
+        if missing or row["values"] < 1 or spurious or not row["main fact"] or not row["years"]                 or not row["fiscal"] or not row["date role"]:
             details.append(f"- **{q['id']}** {q['question']}  \n  missing columns: {missing or '-'}; "
                            f"gold values {gold['values'] or '-'} vs found {sorted(found_values) or '-'}; "
+                           f"main fact {predicted_fact} vs gold {sorted(gold_facts) or '-'}; "
                            f"gold roles {sorted(gold['roles']) or '-'} vs predicted {sorted(predicted_roles(frame, card))}")
 
     df = pd.DataFrame(rows)
@@ -101,6 +109,8 @@ def main():
     ])
     entities = pd.DataFrame([
         {"Extraction": "Filter values linked (e.g. 'France', 'Red')", "Score": pct(df["values"])},
+        {"Extraction": "No spurious value link (precision)", "Score": pct(df["no spurious value"])},
+        {"Extraction": "Main fact table (when the model has several)", "Score": pct(df["main fact"])},
         {"Extraction": "Years found", "Score": pct(df["years"])},
         {"Extraction": "Fiscal vs calendar", "Score": pct(df["fiscal"])},
         {"Extraction": "Date role (order / ship / due)", "Score": pct(df["date role"])},
@@ -109,6 +119,9 @@ def main():
     saving = 1 - df["pruned chars"].sum() / df["prompt chars"].sum()
 
     text = (f"## NLP layer evaluation ({len(df)} answerable questions)\n\n"
+            f"Model: {card['model']}: {len(card['tables'])} tables "
+            f"({sum(t['role'] == 'fact' for t in card['tables'])} fact tables), "
+            f"{sum(len(t['columns']) for t in card['tables'])} columns, {len(card['relationships'])} relationships.  \n"
             f"Gold information is read from the reference SQL. Embedding model: `{cfg['embedding_model']}`.\n\n"
             f"### Schema linking: share of the needed columns that are retrieved\n\n{schema.to_markdown(index=False)}\n\n"
             f"### Question frame\n\n{entities.to_markdown(index=False)}\n\n"

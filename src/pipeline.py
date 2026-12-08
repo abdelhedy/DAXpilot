@@ -46,7 +46,7 @@ def prepare(q: dict, exp: dict, card: dict, library: list[dict], frame: dict | N
     if exp["entities"] and frame is not None:
         from src.nlp.entities import frame_to_text
 
-        frame_text = frame_to_text(frame, card)
+        frame_text = frame_to_text(frame, card, keep)
         info["frame"] = frame_text
     return build_messages(card_to_text(card, keep), q["question"], lib, frame_text), info
 

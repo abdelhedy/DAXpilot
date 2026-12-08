@@ -8,10 +8,11 @@ Everything is read from the .pbix itself: tables, columns and types, relationshi
 filter direction), the table marked as date table and the measures already in the model.
 """
 import json
+from collections import Counter
 
 import pandas as pd
 
-from src.config import load_settings, path
+from src.config import load_settings, path, scope_settings
 from src.pbi import connect, ref, run_query
 
 # Tabular data types (TMSCHEMA_COLUMNS.ExplicitDataType)
@@ -22,7 +23,7 @@ ROW_NUMBER_COLUMN = 3  # internal column Power BI adds to every table
 def read_metadata(conn) -> dict[str, pd.DataFrame]:
     return {
         "tables": run_query(conn, "SELECT [ID], [Name], [DataCategory], [IsHidden] FROM $SYSTEM.TMSCHEMA_TABLES"),
-        "columns": run_query(conn, """SELECT [ID], [TableID], [ExplicitName], [InferredName], [ExplicitDataType],
+        "columns": run_query(conn, """SELECT [ID], [TableID], [ExplicitName], [InferredName], [ExplicitDataType], [InferredDataType],
                                              [Type], [IsKey] FROM $SYSTEM.TMSCHEMA_COLUMNS"""),
         "relationships": run_query(conn, """SELECT [FromTableID], [FromColumnID], [ToTableID], [ToColumnID],
                                                    [IsActive], [CrossFilteringBehavior]
@@ -60,11 +61,15 @@ def build_card() -> dict:
         tables = meta["tables"]
         # Hidden tables are Power BI internals (auto date/time tables...)
         visible = tables[~tables["IsHidden"].astype(bool)]
-        if cfg.get("tables"):
-            visible = visible[visible["Name"].isin(cfg["tables"])]
+        scope = scope_settings()
+        if scope.get("tables"):
+            visible = visible[visible["Name"].isin(scope["tables"])]
         table_name = dict(zip(tables["ID"], tables["Name"]))
         cols = meta["columns"]
         cols = cols.assign(Name=cols["ExplicitName"].fillna(cols["InferredName"]))
+        # Calculated columns have ExplicitDataType 1 ("automatic"): their real type is the inferred one
+        cols = cols.assign(ExplicitDataType=cols["ExplicitDataType"].where(cols["ExplicitDataType"] != 1,
+                                                                           cols["InferredDataType"]))
         column_name = dict(zip(cols["ID"], cols["Name"]))
 
         # Relationships between visible tables
@@ -78,8 +83,10 @@ def build_card() -> dict:
                 "active": bool(r.IsActive),
                 "both_directions": r.CrossFilteringBehavior == 2,
             })
-        from_tables = {r["from"].split("[")[0] for r in relationships}
-        to_tables = {r["to"].split("[")[0] for r in relationships}
+        # A fact table has more outgoing (many-side) than incoming relationships: this also holds for
+        # FactInternetSales, which is the "one" side of the FactInternetSalesReason bridge.
+        outgoing = Counter(r["from"].split("[")[0] for r in relationships)
+        incoming = Counter(r["to"].split("[")[0] for r in relationships)
 
         date_table = None
         card_tables = []
@@ -102,7 +109,7 @@ def build_card() -> dict:
                 columns.append(col)
             card_tables.append({
                 "name": t.Name,
-                "role": "fact" if t.Name in from_tables and t.Name not in to_tables else "dimension",
+                "role": "fact" if outgoing[t.Name] > incoming[t.Name] else "dimension",
                 "columns": columns,
             })
 
@@ -112,7 +119,7 @@ def build_card() -> dict:
         conn.Close()
 
     return {
-        "model": cfg.get("name", "Power BI model"),
+        "model": scope.get("name", "Power BI model"),
         "date_table": date_table,
         "tables": card_tables,
         "relationships": relationships,
@@ -120,20 +127,45 @@ def build_card() -> dict:
     }
 
 
+def relationships_between(card: dict, tables: set[str]) -> list[dict]:
+    """Relationships on a many -> one path from a kept table to another kept table.
+
+    FactInternetSales and DimProductCategory are kept -> the two hops through DimProductSubcategory
+    are kept too, so the model sees how the filter travels.
+    """
+    out = {}
+    for r in card["relationships"]:
+        out.setdefault(r["from"].split("[")[0], []).append(r)
+    kept = []
+
+    def walk(table, path, seen):
+        for r in out.get(table, []):
+            target = r["to"].split("[")[0]
+            if target in seen:
+                continue
+            if target in tables:
+                kept.extend(x for x in path + [r] if x not in kept)
+            walk(target, path + [r], seen | {target})
+
+    for t in tables:
+        walk(t, [], {t})
+    return [r for r in card["relationships"] if r in kept]   # model order
+
+
 def card_to_text(card: dict, keep_columns: list[str] | None = None) -> str:
     """Compact text version of the card, used inside the prompt.
 
     keep_columns: optional list of 'Table[Column]' (from schema linking). Only those columns are
-    listed; tables without a kept column are left out. Relationships are always listed in full,
-    since they are short and DAX follows them automatically.
+    listed; tables without a kept column are left out, and so are the relationships that do not
+    lie on a path between two kept tables (a 26-table model has 40+ relationships).
     """
     keep = set(keep_columns) if keep_columns is not None else None
+    relationships = card["relationships"]
     if keep is not None:
-        # Keys of the relationships between kept tables stay visible: USERELATIONSHIP needs them
-        tables = {ref.split("[")[0] for ref in keep}
-        for r in card["relationships"]:
-            if r["from"].split("[")[0] in tables and r["to"].split("[")[0] in tables:
-                keep.update((r["from"], r["to"]))
+        relationships = relationships_between(card, {ref.split("[")[0] for ref in keep})
+        # Their key columns stay visible: USERELATIONSHIP needs them
+        for r in relationships:
+            keep.update((r["from"], r["to"]))
     lines = [f"DATA MODEL: {card['model']}", ""]
     if keep is not None:
         lines += ["(Only the columns most relevant to this question are listed.)", ""]
@@ -149,7 +181,7 @@ def card_to_text(card: dict, keep_columns: list[str] | None = None) -> str:
             lines.append(line)
         lines.append("")
     lines.append("RELATIONSHIPS (many -> one):")
-    for r in card["relationships"]:
+    for r in relationships:
         status = "active" if r["active"] else "INACTIVE (use USERELATIONSHIP)"
         if r["both_directions"]:
             status += ", filters in both directions"
@@ -176,4 +208,4 @@ if __name__ == "__main__":
     text = card_to_text(card)
     path("model_card_txt").write_text(text, encoding="utf-8")
     print(text)
-    print(f"\n~{len(text) // 4} tokens. Saved to data/model_card.json and data/model_card.txt")
+    print(f"\n~{len(text) // 4} tokens. Saved to {path('model_card_json').name} and {path('model_card_txt').name}")

@@ -15,17 +15,31 @@ def load_settings() -> dict:
         settings = yaml.safe_load(f)
     if os.getenv("NL2DAX_MODEL"):
         settings["llm"]["model"] = os.environ["NL2DAX_MODEL"]
+    if os.getenv("NL2DAX_SCOPE"):
+        settings["model"]["scope"] = os.environ["NL2DAX_SCOPE"]
     return settings
+
+
+def scope_suffix() -> str:
+    """'' for the default (internet) scope, '_full' for the full model: keeps both sets of files apart."""
+    scope = load_settings()["model"].get("scope", "internet")
+    return "" if scope == "internet" else f"_{scope}"
+
+
+def scope_settings() -> dict:
+    """Name and table list of the current scope."""
+    cfg = load_settings()["model"]
+    return cfg["scopes"][cfg.get("scope", "internet")]
 
 
 def run_name() -> str:
     """Folder name of the current LLM model, e.g. openai/gpt-oss-20b -> openai_gpt-oss-20b."""
-    return re.sub(r"[^\w.-]", "_", load_settings()["llm"]["model"])
+    return re.sub(r"[^\w.-]", "_", load_settings()["llm"]["model"]) + scope_suffix()
 
 
 def path(key: str) -> Path:
     """Absolute path for an entry of the `paths` section."""
-    return ROOT / load_settings()["paths"][key].format(run=run_name())
+    return ROOT / load_settings()["paths"][key].format(run=run_name(), scope=scope_suffix())
 
 
 def load_yaml(key: str):

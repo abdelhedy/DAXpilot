@@ -19,7 +19,7 @@ import sys
 from rapidfuzz import fuzz
 
 from src.config import load_settings, path
-from src.nlp.text import nlp, split_identifier
+from src.nlp.text import lemmas, nlp, split_identifier
 
 MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august",
           "september", "october", "november", "december"]
@@ -69,9 +69,19 @@ def _value_index(card: dict, min_len: int) -> dict[str, list[str]]:
     return index
 
 
-def _link_values(doc, index: dict, threshold: int, skip: list[tuple[int, int]] = ()) -> list[dict]:
+def _schema_words(card: dict) -> set[str]:
+    """Lemmas of the words in table and column names: 'AnnualRevenue' -> annual, revenue."""
+    names = [t["name"].removeprefix("Dim").removeprefix("Fact") for t in card["tables"]]
+    names += [c["name"] for t in card["tables"] for c in t["columns"]]
+    return set(lemmas(" ".join(split_identifier(n) for n in names)))
+
+
+def _link_values(doc, index: dict, threshold: int, skip: list[tuple[int, int]] = (),
+                 schema_words: set[str] = frozenset()) -> list[dict]:
     """Longest n-grams first; a token used by one match is not reused.
-    skip: character ranges already explained (dates), whose tokens are not linked to values."""
+    skip: character ranges already explained (dates), whose tokens are not linked to values.
+    schema_words: a single word that names a table or column ("revenue", "customers", "units") is
+    read as that column, not as a value: in the full model 'Revenue' is also an AccountType value."""
     words = [t for t in doc if not t.is_punct]
     used = {t.i for t in doc if any(a <= t.idx < b for a, b in skip)}
     found = []
@@ -79,6 +89,8 @@ def _link_values(doc, index: dict, threshold: int, skip: list[tuple[int, int]] =
         for i in range(len(words) - n + 1):
             span = words[i:i + n]
             if any(t.i in used for t in span) or all(t.is_stop for t in span) or span[0].like_num:
+                continue
+            if n == 1 and span[0].lemma_.lower() in schema_words:
                 continue
             surface = " ".join(t.text.lower() for t in span)
             lemma = " ".join(t.lemma_.lower() for t in span)
@@ -163,7 +175,8 @@ def extract(question: str, card: dict) -> dict:
         "fiscal": "fiscal" in lemma_set,
         "ranking": _ranking(doc),
         "date_roles": roles,
-        "values": _link_values(doc, _value_index(card, cfg["min_value_length"]), cfg["fuzzy_threshold"], date_spans),
+        "values": _link_values(doc, _value_index(card, cfg["min_value_length"]), cfg["fuzzy_threshold"], date_spans,
+                              _schema_words(card)),
         "group_by": _group_by(doc),
         "cues": cues,
     }
@@ -185,9 +198,35 @@ def predicted_roles(frame: dict, card: dict) -> set[str]:
     return roles
 
 
-def frame_to_text(frame: dict, card: dict) -> str:
-    """The frame as hints for the prompt. Empty string when nothing was found."""
+def main_fact(card: dict, columns: list[str] | None) -> str | None:
+    """With several fact tables, the one whose columns schema linking ranked highest.
+
+    Each retrieved column votes for its table with weight 1 / rank (as in reciprocal rank fusion),
+    so a few top-ranked columns beat many low-ranked ones ("margin rate" -> FactInternetSales,
+    not the exchange *rate* columns of FactCurrencyRate)."""
+    facts = [t["name"] for t in card["tables"] if t["role"] == "fact"]
+    if len(facts) < 2 or not columns:
+        return None
+    score = {}
+    for rank, c in enumerate(columns, 1):
+        t = c.split("[")[0]
+        if t in facts:
+            score[t] = score.get(t, 0) + 1 / rank
+    return max(score, key=score.get) if score else None
+
+
+def frame_to_text(frame: dict, card: dict, columns: list[str] | None = None) -> str:
+    """The frame as hints for the prompt. Empty string when nothing was found.
+    columns: the columns kept by schema linking; with several fact tables they tell which one
+    the question is about, and only that table's date roles are shown."""
     lines = []
+    fact = main_fact(card, columns)
+    if fact:
+        others = sorted({c.split("[")[0] for c in columns} - {fact} &
+                        {t["name"] for t in card["tables"] if t["role"] == "fact"})
+        lines.append(f"- Main fact table (schema linking): {fact}"
+                     + (f"; also retrieved: {', '.join(others)}, use them only if the question needs them"
+                        if others else ""))
     if frame["years"]:
         kind = "fiscal" if frame["fiscal"] else "calendar"
         lines.append(f"- Year(s): {', '.join(map(str, frame['years']))} ({kind} year"
@@ -208,7 +247,7 @@ def frame_to_text(frame: dict, card: dict) -> str:
     inactive_named = any(not r["active"] for r in frame["date_roles"])
     if has_period or inactive_named:
         for r in _date_roles(card):
-            if r["role"] not in needed:
+            if r["role"] not in needed or (fact and not r["relationship"].startswith(fact + "[")):
                 continue
             if not r["active"]:
                 lines.append(f"- Date role \"{r['role']}\": {r['relationship']} is INACTIVE, "

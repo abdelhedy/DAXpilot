@@ -1,0 +1,1863 @@
+{
+  "model": "AdventureWorksDW2025 - full model",
+  "date_table": {
+    "table": "DimDate",
+    "date_column": "FullDateAlternateKey"
+  },
+  "tables": [
+    {
+      "name": "FactInternetSales",
+      "role": "fact",
+      "columns": [
+        {
+          "name": "ProductKey",
+          "type": "integer"
+        },
+        {
+          "name": "OrderDateKey",
+          "type": "integer"
+        },
+        {
+          "name": "DueDateKey",
+          "type": "integer"
+        },
+        {
+          "name": "ShipDateKey",
+          "type": "integer"
+        },
+        {
+          "name": "CustomerKey",
+          "type": "integer"
+        },
+        {
+          "name": "PromotionKey",
+          "type": "integer"
+        },
+        {
+          "name": "CurrencyKey",
+          "type": "integer"
+        },
+        {
+          "name": "SalesTerritoryKey",
+          "type": "integer"
+        },
+        {
+          "name": "SalesOrderNumber",
+          "type": "text"
+        },
+        {
+          "name": "SalesOrderLineNumber",
+          "type": "integer"
+        },
+        {
+          "name": "RevisionNumber",
+          "type": "integer"
+        },
+        {
+          "name": "OrderQuantity",
+          "type": "integer"
+        },
+        {
+          "name": "UnitPrice",
+          "type": "fixed decimal"
+        },
+        {
+          "name": "ExtendedAmount",
+          "type": "fixed decimal"
+        },
+        {
+          "name": "UnitPriceDiscountPct",
+          "type": "decimal"
+        },
+        {
+          "name": "DiscountAmount",
+          "type": "decimal"
+        },
+        {
+          "name": "ProductStandardCost",
+          "type": "fixed decimal"
+        },
+        {
+          "name": "TotalProductCost",
+          "type": "fixed decimal"
+        },
+        {
+          "name": "SalesAmount",
+          "type": "fixed decimal"
+        },
+        {
+          "name": "TaxAmt",
+          "type": "fixed decimal"
+        },
+        {
+          "name": "Freight",
+          "type": "fixed decimal"
+        },
+        {
+          "name": "CarrierTrackingNumber",
+          "type": "text"
+        },
+        {
+          "name": "CustomerPONumber",
+          "type": "text"
+        },
+        {
+          "name": "OrderDate",
+          "type": "date"
+        },
+        {
+          "name": "DueDate",
+          "type": "date"
+        },
+        {
+          "name": "ShipDate",
+          "type": "date"
+        },
+        {
+          "name": "OrderLineKey",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "name": "DimDate",
+      "role": "dimension",
+      "columns": [
+        {
+          "name": "DateKey",
+          "type": "integer"
+        },
+        {
+          "name": "FullDateAlternateKey",
+          "type": "date"
+        },
+        {
+          "name": "DayNumberOfWeek",
+          "type": "integer"
+        },
+        {
+          "name": "EnglishDayNameOfWeek",
+          "type": "text",
+          "sample_values": [
+            "Friday",
+            "Monday",
+            "Saturday",
+            "Sunday",
+            "Thursday",
+            "Tuesday",
+            "Wednesday"
+          ]
+        },
+        {
+          "name": "DayNumberOfMonth",
+          "type": "integer"
+        },
+        {
+          "name": "DayNumberOfYear",
+          "type": "integer"
+        },
+        {
+          "name": "WeekNumberOfYear",
+          "type": "integer"
+        },
+        {
+          "name": "EnglishMonthName",
+          "type": "text",
+          "sample_values": [
+            "April",
+            "August",
+            "December",
+            "February",
+            "January",
+            "July",
+            "June",
+            "March",
+            "May",
+            "November",
+            "October",
+            "September"
+          ]
+        },
+        {
+          "name": "MonthNumberOfYear",
+          "type": "integer"
+        },
+        {
+          "name": "CalendarQuarter",
+          "type": "integer"
+        },
+        {
+          "name": "CalendarYear",
+          "type": "integer"
+        },
+        {
+          "name": "CalendarSemester",
+          "type": "integer"
+        },
+        {
+          "name": "FiscalQuarter",
+          "type": "integer"
+        },
+        {
+          "name": "FiscalYear",
+          "type": "integer"
+        },
+        {
+          "name": "FiscalSemester",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "name": "DimProduct",
+      "role": "dimension",
+      "columns": [
+        {
+          "name": "ProductKey",
+          "type": "integer"
+        },
+        {
+          "name": "ProductAlternateKey",
+          "type": "text"
+        },
+        {
+          "name": "ProductSubcategoryKey",
+          "type": "integer"
+        },
+        {
+          "name": "WeightUnitMeasureCode",
+          "type": "text",
+          "sample_values": [
+            "G",
+            "LB"
+          ]
+        },
+        {
+          "name": "SizeUnitMeasureCode",
+          "type": "text",
+          "sample_values": [
+            "CM"
+          ]
+        },
+        {
+          "name": "EnglishProductName",
+          "type": "text"
+        },
+        {
+          "name": "StandardCost",
+          "type": "fixed decimal"
+        },
+        {
+          "name": "FinishedGoodsFlag",
+          "type": "boolean"
+        },
+        {
+          "name": "Color",
+          "type": "text",
+          "sample_values": [
+            "Black",
+            "Blue",
+            "Grey",
+            "Multi",
+            "NA",
+            "Red",
+            "Silver",
+            "Silver/Black",
+            "White",
+            "Yellow"
+          ]
+        },
+        {
+          "name": "SafetyStockLevel",
+          "type": "integer"
+        },
+        {
+          "name": "ReorderPoint",
+          "type": "integer"
+        },
+        {
+          "name": "ListPrice",
+          "type": "fixed decimal"
+        },
+        {
+          "name": "Size",
+          "type": "text",
+          "sample_values": [
+            "38",
+            "40",
+            "42",
+            "44",
+            "46",
+            "48",
+            "50",
+            "52",
+            "54",
+            "56",
+            "58",
+            "60"
+          ]
+        },
+        {
+          "name": "SizeRange",
+          "type": "text",
+          "sample_values": [
+            "38-40 CM",
+            "42-46 CM",
+            "48-52 CM",
+            "54-58 CM",
+            "60-62 CM",
+            "70",
+            "L",
+            "M",
+            "NA",
+            "S",
+            "XL"
+          ]
+        },
+        {
+          "name": "Weight",
+          "type": "decimal"
+        },
+        {
+          "name": "DaysToManufacture",
+          "type": "integer"
+        },
+        {
+          "name": "ProductLine",
+          "type": "text",
+          "sample_values": [
+            "M",
+            "R",
+            "S",
+            "T"
+          ]
+        },
+        {
+          "name": "DealerPrice",
+          "type": "fixed decimal"
+        },
+        {
+          "name": "Class",
+          "type": "text",
+          "sample_values": [
+            "H",
+            "L",
+            "M"
+          ]
+        },
+        {
+          "name": "Style",
+          "type": "text",
+          "sample_values": [
+            "M",
+            "U",
+            "W"
+          ]
+        },
+        {
+          "name": "ModelName",
+          "type": "text"
+        },
+        {
+          "name": "StartDate",
+          "type": "date"
+        },
+        {
+          "name": "EndDate",
+          "type": "date"
+        },
+        {
+          "name": "Status",
+          "type": "text",
+          "sample_values": [
+            "Current"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "DimProductCategory",
+      "role": "dimension",
+      "columns": [
+        {
+          "name": "ProductCategoryKey",
+          "type": "integer"
+        },
+        {
+          "name": "ProductCategoryAlternateKey",
+          "type": "integer"
+        },
+        {
+          "name": "EnglishProductCategoryName",
+          "type": "text",
+          "sample_values": [
+            "Accessories",
+            "Bikes",
+            "Clothing",
+            "Components"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "DimProductSubcategory",
+      "role": "dimension",
+      "columns": [
+        {
+          "name": "ProductSubcategoryKey",
+          "type": "integer"
+        },
+        {
+          "name": "ProductSubcategoryAlternateKey",
+          "type": "integer"
+        },
+        {
+          "name": "EnglishProductSubcategoryName",
+          "type": "text"
+        },
+        {
+          "name": "ProductCategoryKey",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "name": "DimCustomer",
+      "role": "dimension",
+      "columns": [
+        {
+          "name": "CustomerKey",
+          "type": "integer"
+        },
+        {
+          "name": "GeographyKey",
+          "type": "integer"
+        },
+        {
+          "name": "CustomerAlternateKey",
+          "type": "text"
+        },
+        {
+          "name": "Title",
+          "type": "text",
+          "sample_values": [
+            "Mr.",
+            "Mrs.",
+            "Ms",
+            "Ms.",
+            "Sr."
+          ]
+        },
+        {
+          "name": "FirstName",
+          "type": "text"
+        },
+        {
+          "name": "MiddleName",
+          "type": "text"
+        },
+        {
+          "name": "LastName",
+          "type": "text"
+        },
+        {
+          "name": "NameStyle",
+          "type": "boolean"
+        },
+        {
+          "name": "BirthDate",
+          "type": "date"
+        },
+        {
+          "name": "MaritalStatus",
+          "type": "text",
+          "sample_values": [
+            "M",
+            "S"
+          ]
+        },
+        {
+          "name": "Suffix",
+          "type": "text",
+          "sample_values": [
+            "Jr."
+          ]
+        },
+        {
+          "name": "Gender",
+          "type": "text",
+          "sample_values": [
+            "F",
+            "M"
+          ]
+        },
+        {
+          "name": "YearlyIncome",
+          "type": "fixed decimal"
+        },
+        {
+          "name": "TotalChildren",
+          "type": "integer"
+        },
+        {
+          "name": "NumberChildrenAtHome",
+          "type": "integer"
+        },
+        {
+          "name": "EnglishEducation",
+          "type": "text",
+          "sample_values": [
+            "Bachelors",
+            "Graduate Degree",
+            "High School",
+            "Partial College",
+            "Partial High School"
+          ]
+        },
+        {
+          "name": "EnglishOccupation",
+          "type": "text",
+          "sample_values": [
+            "Clerical",
+            "Management",
+            "Manual",
+            "Professional",
+            "Skilled Manual"
+          ]
+        },
+        {
+          "name": "HouseOwnerFlag",
+          "type": "text",
+          "sample_values": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "name": "NumberCarsOwned",
+          "type": "integer"
+        },
+        {
+          "name": "DateFirstPurchase",
+          "type": "date"
+        },
+        {
+          "name": "CommuteDistance",
+          "type": "text",
+          "sample_values": [
+            "0-1 Miles",
+            "10+ Miles",
+            "1-2 Miles",
+            "2-5 Miles",
+            "5-10 Miles"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "DimGeography",
+      "role": "dimension",
+      "columns": [
+        {
+          "name": "GeographyKey",
+          "type": "integer"
+        },
+        {
+          "name": "City",
+          "type": "text"
+        },
+        {
+          "name": "StateProvinceCode",
+          "type": "text"
+        },
+        {
+          "name": "StateProvinceName",
+          "type": "text"
+        },
+        {
+          "name": "CountryRegionCode",
+          "type": "text",
+          "sample_values": [
+            "AU",
+            "CA",
+            "DE",
+            "FR",
+            "GB",
+            "US"
+          ]
+        },
+        {
+          "name": "EnglishCountryRegionName",
+          "type": "text",
+          "sample_values": [
+            "Australia",
+            "Canada",
+            "France",
+            "Germany",
+            "United Kingdom",
+            "United States"
+          ]
+        },
+        {
+          "name": "PostalCode",
+          "type": "text"
+        },
+        {
+          "name": "SalesTerritoryKey",
+          "type": "integer"
+        },
+        {
+          "name": "IpAddressLocator",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "name": "DimSalesTerritory",
+      "role": "dimension",
+      "columns": [
+        {
+          "name": "SalesTerritoryKey",
+          "type": "integer"
+        },
+        {
+          "name": "SalesTerritoryAlternateKey",
+          "type": "integer"
+        },
+        {
+          "name": "SalesTerritoryRegion",
+          "type": "text",
+          "sample_values": [
+            "Australia",
+            "Canada",
+            "Central",
+            "France",
+            "Germany",
+            "NA",
+            "Northeast",
+            "Northwest",
+            "Southeast",
+            "Southwest",
+            "United Kingdom"
+          ]
+        },
+        {
+          "name": "SalesTerritoryCountry",
+          "type": "text",
+          "sample_values": [
+            "Australia",
+            "Canada",
+            "France",
+            "Germany",
+            "NA",
+            "United Kingdom",
+            "United States"
+          ]
+        },
+        {
+          "name": "SalesTerritoryGroup",
+          "type": "text",
+          "sample_values": [
+            "Europe",
+            "NA",
+            "North America",
+            "Pacific"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "DimAccount",
+      "role": "dimension",
+      "columns": [
+        {
+          "name": "AccountKey",
+          "type": "integer"
+        },
+        {
+          "name": "ParentAccountKey",
+          "type": "integer"
+        },
+        {
+          "name": "AccountCodeAlternateKey",
+          "type": "integer"
+        },
+        {
+          "name": "ParentAccountCodeAlternateKey",
+          "type": "integer"
+        },
+        {
+          "name": "AccountType",
+          "type": "text",
+          "sample_values": [
+            "Assets",
+            "Balances",
+            "Expenditures",
+            "Flow",
+            "Liabilities",
+            "Revenue",
+            "Statistical"
+          ]
+        },
+        {
+          "name": "Operator",
+          "type": "text",
+          "sample_values": [
+            "-",
+            "~",
+            "+"
+          ]
+        },
+        {
+          "name": "CustomMembers",
+          "type": "text",
+          "sample_values": [
+            "[Account].[Accounts].[Account Level 04].&[50]/[Account].[Accounts].[Account Level 02].&[97]"
+          ]
+        },
+        {
+          "name": "ValueType",
+          "type": "text",
+          "sample_values": [
+            "Currency",
+            "Units"
+          ]
+        },
+        {
+          "name": "CustomMemberOptions",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "name": "DimCurrency",
+      "role": "dimension",
+      "columns": [
+        {
+          "name": "CurrencyKey",
+          "type": "integer"
+        },
+        {
+          "name": "CurrencyAlternateKey",
+          "type": "text"
+        },
+        {
+          "name": "CurrencyName",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "name": "DimDepartmentGroup",
+      "role": "dimension",
+      "columns": [
+        {
+          "name": "DepartmentGroupKey",
+          "type": "integer"
+        },
+        {
+          "name": "ParentDepartmentGroupKey",
+          "type": "integer"
+        },
+        {
+          "name": "DepartmentGroupName",
+          "type": "text",
+          "sample_values": [
+            "Corporate",
+            "Executive General and Administration",
+            "Inventory Management",
+            "Manufacturing",
+            "Quality Assurance",
+            "Research and Development",
+            "Sales and Marketing"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "DimEmployee",
+      "role": "dimension",
+      "columns": [
+        {
+          "name": "EmployeeKey",
+          "type": "integer"
+        },
+        {
+          "name": "ParentEmployeeKey",
+          "type": "integer"
+        },
+        {
+          "name": "EmployeeNationalIDAlternateKey",
+          "type": "text"
+        },
+        {
+          "name": "ParentEmployeeNationalIDAlternateKey",
+          "type": "text"
+        },
+        {
+          "name": "SalesTerritoryKey",
+          "type": "integer"
+        },
+        {
+          "name": "FirstName",
+          "type": "text"
+        },
+        {
+          "name": "LastName",
+          "type": "text"
+        },
+        {
+          "name": "MiddleName",
+          "type": "text"
+        },
+        {
+          "name": "NameStyle",
+          "type": "boolean"
+        },
+        {
+          "name": "Title",
+          "type": "text"
+        },
+        {
+          "name": "HireDate",
+          "type": "date"
+        },
+        {
+          "name": "BirthDate",
+          "type": "date"
+        },
+        {
+          "name": "LoginID",
+          "type": "text"
+        },
+        {
+          "name": "MaritalStatus",
+          "type": "text",
+          "sample_values": [
+            "M",
+            "S"
+          ]
+        },
+        {
+          "name": "EmergencyContactName",
+          "type": "text"
+        },
+        {
+          "name": "SalariedFlag",
+          "type": "boolean"
+        },
+        {
+          "name": "Gender",
+          "type": "text",
+          "sample_values": [
+            "F",
+            "M"
+          ]
+        },
+        {
+          "name": "PayFrequency",
+          "type": "integer"
+        },
+        {
+          "name": "BaseRate",
+          "type": "fixed decimal"
+        },
+        {
+          "name": "VacationHours",
+          "type": "integer"
+        },
+        {
+          "name": "SickLeaveHours",
+          "type": "integer"
+        },
+        {
+          "name": "CurrentFlag",
+          "type": "boolean"
+        },
+        {
+          "name": "SalesPersonFlag",
+          "type": "boolean"
+        },
+        {
+          "name": "DepartmentName",
+          "type": "text",
+          "sample_values": [
+            "Document Control",
+            "Engineering",
+            "Executive",
+            "Facilities and Maintenance",
+            "Finance",
+            "Human Resources",
+            "Information Services",
+            "Marketing",
+            "Production",
+            "Production Control",
+            "Purchasing",
+            "Quality Assurance"
+          ]
+        },
+        {
+          "name": "StartDate",
+          "type": "date"
+        },
+        {
+          "name": "EndDate",
+          "type": "date"
+        },
+        {
+          "name": "Status",
+          "type": "text",
+          "sample_values": [
+            "Current"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "DimOrganization",
+      "role": "dimension",
+      "columns": [
+        {
+          "name": "OrganizationKey",
+          "type": "integer"
+        },
+        {
+          "name": "ParentOrganizationKey",
+          "type": "integer"
+        },
+        {
+          "name": "PercentageOfOwnership",
+          "type": "text",
+          "sample_values": [
+            ".25",
+            ".50",
+            ".75",
+            "1"
+          ]
+        },
+        {
+          "name": "OrganizationName",
+          "type": "text",
+          "sample_values": [
+            "AdventureWorks Cycle",
+            "Australia",
+            "Canadian Division",
+            "Central Division",
+            "European Operations",
+            "France",
+            "Germany",
+            "North America Operations",
+            "Northeast Division",
+            "Northwest Division",
+            "Pacific Operations",
+            "Southeast Division"
+          ]
+        },
+        {
+          "name": "CurrencyKey",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "name": "DimPromotion",
+      "role": "dimension",
+      "columns": [
+        {
+          "name": "PromotionKey",
+          "type": "integer"
+        },
+        {
+          "name": "PromotionAlternateKey",
+          "type": "integer"
+        },
+        {
+          "name": "EnglishPromotionName",
+          "type": "text",
+          "sample_values": [
+            "Half-Price Pedal Sale",
+            "LL Road Frame Sale",
+            "Mountain Tire Sale",
+            "Mountain-100 Clearance Sale",
+            "Mountain-500 Silver Clearance Sale",
+            "No Discount",
+            "Road-650 Overstock",
+            "Sport Helmet Discount-2002",
+            "Sport Helmet Discount-2003",
+            "Touring-1000 Promotion",
+            "Touring-3000 Promotion",
+            "Volume Discount 11 to 14"
+          ]
+        },
+        {
+          "name": "DiscountPct",
+          "type": "decimal"
+        },
+        {
+          "name": "EnglishPromotionType",
+          "type": "text",
+          "sample_values": [
+            "Discontinued Product",
+            "Excess Inventory",
+            "New Product",
+            "No Discount",
+            "Seasonal Discount",
+            "Volume Discount"
+          ]
+        },
+        {
+          "name": "EnglishPromotionCategory",
+          "type": "text",
+          "sample_values": [
+            "Customer",
+            "No Discount",
+            "Reseller"
+          ]
+        },
+        {
+          "name": "StartDate",
+          "type": "date"
+        },
+        {
+          "name": "EndDate",
+          "type": "date"
+        },
+        {
+          "name": "MinQty",
+          "type": "integer"
+        },
+        {
+          "name": "MaxQty",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "name": "DimReseller",
+      "role": "dimension",
+      "columns": [
+        {
+          "name": "ResellerKey",
+          "type": "integer"
+        },
+        {
+          "name": "GeographyKey",
+          "type": "integer"
+        },
+        {
+          "name": "ResellerAlternateKey",
+          "type": "text"
+        },
+        {
+          "name": "BusinessType",
+          "type": "text",
+          "sample_values": [
+            "Specialty Bike Shop",
+            "Value Added Reseller",
+            "Warehouse"
+          ]
+        },
+        {
+          "name": "ResellerName",
+          "type": "text"
+        },
+        {
+          "name": "NumberEmployees",
+          "type": "integer"
+        },
+        {
+          "name": "OrderFrequency",
+          "type": "text",
+          "sample_values": [
+            "A",
+            "Q",
+            "S"
+          ]
+        },
+        {
+          "name": "OrderMonth",
+          "type": "integer"
+        },
+        {
+          "name": "FirstOrderYear",
+          "type": "integer"
+        },
+        {
+          "name": "LastOrderYear",
+          "type": "integer"
+        },
+        {
+          "name": "ProductLine",
+          "type": "text",
+          "sample_values": [
+            "Mountain",
+            "Road",
+            "Touring"
+          ]
+        },
+        {
+          "name": "AnnualSales",
+          "type": "fixed decimal"
+        },
+        {
+          "name": "BankName",
+          "type": "text",
+          "sample_values": [
+            "Guardian Bank",
+            "International Bank",
+            "International Security",
+            "Primary Bank & Reserve",
+            "Primary International",
+            "Reserve Security",
+            "United Security"
+          ]
+        },
+        {
+          "name": "MinPaymentType",
+          "type": "integer"
+        },
+        {
+          "name": "MinPaymentAmount",
+          "type": "fixed decimal"
+        },
+        {
+          "name": "AnnualRevenue",
+          "type": "fixed decimal"
+        },
+        {
+          "name": "YearOpened",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "name": "DimSalesReason",
+      "role": "dimension",
+      "columns": [
+        {
+          "name": "SalesReasonKey",
+          "type": "integer"
+        },
+        {
+          "name": "SalesReasonAlternateKey",
+          "type": "integer"
+        },
+        {
+          "name": "SalesReasonName",
+          "type": "text",
+          "sample_values": [
+            "Demo Event",
+            "Magazine Advertisement",
+            "Manufacturer",
+            "On Promotion",
+            "Other",
+            "Price",
+            "Quality",
+            "Review",
+            "Sponsorship",
+            "Television  Advertisement"
+          ]
+        },
+        {
+          "name": "SalesReasonReasonType",
+          "type": "text",
+          "sample_values": [
+            "Marketing",
+            "Other",
+            "Promotion"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "DimScenario",
+      "role": "dimension",
+      "columns": [
+        {
+          "name": "ScenarioKey",
+          "type": "integer"
+        },
+        {
+          "name": "ScenarioName",
+          "type": "text",
+          "sample_values": [
+            "Actual",
+            "Budget",
+            "Forecast"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "FactAdditionalInternationalProductDescription",
+      "role": "fact",
+      "columns": [
+        {
+          "name": "ProductKey",
+          "type": "integer"
+        },
+        {
+          "name": "CultureName",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "name": "FactSurveyResponse",
+      "role": "fact",
+      "columns": [
+        {
+          "name": "SurveyResponseKey",
+          "type": "integer"
+        },
+        {
+          "name": "DateKey",
+          "type": "integer"
+        },
+        {
+          "name": "CustomerKey",
+          "type": "integer"
+        },
+        {
+          "name": "ProductCategoryKey",
+          "type": "integer"
+        },
+        {
+          "name": "EnglishProductCategoryName",
+          "type": "text",
+          "sample_values": [
+            "Accessories",
+            "Clothing"
+          ]
+        },
+        {
+          "name": "ProductSubcategoryKey",
+          "type": "integer"
+        },
+        {
+          "name": "EnglishProductSubcategoryName",
+          "type": "text",
+          "sample_values": [
+            "Bib-Shorts",
+            "Bike Racks",
+            "Bike Stands",
+            "Bottles and Cages",
+            "Caps",
+            "Cleaners",
+            "Fenders",
+            "Gloves",
+            "Helmets",
+            "Hydration Packs",
+            "Jerseys",
+            "Lights"
+          ]
+        },
+        {
+          "name": "Date",
+          "type": "date"
+        }
+      ]
+    },
+    {
+      "name": "FactProductInventory",
+      "role": "fact",
+      "columns": [
+        {
+          "name": "ProductKey",
+          "type": "integer"
+        },
+        {
+          "name": "DateKey",
+          "type": "integer"
+        },
+        {
+          "name": "MovementDate",
+          "type": "date"
+        },
+        {
+          "name": "UnitCost",
+          "type": "fixed decimal"
+        },
+        {
+          "name": "UnitsIn",
+          "type": "integer"
+        },
+        {
+          "name": "UnitsOut",
+          "type": "integer"
+        },
+        {
+          "name": "UnitsBalance",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "name": "FactCallCenter",
+      "role": "fact",
+      "columns": [
+        {
+          "name": "FactCallCenterID",
+          "type": "integer"
+        },
+        {
+          "name": "DateKey",
+          "type": "integer"
+        },
+        {
+          "name": "WageType",
+          "type": "text",
+          "sample_values": [
+            "holiday",
+            "weekday"
+          ]
+        },
+        {
+          "name": "Shift",
+          "type": "text",
+          "sample_values": [
+            "AM",
+            "midnight",
+            "PM1",
+            "PM2"
+          ]
+        },
+        {
+          "name": "LevelOneOperators",
+          "type": "integer"
+        },
+        {
+          "name": "LevelTwoOperators",
+          "type": "integer"
+        },
+        {
+          "name": "TotalOperators",
+          "type": "integer"
+        },
+        {
+          "name": "Calls",
+          "type": "integer"
+        },
+        {
+          "name": "AutomaticResponses",
+          "type": "integer"
+        },
+        {
+          "name": "Orders",
+          "type": "integer"
+        },
+        {
+          "name": "IssuesRaised",
+          "type": "integer"
+        },
+        {
+          "name": "AverageTimePerIssue",
+          "type": "integer"
+        },
+        {
+          "name": "ServiceGrade",
+          "type": "decimal"
+        },
+        {
+          "name": "Date",
+          "type": "date"
+        }
+      ]
+    },
+    {
+      "name": "FactCurrencyRate",
+      "role": "fact",
+      "columns": [
+        {
+          "name": "CurrencyKey",
+          "type": "integer"
+        },
+        {
+          "name": "DateKey",
+          "type": "integer"
+        },
+        {
+          "name": "AverageRate",
+          "type": "decimal"
+        },
+        {
+          "name": "EndOfDayRate",
+          "type": "decimal"
+        },
+        {
+          "name": "Date",
+          "type": "date"
+        }
+      ]
+    },
+    {
+      "name": "FactFinance",
+      "role": "fact",
+      "columns": [
+        {
+          "name": "FinanceKey",
+          "type": "integer"
+        },
+        {
+          "name": "DateKey",
+          "type": "integer"
+        },
+        {
+          "name": "OrganizationKey",
+          "type": "integer"
+        },
+        {
+          "name": "DepartmentGroupKey",
+          "type": "integer"
+        },
+        {
+          "name": "ScenarioKey",
+          "type": "integer"
+        },
+        {
+          "name": "AccountKey",
+          "type": "integer"
+        },
+        {
+          "name": "Amount",
+          "type": "decimal"
+        },
+        {
+          "name": "Date",
+          "type": "date"
+        }
+      ]
+    },
+    {
+      "name": "FactSalesQuota",
+      "role": "fact",
+      "columns": [
+        {
+          "name": "SalesQuotaKey",
+          "type": "integer"
+        },
+        {
+          "name": "EmployeeKey",
+          "type": "integer"
+        },
+        {
+          "name": "DateKey",
+          "type": "integer"
+        },
+        {
+          "name": "CalendarYear",
+          "type": "integer"
+        },
+        {
+          "name": "CalendarQuarter",
+          "type": "integer"
+        },
+        {
+          "name": "SalesAmountQuota",
+          "type": "fixed decimal"
+        },
+        {
+          "name": "Date",
+          "type": "date"
+        }
+      ]
+    },
+    {
+      "name": "FactInternetSalesReason",
+      "role": "fact",
+      "columns": [
+        {
+          "name": "SalesOrderNumber",
+          "type": "text"
+        },
+        {
+          "name": "SalesOrderLineNumber",
+          "type": "integer"
+        },
+        {
+          "name": "SalesReasonKey",
+          "type": "integer"
+        },
+        {
+          "name": "OrderLineKey",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "name": "FactResellerSales",
+      "role": "fact",
+      "columns": [
+        {
+          "name": "ProductKey",
+          "type": "integer"
+        },
+        {
+          "name": "OrderDateKey",
+          "type": "integer"
+        },
+        {
+          "name": "DueDateKey",
+          "type": "integer"
+        },
+        {
+          "name": "ShipDateKey",
+          "type": "integer"
+        },
+        {
+          "name": "ResellerKey",
+          "type": "integer"
+        },
+        {
+          "name": "EmployeeKey",
+          "type": "integer"
+        },
+        {
+          "name": "PromotionKey",
+          "type": "integer"
+        },
+        {
+          "name": "CurrencyKey",
+          "type": "integer"
+        },
+        {
+          "name": "SalesTerritoryKey",
+          "type": "integer"
+        },
+        {
+          "name": "SalesOrderNumber",
+          "type": "text"
+        },
+        {
+          "name": "SalesOrderLineNumber",
+          "type": "integer"
+        },
+        {
+          "name": "RevisionNumber",
+          "type": "integer"
+        },
+        {
+          "name": "OrderQuantity",
+          "type": "integer"
+        },
+        {
+          "name": "UnitPrice",
+          "type": "fixed decimal"
+        },
+        {
+          "name": "ExtendedAmount",
+          "type": "fixed decimal"
+        },
+        {
+          "name": "UnitPriceDiscountPct",
+          "type": "decimal"
+        },
+        {
+          "name": "DiscountAmount",
+          "type": "decimal"
+        },
+        {
+          "name": "ProductStandardCost",
+          "type": "fixed decimal"
+        },
+        {
+          "name": "TotalProductCost",
+          "type": "fixed decimal"
+        },
+        {
+          "name": "SalesAmount",
+          "type": "fixed decimal"
+        },
+        {
+          "name": "TaxAmt",
+          "type": "fixed decimal"
+        },
+        {
+          "name": "Freight",
+          "type": "fixed decimal"
+        },
+        {
+          "name": "CarrierTrackingNumber",
+          "type": "text"
+        },
+        {
+          "name": "CustomerPONumber",
+          "type": "text"
+        },
+        {
+          "name": "OrderDate",
+          "type": "date"
+        },
+        {
+          "name": "DueDate",
+          "type": "date"
+        },
+        {
+          "name": "ShipDate",
+          "type": "date"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "FactInternetSales[CustomerKey]",
+      "to": "DimCustomer[CustomerKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactInternetSales[DueDateKey]",
+      "to": "DimDate[DateKey]",
+      "active": false,
+      "both_directions": false
+    },
+    {
+      "from": "FactInternetSales[OrderDateKey]",
+      "to": "DimDate[DateKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactInternetSales[ShipDateKey]",
+      "to": "DimDate[DateKey]",
+      "active": false,
+      "both_directions": false
+    },
+    {
+      "from": "FactInternetSales[ProductKey]",
+      "to": "DimProduct[ProductKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactInternetSales[SalesTerritoryKey]",
+      "to": "DimSalesTerritory[SalesTerritoryKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "DimProduct[ProductSubcategoryKey]",
+      "to": "DimProductSubcategory[ProductSubcategoryKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "DimProductSubcategory[ProductCategoryKey]",
+      "to": "DimProductCategory[ProductCategoryKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "DimCustomer[GeographyKey]",
+      "to": "DimGeography[GeographyKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "DimGeography[SalesTerritoryKey]",
+      "to": "DimSalesTerritory[SalesTerritoryKey]",
+      "active": false,
+      "both_directions": false
+    },
+    {
+      "from": "DimOrganization[CurrencyKey]",
+      "to": "DimCurrency[CurrencyKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactCurrencyRate[CurrencyKey]",
+      "to": "DimCurrency[CurrencyKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactFinance[AccountKey]",
+      "to": "DimAccount[AccountKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactFinance[DepartmentGroupKey]",
+      "to": "DimDepartmentGroup[DepartmentGroupKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactFinance[OrganizationKey]",
+      "to": "DimOrganization[OrganizationKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactFinance[ScenarioKey]",
+      "to": "DimScenario[ScenarioKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactSalesQuota[EmployeeKey]",
+      "to": "DimEmployee[EmployeeKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactResellerSales[CurrencyKey]",
+      "to": "DimCurrency[CurrencyKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactResellerSales[EmployeeKey]",
+      "to": "DimEmployee[EmployeeKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactResellerSales[PromotionKey]",
+      "to": "DimPromotion[PromotionKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactResellerSales[ResellerKey]",
+      "to": "DimReseller[ResellerKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactResellerSales[DueDateKey]",
+      "to": "DimDate[DateKey]",
+      "active": false,
+      "both_directions": false
+    },
+    {
+      "from": "FactResellerSales[ShipDateKey]",
+      "to": "DimDate[DateKey]",
+      "active": false,
+      "both_directions": false
+    },
+    {
+      "from": "FactResellerSales[ProductKey]",
+      "to": "DimProduct[ProductKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactInternetSales[PromotionKey]",
+      "to": "DimPromotion[PromotionKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactAdditionalInternationalProductDescription[ProductKey]",
+      "to": "DimProduct[ProductKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactProductInventory[ProductKey]",
+      "to": "DimProduct[ProductKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactSurveyResponse[CustomerKey]",
+      "to": "DimCustomer[CustomerKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactInternetSales[CurrencyKey]",
+      "to": "DimCurrency[CurrencyKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "DimEmployee[SalesTerritoryKey]",
+      "to": "DimSalesTerritory[SalesTerritoryKey]",
+      "active": false,
+      "both_directions": false
+    },
+    {
+      "from": "FactResellerSales[SalesTerritoryKey]",
+      "to": "DimSalesTerritory[SalesTerritoryKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactSurveyResponse[DateKey]",
+      "to": "DimDate[DateKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactProductInventory[DateKey]",
+      "to": "DimDate[DateKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactCallCenter[DateKey]",
+      "to": "DimDate[DateKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactCurrencyRate[DateKey]",
+      "to": "DimDate[DateKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactFinance[DateKey]",
+      "to": "DimDate[DateKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactSalesQuota[DateKey]",
+      "to": "DimDate[DateKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactSurveyResponse[ProductSubcategoryKey]",
+      "to": "DimProductSubcategory[ProductSubcategoryKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactSurveyResponse[ProductCategoryKey]",
+      "to": "DimProductCategory[ProductCategoryKey]",
+      "active": false,
+      "both_directions": false
+    },
+    {
+      "from": "DimReseller[GeographyKey]",
+      "to": "DimGeography[GeographyKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactResellerSales[OrderDateKey]",
+      "to": "DimDate[DateKey]",
+      "active": true,
+      "both_directions": false
+    },
+    {
+      "from": "FactInternetSalesReason[OrderLineKey]",
+      "to": "FactInternetSales[OrderLineKey]",
+      "active": true,
+      "both_directions": true
+    },
+    {
+      "from": "FactInternetSalesReason[SalesReasonKey]",
+      "to": "DimSalesReason[SalesReasonKey]",
+      "active": true,
+      "both_directions": false
+    }
+  ],
+  "measures": []
+}
