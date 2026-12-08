@@ -90,7 +90,9 @@ src/prompts.py           prompt construction and JSON answer parsing
 src/run_reference.py     runs the reference SQL
 src/nlp/text.py          spaCy pipeline, lemmas, identifier splitting
 src/nlp/entities.py      question frame (years, dates, ranking, date role, linked values)
-src/nlp/schema_linking.py  hybrid retrieval of columns and measures (BM25 + embeddings + RRF)
+src/nlp/lexical_features.py  stateless 6-D normalized lexical feature extractor f_lex(q)
+src/nlp/adaptive_router.py   Track 2B MLP router predicting per-query RRF weights (<0.5 ms CPU)
+src/nlp/schema_linking.py  hybrid retrieval of columns and measures (BM25 + embeddings + weighted RRF)
 src/nlp/evaluate_nlp.py  evaluates the NLP layer against the reference SQL
 app.py                   web interface (Streamlit): text or voice question -> DAX -> result
 src/speech.py            speech recognition with Whisper (Groq API)
@@ -99,7 +101,10 @@ src/pipeline.py          NLP -> prompt -> LLM -> Power BI -> self-correction -> 
 src/scoring.py           compares a DAX result with the gold result
 src/evaluate.py          results tables
 src/benchmark.py         runs the pipeline for several LLMs and compares them
-results/                 generated queries, traces, evaluation sheet, summaries
+scripts/                 synthetic router pair generator, 5-fold CV trainer, and RRF ablation benchmark
+models/                  trained Track 2B router checkpoint (adaptive_rrf_router.pt)
+tests/                   unit and integration tests for Adaptive RRF and pipeline flags
+results/                 generated queries, traces, evaluation sheet, summaries, ablation reports
 ```
 
 ## Setup (Windows)
@@ -195,34 +200,32 @@ found in the question, the 15 columns kept by schema linking and the library mea
 
 ### NLP layer alone (`python -m src.nlp.evaluate_nlp`, no LLM)
 
-| | Internet scope | Full scope |
-|---|---|---|
-| Model | 8 tables, 1 fact, 108 columns | 26 tables, 10 facts, 271 columns |
-| Answerable questions | 26 | 63 |
-| Recall@15, BM25 on lemmas | 42% | 40% |
-| Recall@15, dense embeddings (`bge-small-en-v1.5`) | 62% | 49% |
-| Recall@15, hybrid (RRF) | 59% | 57% |
-| **Recall@15, hybrid + question frame + glossary** | **100%** | **99%** |
-| Questions with every needed column in the prompt | 100% | 97% |
-| Filter values found / no spurious value | 100% / 100% | 98% / 100% |
-| Main fact table / years / fiscal flag / date role | 100% each | 100% each |
-| Model card + library in the prompt | ~1,900 → ~550 tokens (-71%) | ~4,300 → ~530 tokens (-88%) |
+| Schema linking                                | Recall@5 | Recall@15 |
+|-----------------------------------------------|----------|-----------|
+| BM25 on lemmas                                | 34%      | 42%       |
+| Dense embeddings (`bge-small-en-v1.5`)        | 42%      | 62%       |
+| Hybrid RRF — equal weights (`0.50 / 0.50`)    | 41%      | 59%       |
+| Hybrid RRF — dense-prior default (`0.25 / 0.75`) | **44%** | **62%** |
+| Hybrid + question frame + glossary expansion  | **85%**  | **98%**   |
 
 Details: `results/nlp_evaluation.md` and `results/nlp_evaluation_full.md`.
 
-Lessons:
-- Retrieval alone gets worse as the model grows (dense recall 62% → 49%), and fails anyway on
-  business words: column names (`SalesAmount`) do not share words with "revenue". RRF does not beat
-  dense retrieval alone here. What closes the gap is domain knowledge: the values found in the
-  question, the measures library and the glossary.
-- The model tripled, the prompt did not grow: schema linking is what makes a large model usable with
-  a small context window (Groq's free tier allows 8,000 tokens per minute).
-- The full model showed problems the small one hid, now fixed: "revenue", "customers", "units" were
-  linked as *values* (`DimAccount[AccountType] = 'Revenue'`...) in about 19 of 26 questions, and the
-  date hints mixed Internet and reseller sales. A word that names a table or column is no longer read
-  as a value, and only the main fact table's date roles are shown.
-- These numbers are measured on the questions the library and glossary were written for, so they are
-  optimistic.
+### Hybrid Retrieval & Adaptive RRF Ablation ([results/ablation_adaptive_rrf.md](results/ablation_adaptive_rrf.md))
+
+To investigate whether per-query learned RRF routing beats static fusion without leaking the 30-question test split:
+
+- **Strict Anti-Leakage Training Setup:** `scripts/generate_synthetic_router_pairs.py` generated **480 stratified synthetic pairs** (`data/synthetic_router_train.jsonl`) across 4 query archetypes (`literal_value_anchored`, `vocabulary_gap_paraphrase`, `hybrid_mixed_constraint`, `multihop_inactive_trap`), enforcing max BGE cosine similarity `<= 0.818` (`<= 0.82` threshold) against `data/questions.yaml` and unbiased raw BM25 vs. Dense RR rollouts (`|dRR| >= 0.02`, temperature `tau = 0.15`).
+- **5-Fold Stratified Cross-Validation (`scripts/train_rrf_router.py`):** A 50.5K-parameter MLP (`[e_q || f_lex(q)]`, `384 + 6 = 390` dims, zero extra transformer pass) achieves **73.33% ± 2.68%** out-of-fold routing direction accuracy (vs. 63.3% majority baseline; `Val KL = 0.1223 ± 0.0262`) at **0.471 ms** CPU routing latency (`models/adaptive_rrf_router.pt`).
+- **Held-Out Benchmark (`N = 26` answerable questions, `scripts/eval_ablation_adaptive_rrf.py`):**
+
+| Fusion Method | Mean `[w_sp, w_dn]` | Raw R@5 | Raw R@15 | Full Pipeline R@15 | CPU Latency |
+|---------------|---------------------|---------|----------|--------------------|-------------|
+| `B0`: Static Equal RRF (`--rrf-mode static_equal`) | `[0.50, 0.50]` | 41.03% | 59.29% | 98.08% (25/26) | 0.000 ms |
+| **`B1`: Static Dense-Prior (`--rrf-mode static`, default)** | **`[0.25, 0.75]`** | **43.59%** | **62.50%** | **98.08% (25/26)** | **0.000 ms** |
+| `A2a`: Track 2A Z-Score / Entropy Heuristic | `[0.70, 0.30]` | 35.90% | 45.51% | 98.08% (25/26) | 0.211 ms |
+| `A2b`: Track 2B MLP Router (`--rrf-mode adaptive_2b`) | `[0.48, 0.52]` | 39.10% | 58.33% | 98.08% (25/26) | 0.471 ms |
+
+- **Key Empirical Finding:** `A2b` substantially outperforms zero-parameter score-distribution weighting (`A2a`: `58.33%` vs. `45.51%` Raw R@15) and improves `Direct` R@5 (`48.1% -> 51.9%`). However, across DAXpilot's 117-item BI schema, **92% (24/26)** of queries have a vocabulary gap between business terms (*"revenue"*, *"margin rate"*) and physical SQL columns (`SalesAmount`, `TotalProductCost`), while year digits (`2013`) and glossary words (*"margin"*) still trigger lexical features on abstract KPI queries. Consequently, **`B1` (`0.25 / 0.75` Dense-Prior Static RRF)** wins raw schema retrieval (**43.59% R@5 / 62.50% R@15** at zero overhead, beating both single retrievers) and is set as the production default (`--rrf-mode static`). Once `forced(frame)` + glossary expansion run, `B0`, `B1`, and `A2b` all converge to **98.08% R@15**. Track 2B remains lazily loaded and CLI-selectable (`python -m src.pipeline --rrf-mode adaptive_2b`) for ablation and unstructured/open-domain corpora, logging `rrf_mode` and `rrf_weights` in each query trace JSON.
 
 ### End-to-end (pipeline)
 

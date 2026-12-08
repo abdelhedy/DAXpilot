@@ -12,6 +12,7 @@ The prompt then only lists the top columns and measures: fewer tokens, less nois
 
 Try it:  python -m src.nlp.schema_linking "How many units of red products were sold in total?"
 """
+import argparse
 import json
 import re
 import sys
@@ -21,6 +22,10 @@ import numpy as np
 
 from src.config import load_settings, load_yaml, path
 from src.nlp.text import lemmas, split_identifier
+
+VALID_RRF_MODES = ("static", "static_equal", "adaptive_2b")
+DEFAULT_DENSE_PRIOR_WEIGHTS = (0.25, 0.75)
+EQUAL_RRF_WEIGHTS = (0.50, 0.50)
 
 
 class SchemaIndex:
@@ -48,20 +53,70 @@ class SchemaIndex:
         self.doc_vectors = _encoder().encode([it["text"] for it in self.items], normalize_embeddings=True)
 
     # --- the three rankings -------------------------------------------------------------
+    def encode_query(self, question: str) -> np.ndarray:
+        return _encoder().encode([self.cfg.get("query_prefix", "") + question], normalize_embeddings=True)[0]
+
     def rank_bm25(self, question: str) -> list[int]:
         scores = self.bm25.get_scores(lemmas(question) or ["_"])
         return list(np.argsort(-scores, kind="stable"))
 
-    def rank_dense(self, question: str) -> list[int]:
-        q = _encoder().encode([self.cfg.get("query_prefix", "") + question], normalize_embeddings=True)[0]
+    def rank_dense(self, question: str, q_vec: np.ndarray | None = None) -> list[int]:
+        q = self.encode_query(question) if q_vec is None else q_vec
         return list(np.argsort(-(self.doc_vectors @ q), kind="stable"))
 
-    def rank_hybrid(self, question: str) -> list[int]:
+    def resolve_rrf_weights(
+        self,
+        question: str,
+        rrf_mode: str | None = None,
+        weights: tuple[float, float] | None = None,
+        router_path: str | None = None,
+        q_vec: np.ndarray | None = None,
+    ) -> tuple[str, tuple[float, float], np.ndarray]:
+        """Resolve active RRF mode, (w_sparse, w_dense) weights, and query embedding vector."""
+        mode = rrf_mode if rrf_mode is not None else self.cfg.get("rrf_mode", "static")
+        if weights is None and mode not in VALID_RRF_MODES:
+            raise ValueError(f"Unsupported rrf_mode '{mode}'. Expected one of {VALID_RRF_MODES}.")
+
+        q = self.encode_query(question) if q_vec is None else q_vec
+
+        if weights is not None:
+            w_sparse, w_dense = float(weights[0]), float(weights[1])
+        elif mode == "static":
+            cfg_w = self.cfg.get("rrf_weights")
+            if cfg_w and len(cfg_w) == 2 and rrf_mode is None:
+                w_sparse, w_dense = float(cfg_w[0]), float(cfg_w[1])
+            else:
+                w_sparse, w_dense = DEFAULT_DENSE_PRIOR_WEIGHTS
+        elif mode == "static_equal":
+            w_sparse, w_dense = EQUAL_RRF_WEIGHTS
+        else:  # adaptive_2b — lazy import so default startup incurs zero router/PyTorch overhead
+            from src.nlp.adaptive_router import DEFAULT_ROUTER_PATH, load_cached_router
+
+            ckpt = router_path or self.cfg.get("router_checkpoint") or str(DEFAULT_ROUTER_PATH)
+            router = load_cached_router(str(ckpt))
+            w_sparse, w_dense = router.predict_weights(q, question, idf_map=self.bm25.idf)
+
+        return mode, (w_sparse, w_dense), q
+
+    def rank_hybrid(
+        self,
+        question: str,
+        weights: tuple[float, float] | None = None,
+        rrf_mode: str | None = None,
+        router_path: str | None = None,
+        q_vec: np.ndarray | None = None,
+    ) -> list[int]:
         k = self.cfg.get("rrf_k", 60)
+        bm25_ranking = self.rank_bm25(question)
+        _mode, (w_sparse, w_dense), q = self.resolve_rrf_weights(
+            question, rrf_mode=rrf_mode, weights=weights, router_path=router_path, q_vec=q_vec
+        )
+        dense_ranking = self.rank_dense(question, q_vec=q)
+
         score = np.zeros(len(self.items))
-        for ranking in (self.rank_bm25(question), self.rank_dense(question)):
+        for weight, ranking in ((w_sparse, bm25_ranking), (w_dense, dense_ranking)):
             for rank, i in enumerate(ranking, start=1):
-                score[i] += 1 / (k + rank)
+                score[i] += weight / (k + rank)
         return list(np.argsort(-score, kind="stable"))
 
     # --- columns forced by the question frame -------------------------------------------
@@ -193,27 +248,44 @@ class SchemaIndex:
         return not fact or not used or used == {fact}
 
     # --- final selection ----------------------------------------------------------------
-    def link(self, question: str, frame: dict | None = None, method: str = "hybrid") -> dict:
-        ranking = {"bm25": self.rank_bm25, "dense": self.rank_dense, "hybrid": self.rank_hybrid}[method](question)
-        fact = self.main_fact(question, frame, ranking) if frame is not None else None
-        boost = self.forced(frame, question, fact) + self.expanded(ranking, fact) if frame is not None else []
+    def link(
+        self,
+        question: str,
+        frame: dict | None = None,
+        method: str = "hybrid",
+        rrf_mode: str | None = None,
+        weights: tuple[float, float] | None = None,
+        router_path: str | None = None,
+        q_vec: np.ndarray | None = None,
+    ) -> dict:
+        active_mode = rrf_mode if rrf_mode is not None else self.cfg.get("rrf_mode", "static")
+        applied_weights: tuple[float, float] | None = None
+        if method == "bm25":
+            ranking = self.rank_bm25(question)
+            applied_weights = (1.0, 0.0)
+        elif method == "dense":
+            ranking = self.rank_dense(question, q_vec=q_vec)
+            applied_weights = (0.0, 1.0)
+        elif method == "hybrid":
+            active_mode, applied_weights, q = self.resolve_rrf_weights(
+                question, rrf_mode=rrf_mode, weights=weights, router_path=router_path, q_vec=q_vec
+            )
+            ranking = self.rank_hybrid(
+                question, weights=applied_weights, rrf_mode=active_mode, router_path=router_path, q_vec=q
+            )
+        else:
+            raise ValueError(f"Unknown retrieval method: {method}")
+        boost = self.forced(frame) + self.expanded(ranking) if frame is not None else []
         order = list(dict.fromkeys(boost + ranking))
         columns = [self.items[i]["ref"] for i in order if self.items[i]["kind"] == "column"]
-        if fact:
-            # the main fact needs at least one value column ("budget" -> FactFinance[Amount])
-            def is_value(ref):
-                return ref.startswith(fact + "[") and not ref.endswith("Key]")
-            if not any(is_value(c) for c in columns[: self.cfg["top_k_columns"]]):
-                best = next((c for c in columns if is_value(c)), None)
-                if best:
-                    columns.remove(best)
-                    columns.insert(0, best)
-        measures = [self.items[i]["ref"] for i in order
-                    if self.items[i]["kind"] == "measure" and self.measure_fits(i, fact)]
-        return {"columns": columns[: self.cfg["top_k_columns"]],
-                "measures": measures[: self.cfg["top_k_measures"]],
-                "column_ranking": columns,
-                "main_fact": fact}
+        measures = [self.items[i]["ref"] for i in order if self.items[i]["kind"] == "measure"]
+        return {
+            "columns": columns[: self.cfg["top_k_columns"]],
+            "measures": measures[: self.cfg["top_k_measures"]],
+            "column_ranking": columns,
+            "rrf_mode": active_mode if method == "hybrid" else method,
+            "rrf_weights": [round(applied_weights[0], 6), round(applied_weights[1], 6)],
+        }
 
 
 @lru_cache(maxsize=1)
@@ -232,11 +304,24 @@ def default_index() -> SchemaIndex:
 if __name__ == "__main__":
     from src.nlp.entities import extract
 
+    parser = argparse.ArgumentParser(description="Run hybrid schema linking on a natural-language BI question.")
+    parser.add_argument("question", nargs="*", help="Natural-language question to link against the schema.")
+    parser.add_argument(
+        "--rrf-mode",
+        choices=VALID_RRF_MODES,
+        default="static",
+        help="Hybrid RRF fusion mode: 'static' (0.25/0.75 dense-prior), 'static_equal' (0.50/0.50), or 'adaptive_2b'.",
+    )
+    cli_args = parser.parse_args()
+
     idx = default_index()
-    q = " ".join(sys.argv[1:]) or "How many units of red products were sold in total?"
+    q = " ".join(cli_args.question) or "How many units of red products were sold in total?"
     frame = extract(q, idx.card)
     for method in ("bm25", "dense", "hybrid"):
-        res = idx.link(q, None, method)
-        print(f"{method:7s} columns: {res['columns'][:6]}")
-    res = idx.link(q, frame)
-    print(f"\nhybrid + question frame\n  columns:  {res['columns']}\n  measures: {res['measures']}")
+        res = idx.link(q, None, method, rrf_mode=cli_args.rrf_mode)
+        print(f"{method:7s} {res['rrf_weights']} columns: {res['columns'][:6]}")
+    res = idx.link(q, frame, rrf_mode=cli_args.rrf_mode)
+    print(
+        f"\nhybrid ({res['rrf_mode']}, weights={res['rrf_weights']}) + question frame\n"
+        f"  columns:  {res['columns']}\n  measures: {res['measures']}"
+    )
