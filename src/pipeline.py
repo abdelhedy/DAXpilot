@@ -6,6 +6,7 @@
 Open your .pbix in Power BI Desktop first, then:
 python -m src.pipeline                                  # every question, default experiments
 python -m src.pipeline --configs nlp nlp_retry q05 q19  # some experiments, some questions
+python -m src.pipeline --rrf-mode adaptive_2b           # use Track 2B MLP router for hybrid RRF
 python -m src.pipeline --no-exec                        # generate only (no Power BI, no retry, no scoring)
 
 Experiments are defined in config/settings.yaml (section `experiments`).
@@ -14,6 +15,7 @@ Outputs, per LLM model (results/<model>/):
   actual/<config>/<id>.csv        what the query returned
   evaluation.csv                  one row per question and experiment (rows of a re-run are replaced)
 """
+import argparse
 import json
 import sys
 
@@ -29,16 +31,29 @@ COLUMNS = ["question_id", "level", "config", "expected", "output_type", "attempt
            "notes", "prompt_tokens", "completion_tokens", "latency_s", "cached"]
 
 
-def prepare(q: dict, exp: dict, card: dict, library: list[dict], frame: dict | None) -> tuple[list[dict], dict]:
+RRF_MODES = ("static", "static_equal", "adaptive_2b")
+
+
+def prepare(
+    q: dict,
+    exp: dict,
+    card: dict,
+    library: list[dict],
+    frame: dict | None,
+    rrf_mode: str | None = None,
+) -> tuple[list[dict], dict]:
     """Prompt messages for one question and one experiment, plus what the NLP layer selected."""
     info = {}
     keep, lib = None, (library if exp["library"] else None)
     if exp["schema"] == "linked":
         from src.nlp.schema_linking import default_index
 
-        linked = default_index().link(q["question"], frame)
+        active_mode = rrf_mode or exp.get("rrf_mode") or load_settings()["nlp"].get("rrf_mode", "static")
+        linked = default_index().link(q["question"], frame, rrf_mode=active_mode)
         keep = linked["columns"]
         info["linked_columns"] = keep
+        info["rrf_mode"] = linked["rrf_mode"]
+        info["rrf_weights"] = linked["rrf_weights"]
         if lib:
             lib = [m for m in lib if m["name"] in linked["measures"]] or None
             info["linked_measures"] = [m["name"] for m in lib or []]
@@ -126,19 +141,50 @@ def save_rows(rows: list[dict]):
     new.sort_values(["question_id", "config"]).to_csv(eval_path, index=False)
 
 
+def parse_cli_args(args: list[str], experiments: dict, default_rrf_mode: str = "static") -> tuple[bool, list[str], list[str], str]:
+    """Parse pipeline CLI flags while supporting `--configs nlp nlp_retry q05 q19` mixed tokens."""
+    parser = argparse.ArgumentParser(
+        prog="python -m src.pipeline",
+        description="Run the DAXpilot NL-to-DAX generation, execution, self-correction, and scoring pipeline.",
+    )
+    parser.add_argument(
+        "items",
+        nargs="*",
+        help="Optional question IDs (e.g., q05 q19) to evaluate; defaults to all questions.",
+    )
+    parser.add_argument(
+        "--configs",
+        nargs="*",
+        default=None,
+        help=f"Experiments to run (available: {', '.join(experiments)}). Trailing question IDs are also accepted.",
+    )
+    parser.add_argument(
+        "--rrf-mode",
+        choices=RRF_MODES,
+        default=default_rrf_mode,
+        help="Hybrid RRF mode for schema linking: 'static' (0.25/0.75 dense-prior), 'static_equal' (0.50/0.50), or 'adaptive_2b' (MLP router).",
+    )
+    parser.add_argument(
+        "--no-exec",
+        action="store_true",
+        help="Generate DAX only without connecting to Power BI, running retries, or scoring.",
+    )
+    ns = parser.parse_args(args)
+    execute = not ns.no_exec
+    configs, ids = [], []
+    if ns.configs is not None:
+        configs = [a for a in ns.configs if a in experiments]
+        ids = [a for a in list(ns.items) + list(ns.configs) if a not in experiments]
+    else:
+        ids = list(ns.items)
+    return execute, configs, ids, ns.rrf_mode
+
+
 def main(args: list[str]):
     settings = load_settings()
     experiments = settings["experiments"]
-    execute = "--no-exec" not in args
-    args = [a for a in args if a != "--no-exec"]
-    configs, ids = [], []
-    if "--configs" in args:
-        i = args.index("--configs")
-        rest = args[i + 1:]
-        configs = [a for a in rest if a in experiments]
-        ids = [a for a in args[:i] + rest if a not in experiments]
-    else:
-        ids = args
+    default_rrf = settings.get("nlp", {}).get("rrf_mode", "static")
+    execute, configs, ids, rrf_mode = parse_cli_args(args, experiments, default_rrf_mode=default_rrf)
     configs = configs or settings.get("default_experiments") or list(experiments)
 
     card = json.loads(path("model_card_json").read_text(encoding="utf-8"))
@@ -161,7 +207,7 @@ def main(args: list[str]):
             rows = []
             for name in configs:
                 exp = experiments[name]
-                messages, info = prepare(q, exp, card, library, frame)
+                messages, info = prepare(q, exp, card, library, frame, rrf_mode=rrf_mode)
                 out = solve(messages, exp.get("retries", 0) if execute else 0, conn)
                 runs, correct, notes = score(q, out, settings["dax"])
                 if out["attempts"] > 1:
