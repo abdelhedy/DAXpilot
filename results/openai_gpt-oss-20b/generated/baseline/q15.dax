@@ -1,0 +1,11 @@
+EVALUATE
+VAR OrderTotals =
+    ADDCOLUMNS(
+        CALCULATETABLE(
+            VALUES(FactInternetSales[SalesOrderNumber]),
+            DimDate[CalendarYear] = 2012
+        ),
+        "Total", CALCULATE(SUM(FactInternetSales[SalesAmount]))
+    )
+RETURN
+    ROW("AverageOrderValue", AVERAGEX(OrderTotals, [Total]))

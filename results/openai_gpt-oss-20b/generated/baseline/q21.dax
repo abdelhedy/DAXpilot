@@ -1,0 +1,9 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    DimSalesTerritory[SalesTerritoryCountry],
+    "Revenue", CALCULATE(
+        SUM(FactInternetSales[SalesAmount]),
+        TREATAS({2013}, DimDate[CalendarYear]),
+        TREATAS({"Bikes"}, DimProductCategory[EnglishProductCategoryName])
+    )
+)

@@ -1,0 +1,18 @@
+EVALUATE
+SELECTCOLUMNS(
+    TOPN(
+        5,
+        FILTER(
+            SUMMARIZECOLUMNS(
+                DimDate[CalendarYear],
+                DimProduct[EnglishProductName],
+                "Revenue", SUM(FactInternetSales[SalesAmount])
+            ),
+            DimDate[CalendarYear] = 2013
+        ),
+        [Revenue],
+        DESC
+    ),
+    "EnglishProductName", [EnglishProductName],
+    "Revenue", [Revenue]
+)

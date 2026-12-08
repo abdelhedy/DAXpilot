@@ -1,0 +1,1 @@
+SUMMARIZECOLUMNS(DimCustomer[Gender], "Revenue", SUM(FactInternetSales[SalesAmount]))

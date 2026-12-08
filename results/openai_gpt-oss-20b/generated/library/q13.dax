@@ -1,0 +1,5 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    TREATAS({2011}, DimDate[CalendarYear]),
+    "TotalTax", CALCULATE(SUM(FactInternetSales[TaxAmt]))
+)

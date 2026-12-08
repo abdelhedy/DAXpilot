@@ -1,0 +1,8 @@
+EVALUATE
+VAR FranceRevenue =
+    CALCULATE(
+        SUM(FactInternetSales[SalesAmount]),
+        DimGeography[EnglishCountryRegionName] = "France"
+    )
+RETURN
+    ROW("Revenue", FranceRevenue)

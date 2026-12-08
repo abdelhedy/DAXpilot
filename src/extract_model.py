@@ -120,12 +120,29 @@ def build_card() -> dict:
     }
 
 
-def card_to_text(card: dict) -> str:
-    """Compact text version of the card, used inside the prompt."""
+def card_to_text(card: dict, keep_columns: list[str] | None = None) -> str:
+    """Compact text version of the card, used inside the prompt.
+
+    keep_columns: optional list of 'Table[Column]' (from schema linking). Only those columns are
+    listed; tables without a kept column are left out. Relationships are always listed in full,
+    since they are short and DAX follows them automatically.
+    """
+    keep = set(keep_columns) if keep_columns is not None else None
+    if keep is not None:
+        # Keys of the relationships between kept tables stay visible: USERELATIONSHIP needs them
+        tables = {ref.split("[")[0] for ref in keep}
+        for r in card["relationships"]:
+            if r["from"].split("[")[0] in tables and r["to"].split("[")[0] in tables:
+                keep.update((r["from"], r["to"]))
     lines = [f"DATA MODEL: {card['model']}", ""]
+    if keep is not None:
+        lines += ["(Only the columns most relevant to this question are listed.)", ""]
     for t in card["tables"]:
+        columns = [c for c in t["columns"] if keep is None or f"{t['name']}[{c['name']}]" in keep]
+        if keep is not None and not columns:
+            continue
         lines.append(f"TABLE {t['name']} ({t['role']})")
-        for c in t["columns"]:
+        for c in columns:
             line = f"  - {c['name']} ({c['type']})"
             if c.get("sample_values"):
                 line += " values: " + ", ".join(c["sample_values"])

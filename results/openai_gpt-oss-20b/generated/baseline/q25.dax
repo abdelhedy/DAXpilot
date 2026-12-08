@@ -1,0 +1,11 @@
+EVALUATE
+TOPN(
+    1,
+    SUMMARIZE(
+        DimDate,
+        DimDate[CalendarYear],
+        "Revenue", CALCULATE(SUM(FactInternetSales[SalesAmount]))
+    ),
+    [Revenue],
+    DESC
+)

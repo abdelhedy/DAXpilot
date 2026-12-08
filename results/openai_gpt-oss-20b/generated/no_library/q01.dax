@@ -1,0 +1,8 @@
+EVALUATE
+ROW(
+    "TotalRevenue2012",
+    CALCULATE(
+        SUM(FactInternetSales[SalesAmount]),
+        DimDate[CalendarYear] = 2012
+    )
+)

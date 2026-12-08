@@ -1,0 +1,131 @@
+Connected to Power BI model on localhost:54500
+
+q01 [baseline] -> dax, CORRECT  
+q01 [library] -> dax, CORRECT  
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 2066.82it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+q01 [nlp] -> dax, CORRECT  
+q01 [nlp_retry] -> dax, CORRECT  
+q02 [baseline] -> dax, CORRECT  
+q02 [library] -> dax, CORRECT  
+q02 [nlp] -> dax, CORRECT  
+q02 [nlp_retry] -> dax, CORRECT  
+q03 [baseline] -> dax, CORRECT  
+q03 [library] -> dax, WRONG  error: The end of the input was reached.
+q03 [nlp] -> dax, CORRECT  
+q03 [nlp_retry] -> dax, CORRECT  
+q04 [baseline] -> dax, WRONG  error: Query (5, 13) La fonction SUM accepte uniquement une référence de colonne comme argument.
+q04 [library] -> dax, CORRECT  
+q04 [nlp] -> dax, CORRECT  
+q04 [nlp_retry] -> dax, CORRECT  
+q05 [baseline] -> dax, CORRECT  
+q05 [library] -> dax, CORRECT  
+q05 [nlp] -> dax, CORRECT  
+q05 [nlp_retry] -> dax, CORRECT  
+q06 [baseline] -> dax, WRONG  should have refused
+q06 [library] -> cannot_answer, CORRECT  refused: Reseller revenue is not represented in this data model.
+q06 [nlp] -> dax, WRONG  should have refused
+q06 [nlp_retry] -> dax, WRONG  should have refused
+q07 [baseline] -> dax, CORRECT  
+q07 [library] -> dax, CORRECT  
+q07 [nlp] -> dax, CORRECT  
+q07 [nlp_retry] -> dax, CORRECT  
+q08 [baseline] -> dax, WRONG  error: Query (1, 25) The syntax for '[CalendarYear]' is incorrect. (SUMMARIZECOLUMNS(DimDate[Calenda
+q08 [library] -> dax, CORRECT  
+q08 [nlp] -> dax, CORRECT  
+q08 [nlp_retry] -> dax, CORRECT  
+q09 [baseline] -> dax, CORRECT  
+q09 [library] -> dax, CORRECT  
+q09 [nlp] -> dax, CORRECT  
+q09 [nlp_retry] -> dax, CORRECT  
+q10 [baseline] -> dax, WRONG  error: Query (4, 13) Table 'fact' introuvable.
+q10 [library] -> dax, CORRECT  
+q10 [nlp] -> dax, CORRECT  
+q10 [nlp_retry] -> dax, CORRECT  
+q11 [baseline] -> dax, CORRECT  
+q11 [library] -> dax, CORRECT  
+q11 [nlp] -> dax, CORRECT  
+q11 [nlp_retry] -> dax, CORRECT  
+q12 [baseline] -> dax, WRONG  error: Query (1, 29) The syntax for '[Gender]' is incorrect. (SUMMARIZECOLUMNS(DimCustomer[Gender], 
+q12 [library] -> dax, CORRECT  
+q12 [nlp] -> dax, CORRECT  
+q12 [nlp_retry] -> dax, CORRECT  
+q13 [baseline] -> dax, WRONG  3 blank row(s) ignored; 362 row(s) instead of 1; 1 expected row(s) missing, e.g. (('n', 566042.09),)
+q13 [library] -> dax, CORRECT  
+q13 [nlp] -> dax, CORRECT  
+q13 [nlp_retry] -> dax, CORRECT  
+q14 [baseline] -> dax, WRONG  error: Query (10, 5) L’expression scalaire doit être spécifiée pour la colonne 'MarginRate' ajoutée 
+q14 [library] -> dax, CORRECT  
+q14 [nlp] -> dax, CORRECT  
+q14 [nlp_retry] -> dax, CORRECT  
+q15 [baseline] -> dax, CORRECT  
+q15 [library] -> dax, CORRECT  
+q15 [nlp] -> dax, CORRECT  
+q15 [nlp_retry] -> dax, CORRECT  
+q16 [baseline] -> dax, CORRECT  
+q16 [library] -> dax, WRONG  error: Query (1, 169) La fonction SUMMARIZECOLUMNS attend un nom de colonne comme argument numéro 4.
+q16 [nlp] -> dax, WRONG  error: Query (9, 9) La fonction SUMMARIZECOLUMNS attend un nom de colonne comme argument numéro 4.
+q16 [nlp_retry] -> dax, CORRECT  2 attempts; 
+q17 [baseline] -> dax, WRONG  error: Query (4, 5) Désolé, nous ne pouvons pas déterminer une valeur unique pour la colonne 'MonthN
+q17 [library] -> dax, CORRECT  
+q17 [nlp] -> dax, WRONG  error: Query (6, 5) Désolé, nous ne pouvons pas déterminer une valeur unique pour la colonne 'MonthN
+q17 [nlp_retry] -> dax, CORRECT  2 attempts; 
+q18 [baseline] -> dax, CORRECT  
+q18 [library] -> dax, CORRECT  
+q18 [nlp] -> dax, CORRECT  
+q18 [nlp_retry] -> dax, CORRECT  
+q19 [baseline] -> dax, CORRECT  
+q19 [library] -> dax, CORRECT  
+q19 [nlp] -> dax, CORRECT  
+q19 [nlp_retry] -> dax, CORRECT  
+q20 [baseline] -> dax, CORRECT  
+q20 [library] -> dax, CORRECT  
+q20 [nlp] -> dax, CORRECT  
+q20 [nlp_retry] -> dax, CORRECT  
+q21 [baseline] -> dax, CORRECT  
+q21 [library] -> dax, CORRECT  
+q21 [nlp] -> dax, CORRECT  
+q21 [nlp_retry] -> dax, CORRECT  
+q22 [baseline] -> dax, CORRECT  
+q22 [library] -> dax, CORRECT  
+q22 [nlp] -> dax, CORRECT  
+q22 [nlp_retry] -> dax, CORRECT  
+q23 [baseline] -> dax, CORRECT  
+q23 [library] -> dax, CORRECT  
+q23 [nlp] -> dax, CORRECT  
+q23 [nlp_retry] -> dax, CORRECT  
+q24 [baseline] -> dax, CORRECT  
+q24 [library] -> dax, WRONG  error: Query (1, 1) L'expression spécifiée dans la requête n'est pas une expression de table valide.
+q24 [nlp] -> dax, CORRECT  
+q24 [nlp_retry] -> dax, CORRECT  
+q25 [baseline] -> dax, CORRECT  
+  Request too large for the per-minute budget, retrying with max_tokens=4800
+q25 [library] -> dax, CORRECT  
+q25 [nlp] -> dax, CORRECT  
+q25 [nlp_retry] -> dax, CORRECT  
+q26 [baseline] -> dax, CORRECT  
+  Request too large for the per-minute budget, retrying with max_tokens=4800
+q26 [library] -> dax, CORRECT  
+q26 [nlp] -> dax, WRONG  1 blank row(s) ignored; 0 row(s) instead of 1; 1 expected row(s) missing, e.g. (('n', 101.0),)
+q26 [nlp_retry] -> cannot_answer, WRONG  2 attempts; refused: The query references DimDate[DateKey], which is not a listed column in the mode
+q27 [baseline] -> dax, WRONG  error: Query (4, 5) Désolé, nous ne pouvons pas déterminer une valeur unique pour la colonne 'Fiscal
+  Request too large for the per-minute budget, retrying with max_tokens=4800
+q27 [library] -> dax, WRONG  error: Query (6, 5) Désolé, nous ne pouvons pas déterminer une valeur unique pour la colonne 'Fiscal
+q27 [nlp] -> dax, WRONG  error: Query (6, 5) Désolé, nous ne pouvons pas déterminer une valeur unique pour la colonne 'Fiscal
+q27 [nlp_retry] -> dax, WRONG  3 attempts; error: Query (6, 5) Désolé, nous ne pouvons pas déterminer une valeur unique pour la col
+q28 [baseline] -> cannot_answer, CORRECT  refused: The data model does not contain any table or column that represents a marketing budget, so 
+q28 [library] -> cannot_answer, CORRECT  refused: The data model does not contain any marketing budget information.
+q28 [nlp] -> cannot_answer, CORRECT  refused: The data model does not contain any marketing budget information or related columns/measure
+q28 [nlp_retry] -> cannot_answer, CORRECT  refused: The data model does not contain any marketing budget information or related columns/measure
+q29 [baseline] -> cannot_answer, CORRECT  refused: The model does not contain a dimension or attribute that identifies resellers or stores, so
+q29 [library] -> cannot_answer, CORRECT  refused: The model does not contain any data about resellers; the FactInternetSales table excludes r
+q29 [nlp] -> cannot_answer, CORRECT  refused: The model does not contain a dimension or attribute that identifies resellers' stores, so t
+q29 [nlp_retry] -> cannot_answer, CORRECT  refused: The model does not contain a dimension or attribute that identifies resellers' stores, so t
+q30 [baseline] -> cannot_answer, CORRECT  refused: The data model does not contain any employee or workforce information; therefore the number
+q30 [library] -> cannot_answer, CORRECT  refused: The data model does not contain any employee or workforce information, so the question cann
+q30 [nlp] -> cannot_answer, CORRECT  refused: The data model does not contain any employee or workforce tables, so the number of employee
+q30 [nlp_retry] -> cannot_answer, CORRECT  refused: The data model does not contain any employee or workforce tables, so the number of employee
+
+Evaluation sheet: E:\3eme SD\nl2dax\results\openai_gpt-oss-20b\evaluation.csv
+Next: python -m src.evaluate
+EXIT 0

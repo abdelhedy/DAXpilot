@@ -1,0 +1,5 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    DimSalesTerritory[SalesTerritoryCountry],
+    "NumberOfOrders", DISTINCTCOUNT(FactInternetSales[SalesOrderNumber])
+)

@@ -1,0 +1,59 @@
+Connected to Power BI model on localhost:54414
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  39%|███▊      | 77/199 [00:00<00:00, 769.98it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1572.64it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+q01 [nlp] -> dax, CORRECT  
+q01 [nlp_retry] -> dax, CORRECT  
+q02 [nlp] -> dax, CORRECT  
+q02 [nlp_retry] -> dax, CORRECT  
+q03 [nlp] -> dax, CORRECT  
+q03 [nlp_retry] -> dax, CORRECT  
+q04 [nlp] -> dax, WRONG  error: Query (7, 5) La fonction SUMMARIZECOLUMNS attend un nom de colonne comme argument numéro 4.
+q04 [nlp_retry] -> dax, CORRECT  3 attempts; 
+q05 [nlp] -> dax, CORRECT  
+q05 [nlp_retry] -> dax, CORRECT  
+q06 [nlp] -> dax, WRONG  should have refused
+q06 [nlp_retry] -> dax, WRONG  should have refused
+q07 [nlp] -> dax, CORRECT  
+q07 [nlp_retry] -> dax, CORRECT  
+q08 [nlp] -> dax, CORRECT  
+q08 [nlp_retry] -> dax, CORRECT  
+q09 [nlp] -> dax, CORRECT  
+q09 [nlp_retry] -> dax, CORRECT  
+q10 [nlp] -> dax, CORRECT  
+q10 [nlp_retry] -> dax, CORRECT  
+q11 [nlp] -> dax, CORRECT  
+q11 [nlp_retry] -> dax, CORRECT  
+q12 [nlp] -> dax, CORRECT  
+q12 [nlp_retry] -> dax, CORRECT  
+q13 [nlp] -> dax, CORRECT  
+q13 [nlp_retry] -> dax, CORRECT  
+q14 [nlp] -> dax, WRONG  error: Query (1, 7) The following syntax error occurred during parsing: Invalid token, Line 1, Offse
+q14 [nlp_retry] -> dax, WRONG  3 attempts; error: Query (1, 7) The following syntax error occurred during parsing: Invalid token, L
+q15 [nlp] -> dax, CORRECT  
+q15 [nlp_retry] -> dax, CORRECT  
+q16 [nlp] -> dax, CORRECT  
+q16 [nlp_retry] -> dax, CORRECT  
+q17 [nlp] -> dax, WRONG  error: Query (6, 5) Désolé, nous ne pouvons pas déterminer une valeur unique pour la colonne 'MonthN
+q17 [nlp_retry] -> dax, CORRECT  3 attempts; 
+q18 [nlp] -> dax, CORRECT  
+q18 [nlp_retry] -> dax, CORRECT  
+q19 [nlp] -> dax, CORRECT  
+q19 [nlp_retry] -> dax, CORRECT  
+q20 [nlp] -> dax, CORRECT  
+q20 [nlp_retry] -> dax, CORRECT  
+q21 [nlp] -> dax, CORRECT  
+q21 [nlp_retry] -> dax, CORRECT  
+q22 [nlp] -> dax, CORRECT  
+q22 [nlp_retry] -> dax, CORRECT  
+q23 [nlp] -> dax, CORRECT  
+q23 [nlp_retry] -> dax, CORRECT  
+q24 [nlp] -> dax, CORRECT  
+q24 [nlp_retry] -> dax, CORRECT  
+  RateLimitError, retrying in 10s...
+q25 [nlp] -> dax, CORRECT  
+q25 [nlp_retry] -> dax, CORRECT  
+q26 [nlp] -> dax, WRONG  1 blank row(s) ignored; 0 row(s) instead of 1; 1 expected row(s) missing, e.g. (('n', 101.0),)
+Daily quota of the LLM API reached, run again later (cached answers are kept).
+Error code: 429 - Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m7j8a1a7e0pvm4f2j5max61r` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 197242, Requested 5476. Please try again in 19m34.176s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing
+EXIT 1

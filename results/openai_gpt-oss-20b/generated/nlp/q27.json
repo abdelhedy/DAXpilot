@@ -1,0 +1,49 @@
+{
+  "question": "What was the revenue of each fiscal quarter of fiscal year 2012?",
+  "config": "nlp",
+  "nlp": {
+    "linked_columns": [
+      "DimDate[FiscalYear]",
+      "FactInternetSales[SalesAmount]",
+      "DimDate[FullDateAlternateKey]",
+      "DimDate[FiscalQuarter]",
+      "DimDate[FiscalSemester]",
+      "DimDate[CalendarQuarter]",
+      "DimDate[CalendarYear]",
+      "DimDate[DayNumberOfYear]",
+      "DimDate[WeekNumberOfYear]",
+      "DimDate[MonthNumberOfYear]",
+      "FactInternetSales[TaxAmt]",
+      "FactInternetSales[TotalProductCost]",
+      "FactInternetSales[ExtendedAmount]",
+      "FactInternetSales[DueDateKey]",
+      "FactInternetSales[UnitPrice]"
+    ],
+    "linked_measures": [
+      "Revenue",
+      "Revenue PY",
+      "Revenue YoY %",
+      "Revenue YTD"
+    ],
+    "frame": "QUESTION ANALYSIS (automatic NLP pre-processing; use it, but trust the model if they disagree):\n- Year(s): 2012 (fiscal year: use the fiscal columns of the date table, not the calendar ones)\n- Date role: the active relationship (FactInternetSales[OrderDateKey] -> DimDate[DateKey])\n- Group by: fiscal quarter"
+  },
+  "steps": [
+    {
+      "attempt": 1,
+      "output_type": "dax",
+      "plan": "Define [Revenue] measure, filter DimDate[FiscalYear] = 2012, group by DimDate[FiscalQuarter], use active relationship via OrderDateKey",
+      "content": "DEFINE\n    MEASURE FactInternetSales[Revenue] = SUM(FactInternetSales[SalesAmount])\nEVALUATE\nSUMMARIZECOLUMNS(\n    TREATAS({2012}, DimDate[FiscalYear]),\n    DimDate[FiscalQuarter],\n    \"Revenue\", [Revenue]\n)",
+      "power_bi": "Query (6, 5) Désolé, nous ne pouvons pas déterminer une valeur unique pour la colonne 'FiscalQuarter' dans la table 'DimDate'. Cela peut se produire lorsqu'une formule de mesure ou de fonction fait référence à une colonne contenant de nombreuses valeurs sans spécifier d'agrégation telle que min, max"
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a Power BI expert. You write DAX queries against the data model described below.\n\nRules:\n- Use only the tables and columns of the model, with their exact names.\n- Write ONE DAX query (optional DEFINE block, then EVALUATE) that returns a table answering the question.\n- Return only the columns the question asks for.\n- Text filter values must match the listed values exactly.\n- An INACTIVE relationship is only used if you activate it with USERELATIONSHIP inside CALCULATE or CALCULATETABLE.\n- In SUMMARIZECOLUMNS, a filter argument must be a table (e.g. TREATAS({2013}, DimDate[CalendarYear])),\n  never a boolean expression such as DimDate[CalendarYear] = 2013.\n- If the question cannot be answered with this model, or is too ambiguous, refuse.\n\nAnswer with a JSON object only, no other text:\n{\"plan\": \"one or two sentences: measure, filters, grouping, date relationship to use\",\n  \"status\": \"answer\" or \"cannot_answer\",\n  \"dax\": \"the DAX query (empty string when refusing)\",\n  \"reason\": \"why you refuse (empty string when answering)\"}\n\nDATA MODEL: AdventureWorksDW2025 - Internet sales\n\n(Only the columns most relevant to this question are listed.)\n\nTABLE FactInternetSales (fact)\n  - DueDateKey (integer)\n  - UnitPrice (fixed decimal)\n  - ExtendedAmount (fixed decimal)\n  - TotalProductCost (fixed decimal)\n  - SalesAmount (fixed decimal)\n  - TaxAmt (fixed decimal)\n\nTABLE DimDate (dimension)\n  - FullDateAlternateKey (date)\n  - DayNumberOfYear (integer)\n  - WeekNumberOfYear (integer)\n  - MonthNumberOfYear (integer)\n  - CalendarQuarter (integer)\n  - CalendarYear (integer)\n  - FiscalQuarter (integer)\n  - FiscalYear (integer)\n  - FiscalSemester (integer)\n\nRELATIONSHIPS (many -> one):\n  - FactInternetSales[CustomerKey] -> DimCustomer[CustomerKey] [active]\n  - FactInternetSales[DueDateKey] -> DimDate[DateKey] [INACTIVE (use USERELATIONSHIP)]\n  - FactInternetSales[OrderDateKey] -> DimDate[DateKey] [active]\n  - FactInternetSales[ShipDateKey] -> DimDate[DateKey] [INACTIVE (use USERELATIONSHIP)]\n  - FactInternetSales[ProductKey] -> DimProduct[ProductKey] [active]\n  - FactInternetSales[SalesTerritoryKey] -> DimSalesTerritory[SalesTerritoryKey] [active]\n  - DimProduct[ProductSubcategoryKey] -> DimProductSubcategory[ProductSubcategoryKey] [active]\n  - DimProductSubcategory[ProductCategoryKey] -> DimProductCategory[ProductCategoryKey] [active]\n  - DimCustomer[GeographyKey] -> DimGeography[GeographyKey] [active]\n  - DimGeography[SalesTerritoryKey] -> DimSalesTerritory[SalesTerritoryKey] [INACTIVE (use USERELATIONSHIP)]\n\nDATE TABLE: DimDate[FullDateAlternateKey] (marked as date table)\n\nVALIDATED MEASURES LIBRARY\nThese measures do NOT exist in the model yet. They are validated definitions that you must reuse.\nWhen the question needs one of them:\n- define it in the DEFINE block, with exactly the expression given below,\n- then reference it by its name only, in brackets: [Revenue].\n  Never write the table name in a measure reference: [FactInternetSales[Revenue]] is invalid DAX.\n  The table name only appears in the DEFINE line.\nEvery measure you reference must be defined in the DEFINE block of your query, otherwise the query fails.\n\nExample:\nDEFINE\n    MEASURE FactInternetSales[Revenue] = SUM(FactInternetSales[SalesAmount])\nEVALUATE\nROW(\"Revenue\", CALCULATE([Revenue]))\n\n- FactInternetSales[Revenue] (synonyms: sales, revenue, turnover, sales amount): Internet sales amount (resellers are not in the model).\n  = SUM(FactInternetSales[SalesAmount])\n- FactInternetSales[Revenue PY] (synonyms: revenue last year, previous year revenue, prior year sales): Revenue over the same period one year earlier (order date).\n  = CALCULATE(SUM(FactInternetSales[SalesAmount]), SAMEPERIODLASTYEAR(DimDate[FullDateAlternateKey]))\n- FactInternetSales[Revenue YoY %] (synonyms: growth, year over year growth, annual growth): Revenue growth versus the same period one year earlier.\n  = VAR cur = SUM(FactInternetSales[SalesAmount]) VAR py = CALCULATE(SUM(FactInternetSales[SalesAmount]), SAMEPERIODLASTYEAR(DimDate[FullDateAlternateKey])) RETURN DIVIDE(cur - py, py)\n- FactInternetSales[Revenue YTD] (synonyms: year to date revenue, cumulative revenue this year): Revenue accumulated since the start of the calendar year.\n  = TOTALYTD(SUM(FactInternetSales[SalesAmount]), DimDate[FullDateAlternateKey])"
+    },
+    {
+      "role": "user",
+      "content": "Question: What was the revenue of each fiscal quarter of fiscal year 2012?\n\nQUESTION ANALYSIS (automatic NLP pre-processing; use it, but trust the model if they disagree):\n- Year(s): 2012 (fiscal year: use the fiscal columns of the date table, not the calendar ones)\n- Date role: the active relationship (FactInternetSales[OrderDateKey] -> DimDate[DateKey])\n- Group by: fiscal quarter"
+    }
+  ]
+}

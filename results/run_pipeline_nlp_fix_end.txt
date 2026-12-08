@@ -1,0 +1,9 @@
+Connected to Power BI model on localhost:54414
+
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  33%|███▎      | 65/199 [00:00<00:00, 638.49it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1507.35it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+q26 [nlp] -> dax, WRONG  1 blank row(s) ignored; 0 row(s) instead of 1; 1 expected row(s) missing, e.g. (('n', 101.0),)
+  JSON mode rejected (Error code: 400 - Failed to validate JSON. Please adjust your prompt. See 'faile...), retrying without it
+Daily quota of the LLM API reached, run again later (cached answers are kept).
+Error code: 429 - Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m7j8a1a7e0pvm4f2j5max61r` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199654, Requested 1735. Please try again in 10m0.048s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing
+EXIT 1

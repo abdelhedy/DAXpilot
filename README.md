@@ -16,15 +16,35 @@ A deterministic, generic workflow (no table name is hard-coded in the Python cod
 Power BI ────► 1. Model card read from the .pbix (tables, columns, example values,
   model           relationships active/inactive, date table, existing measures)
                         │
-Question ─────► 2. Prompt = model card (+ validated measures library)
+Question ─────► 2. NLP layer (no LLM)
+                   a. Question frame: spaCy lemmas and POS tags + rules → years, dates, fiscal/calendar,
+                      ranking ("top 5", "highest"), date role ("shipped" → ship date relationship),
+                      values linked to columns by exact/fuzzy matching ("France", "red", "Bikes")
+                   b. Schema linking: BM25 on lemmas + sentence embeddings (bi-encoder), fused with RRF
+                      → only the relevant columns and library measures go into the prompt
                         │
-                3. LLM generates a DAX query  (or CANNOT_ANSWER if out of model / ambiguous)
+                3. Prompt = focused model card + question frame (+ validated measures library)
                         │
-                4. Query run in Power BI / DAX Studio, compared with a reference SQL result
+                4. LLM answers in JSON: a short plan + the DAX query (or a refusal)
+                        │
+                5. Query run on the open Power BI model. On an error or an empty result, the message
+                   goes back to the LLM for a corrected query (self-correction, at most N rounds)
+                        │
+                6. Result compared with the reference SQL result
 ```
 
-**Experiment:** does a library of validated, governed measures make the generated DAX more reliable?
-Each question is run in two configurations: `no_library` and `library`.
+**Experiments** (ablation, `config/settings.yaml`):
+
+| Experiment  | Library | Model card | Question frame | Self-correction |
+|-------------|---------|------------|----------------|-----------------|
+| `baseline`  | no      | full       | no             | no              |
+| `library`   | yes     | full       | no             | no              |
+| `nlp`       | yes     | linked     | yes            | no              |
+| `nlp_retry` | yes     | linked     | yes            | 2 rounds        |
+
+The NLP layer is also evaluated on its own, without any LLM call: schema-linking recall@k for BM25,
+dense and hybrid retrieval, and accuracy of the extracted values, years, fiscal flag and date role.
+The gold answers are read automatically from each question's reference SQL.
 
 ## Data
 
@@ -45,12 +65,17 @@ src/db.py                SQL Server connection (reference results)
 src/pbi.py               connection to the model open in Power BI Desktop
 src/extract_model.py     builds the model card from the .pbix
 src/llm.py               LLM call (Groq or Ollama) with disk cache and retries
-src/prompts.py           prompt construction and answer parsing
+src/prompts.py           prompt construction and JSON answer parsing
 src/run_reference.py     runs the reference SQL
-src/generate_dax.py      generates the DAX queries
-src/run_dax.py           runs the DAX on the open Power BI model and scores it
-src/evaluate.py          computes the results table
-results/                 generated queries, logs, evaluation sheet, summary
+src/nlp/text.py          spaCy pipeline, lemmas, identifier splitting
+src/nlp/entities.py      question frame (years, dates, ranking, date role, linked values)
+src/nlp/schema_linking.py  hybrid retrieval of columns and measures (BM25 + embeddings + RRF)
+src/nlp/evaluate_nlp.py  evaluates the NLP layer against the reference SQL
+src/pipeline.py          NLP -> prompt -> LLM -> Power BI -> self-correction -> score
+src/scoring.py           compares a DAX result with the gold result
+src/evaluate.py          results tables
+src/benchmark.py         runs the pipeline for several LLMs and compares them
+results/                 generated queries, traces, evaluation sheet, summaries
 ```
 
 ## Setup (Windows)
@@ -60,7 +85,9 @@ results/                 generated queries, logs, evaluation sheet, summary
 ```powershell
 python -m venv .venv
 .venv\Scripts\activate
+pip install torch --index-url https://download.pytorch.org/whl/cpu   # CPU build is enough
 pip install -r requirements.txt
+python -m spacy download en_core_web_sm
 copy .env.example .env        # then put your Groq key in .env
 ```
 
@@ -75,36 +102,80 @@ python -m src.db                 # 1. test the SQL Server connection
 python -m src.llm --list-models  # 2. test the LLM key and pick a model
 python -m src.extract_model      # 3. build the model card from the open .pbix
 python -m src.run_reference      # 4. compute the correct results
-python -m src.generate_dax       # 5. generate the DAX queries (both configurations)
+python -m src.nlp.evaluate_nlp   # 5. evaluate the NLP layer alone (no LLM, no Power BI)
+python -m src.pipeline           # 6. generate, run on the open .pbix, self-correct and score
+python -m src.evaluate           # 7. results tables -> results/<model>/summary.md
 ```
 
-Then open your `.pbix` in Power BI Desktop and run:
+Step 6 runs every experiment of `default_experiments`. Restrict it with
+`python -m src.pipeline --configs baseline nlp_retry q05 q19`. Each result is compared with
+`data/gold/<id>.csv`: column names, column order and row order are ignored, numbers match within a
+relative tolerance of 0.01%, and extra columns are accepted when a subset of the columns gives
+exactly the expected result. Refusals are scored too. Requires ADOMD.NET (installed with SQL
+Server tools or DAX Studio), path set in `dax.adomd_dir`.
+
+To look at the NLP layer on one question:
 
 ```powershell
-python -m src.run_dax            # 6. run every generated query on the open model and score it
+python -m src.nlp.entities "What was the revenue of orders shipped in 2012?"
+python -m src.nlp.schema_linking "How many units of red products were sold in total?"
 ```
 
-Each result is compared with `data/gold/<id>.csv` (column names, column order and row order are ignored, numbers are rounded to 2 decimals) and `runs`, `correct` and `notes` are filled in `results/evaluation.csv`. Refusals are scored too. Requires ADOMD.NET (installed with SQL Server tools or DAX Studio), path set in `dax.adomd_dir`.
-
-```powershell
-python -m src.evaluate           # 7. results table -> results/summary.md
-```
-
-LLM answers are cached in `.cache/`: re-running costs no API quota.
+LLM answers are cached in `.cache/`: re-running costs no API quota. Each query's full trace
+(prompt, NLP selection, every attempt and Power BI's answer) is saved next to it as a `.json` file.
 
 ## Results
 
-*To be completed.*
+### NLP layer alone (`python -m src.nlp.evaluate_nlp`, 26 answerable questions, no LLM)
+
+| Schema linking                                | Recall@15 |
+|-----------------------------------------------|-----------|
+| BM25 on lemmas                                | 42%       |
+| Dense embeddings (`bge-small-en-v1.5`)        | 62%       |
+| Hybrid (RRF)                                  | 59%       |
+| Hybrid + question frame + glossary expansion  | 98%       |
+
+Values, years, fiscal/calendar and date role are extracted correctly for every question, and
+25/26 questions get every column they need in the prompt. The model card + library part of the
+prompt shrinks from ~1,900 to ~640 tokens (-66%). Details: `results/nlp_evaluation.md`.
+
+Two lessons: BM25 alone fails because column names (`SalesAmount`) do not share words with business
+language ("revenue"), and RRF does not beat dense retrieval alone here. What closes the gap is
+domain knowledge: the values found in the question and the measures library used as a glossary.
+These numbers are measured on the same 30 questions the library was written for, so they are
+optimistic.
+
+### End-to-end (pipeline)
+
+`openai/gpt-oss-20b` on Groq, temperature 0, 30 questions (26 to answer, 4 to refuse), run on the
+open Power BI model (`results/openai_gpt-oss-20b/summary.md`):
+
+| Experiment  | Overall correct | DAX correct | Correct refusals | Avg prompt tokens |
+|-------------|-----------------|-------------|------------------|-------------------|
+| `baseline`  | 70% (21/30)     | 69% (18/26) | 3/4              | 1,918             |
+| `library`   | 87% (26/30)     | 85% (22/26) | 4/4              | 2,601             |
+| `nlp`       | 83% (25/30)     | 85% (22/26) | 3/4              | 1,272             |
+| `nlp_retry` | 90% (27/30)     | 92% (24/26) | 3/4              | 1,642             |
+
+- The measures library and the NLP layer both bring the biggest gain over the baseline (+13 to +20 points).
+- The NLP layer reaches the same DAX accuracy as the full library prompt with half the prompt tokens.
+- Self-correction repairs queries that fail in Power BI (2 questions in each of our runs).
+- Two runs with slightly different prompts gave the same totals but flipped one or two questions each
+  way: on 30 questions, a gap of 1 or 2 questions between experiments is noise.
+- Remaining failures: q27 (fiscal quarters) fails in every experiment; q26 (two date roles at once)
+  gets the right plan but an empty result; q06 (reseller revenue) is refused only with the full library.
+- For q26–q30, the `nlp` and `nlp_retry` rows come from the first full run: the rerun after the last
+  fixes stopped on Groq's daily token limit (200k tokens per day on the free tier).
 
 ## Limitations
 
 - AdventureWorks is a well-known public sample: LLMs may have seen it during training. The 2025 version of the data warehouse keeps the original sales dates.
-- DAX results are checked manually on a small test set.
+- The test set is small (30 questions), so a difference of one or two questions between experiments is not significant.
 - The model card describes the structure of the model, not business meaning: column descriptions and synonyms are not used yet.
 
 ## Next steps
 
 - Generalisation: same code on a second star schema (finance) or a second warehouse, without code changes.
-- Automatic execution of the DAX queries from Python.
-- NLP understanding step (entity extraction + schema linking) before generation.
+- Fine-tuned BERT classifier to route out-of-model questions before any LLM call.
+- French versions of the questions, to test the NLP layer across languages.
 - Agent version (tools to explore the model and test queries), compared with this workflow.

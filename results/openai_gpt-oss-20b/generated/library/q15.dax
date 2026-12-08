@@ -1,0 +1,5 @@
+DEFINE
+    MEASURE FactInternetSales[Average Order Value] = DIVIDE(SUM(FactInternetSales[SalesAmount]), DISTINCTCOUNT(FactInternetSales[SalesOrderNumber]))
+EVALUATE
+VAR Result = CALCULATE([Average Order Value], TREATAS({2012}, DimDate[CalendarYear]))
+RETURN ROW("AverageOrderValue2012", Result)

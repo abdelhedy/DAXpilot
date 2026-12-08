@@ -1,0 +1,5 @@
+EVALUATE
+SELECTCOLUMNS(
+    FILTER(DimDate, DimDate[CalendarYear] = 2011),
+    "TotalTax", CALCULATE(SUM(FactInternetSales[TaxAmt]))
+)

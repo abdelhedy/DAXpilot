@@ -1,0 +1,2 @@
+EVALUATE
+ROW("CustomerCount", CALCULATE(DISTINCTCOUNT(FactInternetSales[CustomerKey]), TREATAS({2013}, DimDate[CalendarYear])))

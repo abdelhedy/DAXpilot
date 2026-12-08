@@ -1,0 +1,8 @@
+DEFINE
+    MEASURE FactInternetSales[Revenue] = SUM(FactInternetSales[SalesAmount])
+EVALUATE
+SUMMARIZE(
+    CALCULATETABLE(DimDate, DimDate[CalendarYear] = 2013),
+    DimDate[MonthNumberOfYear],
+    "Revenue", CALCULATE([Revenue])
+)

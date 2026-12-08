@@ -1,0 +1,11 @@
+EVALUATE
+VAR Sales = CALCULATE(SUM(FactInternetSales[SalesAmount]), DimDate[CalendarYear] = 2013)
+VAR Cost = CALCULATE(SUM(FactInternetSales[TotalProductCost]), DimDate[CalendarYear] = 2013)
+RETURN
+SELECTCOLUMNS(
+    ADDCOLUMNS(
+        {1},
+        "MarginRate", DIVIDE(Sales - Cost, Sales)
+    ),
+    "MarginRate"
+)

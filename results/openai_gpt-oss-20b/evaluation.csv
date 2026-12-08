@@ -1,0 +1,121 @@
+question_id,level,config,expected,output_type,attempts,runs,correct,notes,prompt_tokens,completion_tokens,latency_s,cached
+q01,simple,baseline,answer,dax,1,yes,yes,,1915,507,1.84,True
+q01,simple,library,answer,dax,1,yes,yes,,2598,536,1.16,True
+q01,simple,nlp,answer,dax,1,yes,yes,,1264,247,0.81,True
+q01,simple,nlp_retry,answer,dax,1,yes,yes,,1264,247,0.81,True
+q02,simple,baseline,answer,dax,1,yes,yes,,1915,384,1.08,True
+q02,simple,library,answer,dax,1,yes,yes,,2598,347,6.19,True
+q02,simple,nlp,answer,dax,1,yes,yes,,1185,420,0.82,True
+q02,simple,nlp_retry,answer,dax,1,yes,yes,,1185,420,0.82,True
+q03,simple,baseline,answer,dax,1,yes,yes,,1916,326,15.97,True
+q03,simple,library,answer,dax,1,no,no,error: The end of the input was reached.,2599,487,19.98,True
+q03,simple,nlp,answer,dax,1,yes,yes,,1277,272,3.72,True
+q03,simple,nlp_retry,answer,dax,1,yes,yes,,1277,272,3.72,True
+q04,medium,baseline,answer,dax,1,no,no,"error: Query (5, 13) La fonction SUM accepte uniquement une référence de colonne comme argument.",1918,475,15.64,True
+q04,medium,library,answer,dax,1,yes,yes,,2601,622,16.59,True
+q04,medium,nlp,answer,dax,1,no,no,"error: Query (7, 5) La fonction SUMMARIZECOLUMNS attend un nom de colonne comme argument numéro 4.",1293,435,1.05,True
+q04,medium,nlp_retry,answer,dax,3,yes,yes,3 attempts; ,4464,2369,18.49,True
+q05,tricky,baseline,answer,dax,1,yes,yes,,1917,522,1.64,True
+q05,tricky,library,answer,dax,1,yes,yes,,2600,870,21.61,True
+q05,tricky,nlp,answer,dax,1,yes,yes,,1247,572,5.03,True
+q05,tricky,nlp_retry,answer,dax,1,yes,yes,,1247,572,5.03,True
+q06,tricky,baseline,cannot_answer,dax,1,yes,no,should have refused,1916,404,0.94,True
+q06,tricky,library,cannot_answer,cannot_answer,1,n/a,yes,refused: Reseller revenue is not represented in this data model.,2599,268,9.15,True
+q06,tricky,nlp,cannot_answer,dax,1,yes,no,should have refused,1266,314,8.99,True
+q06,tricky,nlp_retry,cannot_answer,dax,1,yes,no,should have refused,1266,314,8.99,True
+q07,simple,baseline,answer,dax,1,yes,yes,,1919,416,15.13,True
+q07,simple,library,answer,dax,1,yes,yes,,2602,363,4.96,True
+q07,simple,nlp,answer,dax,1,yes,yes,,1254,520,0.86,True
+q07,simple,nlp_retry,answer,dax,1,yes,yes,,1254,520,0.86,True
+q08,simple,baseline,answer,dax,1,no,no,"error: Query (1, 25) The syntax for '[CalendarYear]' is incorrect. (SUMMARIZECOLUMNS(DimDate[CalendarYear], ""Revenue"", SUM(FactInternetSales[SalesAmount]))).",1914,188,7.76,True
+q08,simple,library,answer,dax,1,yes,yes,,2597,246,14.99,True
+q08,simple,nlp,answer,dax,1,yes,yes,,1241,277,12.95,True
+q08,simple,nlp_retry,answer,dax,1,yes,yes,,1241,277,12.95,True
+q09,simple,baseline,answer,dax,1,yes,yes,,1914,224,0.6,True
+q09,simple,library,answer,dax,1,yes,yes,,2597,268,1.84,True
+q09,simple,nlp,answer,dax,1,yes,yes,,1288,294,6.87,True
+q09,simple,nlp_retry,answer,dax,1,yes,yes,,1288,294,6.87,True
+q10,simple,baseline,answer,dax,1,no,no,"error: Query (4, 13) Table 'fact' introuvable.",1920,712,8.31,True
+q10,simple,library,answer,dax,1,yes,yes,,2603,331,7.0,True
+q10,simple,nlp,answer,dax,1,yes,yes,,1255,269,25.48,True
+q10,simple,nlp_retry,answer,dax,1,yes,yes,,1255,269,25.48,True
+q11,simple,baseline,answer,dax,1,yes,yes,,1916,787,5.68,True
+q11,simple,library,answer,dax,1,yes,yes,,2599,446,23.4,True
+q11,simple,nlp,answer,dax,1,yes,yes,,1270,740,6.83,True
+q11,simple,nlp_retry,answer,dax,1,yes,yes,,1270,740,6.83,True
+q12,simple,baseline,answer,dax,1,no,no,"error: Query (1, 29) The syntax for '[Gender]' is incorrect. (SUMMARIZECOLUMNS(DimCustomer[Gender], ""Revenue"", SUM(FactInternetSales[SalesAmount]))).",1913,160,8.67,True
+q12,simple,library,answer,dax,1,yes,yes,,2596,290,3.97,True
+q12,simple,nlp,answer,dax,1,yes,yes,,1251,236,0.64,True
+q12,simple,nlp_retry,answer,dax,1,yes,yes,,1251,236,0.64,True
+q13,simple,baseline,answer,dax,1,yes,no,"3 blank row(s) ignored; 362 row(s) instead of 1; 1 expected row(s) missing, e.g. (('n', 566042.09),); 151 unexpected row(s), e.g. (('n', 55.93),)",1920,1596,12.0,True
+q13,simple,library,answer,dax,1,yes,yes,,2603,501,18.81,True
+q13,simple,nlp,answer,dax,1,yes,yes,,1254,262,0.83,True
+q13,simple,nlp_retry,answer,dax,1,yes,yes,,1254,262,0.83,True
+q14,medium,baseline,answer,dax,1,no,no,"error: Query (10, 5) L’expression scalaire doit être spécifiée pour la colonne 'MarginRate' ajoutée par la fonction 'SELECTCOLUMNS'.",1915,931,18.78,True
+q14,medium,library,answer,dax,1,yes,yes,,2598,927,17.76,True
+q14,medium,nlp,answer,dax,1,yes,yes,,1296,1178,1.57,True
+q14,medium,nlp_retry,answer,dax,1,yes,yes,,1296,1178,1.57,True
+q15,medium,baseline,answer,dax,1,yes,yes,,1916,928,46.9,True
+q15,medium,library,answer,dax,1,yes,yes,,2599,325,0.6,True
+q15,medium,nlp,answer,dax,1,yes,yes,,1284,593,0.93,True
+q15,medium,nlp_retry,answer,dax,1,yes,yes,,1284,593,0.93,True
+q16,medium,baseline,answer,dax,1,yes,yes,,1924,893,1.45,True
+q16,medium,library,answer,dax,1,no,no,"error: Query (1, 169) La fonction SUMMARIZECOLUMNS attend un nom de colonne comme argument numéro 4.",2607,1168,7.8,True
+q16,medium,nlp,answer,dax,1,yes,yes,,1339,994,28.91,True
+q16,medium,nlp_retry,answer,dax,1,yes,yes,,1339,994,28.91,True
+q17,medium,baseline,answer,dax,1,no,no,"error: Query (4, 5) Désolé, nous ne pouvons pas déterminer une valeur unique pour la colonne 'MonthNumberOfYear' dans la table 'DimDate'. Cela peut se produire lorsqu'une formule de mesure ou de fonction fai",1921,433,21.1,True
+q17,medium,library,answer,dax,1,yes,yes,,2604,386,16.91,True
+q17,medium,nlp,answer,dax,1,no,no,"error: Query (6, 5) Désolé, nous ne pouvons pas déterminer une valeur unique pour la colonne 'MonthNumberOfYear' dans la table 'DimDate'. Cela peut se produire lorsqu'une formule de mesure ou de fonction fai",1283,355,0.65,True
+q17,medium,nlp_retry,answer,dax,3,yes,yes,3 attempts; ,4488,3152,21.63,True
+q18,medium,baseline,answer,dax,1,yes,yes,,1916,342,1.99,True
+q18,medium,library,answer,dax,1,yes,yes,,2599,525,1.18,True
+q18,medium,nlp,answer,dax,1,yes,yes,,1296,297,0.73,False
+q18,medium,nlp_retry,answer,dax,1,yes,yes,,1296,297,0.73,True
+q19,medium,baseline,answer,dax,1,yes,yes,,1915,492,1.33,True
+q19,medium,library,answer,dax,1,yes,yes,,2598,425,1.07,True
+q19,medium,nlp,answer,dax,1,yes,yes,,1446,406,0.79,False
+q19,medium,nlp_retry,answer,dax,1,yes,yes,,1446,406,0.79,True
+q20,medium,baseline,answer,dax,1,yes,yes,,1922,661,18.48,True
+q20,medium,library,answer,dax,1,yes,yes,,2605,1129,1.44,True
+q20,medium,nlp,answer,dax,1,yes,yes,,1283,681,1.07,False
+q20,medium,nlp_retry,answer,dax,1,yes,yes,,1283,681,1.07,True
+q21,medium,baseline,answer,dax,1,yes,yes,,1922,633,2.19,True
+q21,medium,library,answer,dax,1,yes,yes,,2605,715,4.99,False
+q21,medium,nlp,answer,dax,1,yes,yes,,1380,916,1.52,False
+q21,medium,nlp_retry,answer,dax,1,yes,yes,,1380,916,1.52,True
+q22,medium,baseline,answer,dax,1,yes,yes,,1921,526,0.98,False
+q22,medium,library,answer,dax,1,yes,yes,,2604,509,0.99,False
+q22,medium,nlp,answer,dax,1,yes,yes,,1308,473,0.9,False
+q22,medium,nlp_retry,answer,dax,1,yes,yes,,1308,473,0.9,True
+q23,tricky,baseline,answer,dax,1,yes,yes,,1920,4327,5.12,False
+q23,tricky,library,answer,dax,1,yes,yes,,2603,848,22.74,False
+q23,tricky,nlp,answer,dax,1,yes,yes,,1288,778,4.08,False
+q23,tricky,nlp_retry,answer,dax,1,yes,yes,,1288,778,4.08,True
+q24,tricky,baseline,answer,dax,1,yes,yes,,1918,506,27.12,False
+q24,tricky,library,answer,dax,1,no,no,"error: Query (1, 1) L'expression spécifiée dans la requête n'est pas une expression de table valide.",2601,331,6.88,False
+q24,tricky,nlp,answer,dax,1,yes,yes,,1236,818,10.22,False
+q24,tricky,nlp_retry,answer,dax,1,yes,yes,,1236,818,10.22,True
+q25,tricky,baseline,answer,dax,1,yes,yes,,1919,456,6.01,False
+q25,tricky,library,answer,dax,1,yes,yes,,2602,428,0.74,False
+q25,tricky,nlp,answer,dax,1,yes,yes,,1312,611,1.06,False
+q25,tricky,nlp_retry,answer,dax,1,yes,yes,,1312,611,1.06,True
+q26,tricky,baseline,answer,dax,1,yes,yes,,1921,870,52.4,False
+q26,tricky,library,answer,dax,1,yes,yes,,2604,1168,1.33,False
+q26,tricky,nlp,answer,dax,1,yes,no,"1 blank row(s) ignored; 0 row(s) instead of 1; 1 expected row(s) missing, e.g. (('n', 101.0),)",1249,2392,3.04,False
+q26,tricky,nlp_retry,answer,cannot_answer,2,n/a,no,"2 attempts; refused: The query references DimDate[DateKey], which is not a listed column in the model. The model only provides DimDate[FullDateAlternateKey] for date filte",2772,4184,5.26,False
+q27,tricky,baseline,answer,dax,1,no,no,"error: Query (4, 5) Désolé, nous ne pouvons pas déterminer une valeur unique pour la colonne 'FiscalQuarter' dans la table 'DimDate'. Cela peut se produire lorsqu'une formule de mesure ou de fonction fait ré",1920,363,17.22,False
+q27,tricky,library,answer,dax,1,no,no,"error: Query (6, 5) Désolé, nous ne pouvons pas déterminer une valeur unique pour la colonne 'FiscalQuarter' dans la table 'DimDate'. Cela peut se produire lorsqu'une formule de mesure ou de fonction fait ré",2603,509,1.0,False
+q27,tricky,nlp,answer,dax,1,no,no,"error: Query (6, 5) Désolé, nous ne pouvons pas déterminer une valeur unique pour la colonne 'FiscalQuarter' dans la table 'DimDate'. Cela peut se produire lorsqu'une formule de mesure ou de fonction fait ré",1274,796,17.5,False
+q27,tricky,nlp_retry,answer,dax,3,no,no,"3 attempts; error: Query (6, 5) Désolé, nous ne pouvons pas déterminer une valeur unique pour la colonne 'FiscalQuarter' dans la table 'DimDate'. Cela peut se produire lorsqu'une formule de mesure ou de fonction fait ré",4460,2550,20.06,False
+q28,tricky,baseline,cannot_answer,cannot_answer,1,n/a,yes,"refused: The data model does not contain any table or column that represents a marketing budget, so the question cannot be answered with the available data.",1915,148,32.61,False
+q28,tricky,library,cannot_answer,cannot_answer,1,n/a,yes,refused: The data model does not contain any marketing budget information.,2598,101,0.38,False
+q28,tricky,nlp,cannot_answer,cannot_answer,1,n/a,yes,refused: The data model does not contain any marketing budget information or related columns/measure to answer the question.,1210,128,0.43,False
+q28,tricky,nlp_retry,cannot_answer,cannot_answer,1,n/a,yes,refused: The data model does not contain any marketing budget information or related columns/measure to answer the question.,1210,128,0.43,True
+q29,tricky,baseline,cannot_answer,cannot_answer,1,n/a,yes,"refused: The model does not contain a dimension or attribute that identifies resellers or stores, so the question cannot be answered.",1921,2333,2.7,False
+q29,tricky,library,cannot_answer,cannot_answer,1,n/a,yes,"refused: The model does not contain any data about resellers; the FactInternetSales table excludes resellers, so profit for resellers cannot be calculated.",2604,188,0.71,False
+q29,tricky,nlp,cannot_answer,cannot_answer,1,n/a,yes,"refused: The model does not contain a dimension or attribute that identifies resellers' stores, so the requested profit cannot be filtered or calculated.",1217,301,8.01,False
+q29,tricky,nlp_retry,cannot_answer,cannot_answer,1,n/a,yes,"refused: The model does not contain a dimension or attribute that identifies resellers' stores, so the requested profit cannot be filtered or calculated.",1217,301,8.01,True
+q30,tricky,baseline,cannot_answer,cannot_answer,1,n/a,yes,refused: The data model does not contain any employee or workforce information; therefore the number of employees cannot be determined.,1913,156,5.51,False
+q30,tricky,library,cannot_answer,cannot_answer,1,n/a,yes,"refused: The data model does not contain any employee or workforce information, so the question cannot be answered.",2596,150,9.67,False
+q30,tricky,nlp,cannot_answer,cannot_answer,1,n/a,yes,"refused: The data model does not contain any employee or workforce tables, so the number of employees cannot be determined.",1127,155,0.62,False
+q30,tricky,nlp_retry,cannot_answer,cannot_answer,1,n/a,yes,"refused: The data model does not contain any employee or workforce tables, so the number of employees cannot be determined.",1127,155,0.62,True

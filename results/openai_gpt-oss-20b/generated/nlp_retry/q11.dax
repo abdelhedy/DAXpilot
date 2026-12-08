@@ -1,0 +1,4 @@
+DEFINE
+    MEASURE FactInternetSales[Quantity] = SUM(FactInternetSales[OrderQuantity])
+EVALUATE
+    ROW("Red Units Sold", CALCULATE([Quantity], DimProduct[Color] = "Red"))

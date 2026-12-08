@@ -1,0 +1,49 @@
+{
+  "question": "What was the revenue of the orders due in 2013?",
+  "config": "nlp",
+  "nlp": {
+    "linked_columns": [
+      "DimDate[DayNumberOfYear]",
+      "DimDate[WeekNumberOfYear]",
+      "DimDate[MonthNumberOfYear]",
+      "DimDate[CalendarYear]",
+      "FactInternetSales[SalesAmount]",
+      "FactInternetSales[SalesOrderNumber]",
+      "DimDate[FullDateAlternateKey]",
+      "FactInternetSales[OrderQuantity]",
+      "FactInternetSales[OrderDate]",
+      "FactInternetSales[OrderDateKey]",
+      "FactInternetSales[DueDateKey]",
+      "FactInternetSales[SalesOrderLineNumber]",
+      "FactInternetSales[DueDate]",
+      "FactInternetSales[ShipDateKey]",
+      "FactInternetSales[TaxAmt]"
+    ],
+    "linked_measures": [
+      "Orders",
+      "Average Order Value",
+      "Revenue PY",
+      "Revenue YTD"
+    ],
+    "frame": "QUESTION ANALYSIS (automatic NLP pre-processing; use it, but trust the model if they disagree):\n- Year(s): 2013 (calendar year)\n- Date role \"due\": FactInternetSales[DueDateKey] -> DimDate[DateKey] is INACTIVE, activate it with USERELATIONSHIP inside CALCULATE"
+  },
+  "steps": [
+    {
+      "attempt": 1,
+      "output_type": "dax",
+      "plan": "Sum SalesAmount with USERELATIONSHIP on DueDateKey and filter DimDate[CalendarYear] = 2013 using TREATAS",
+      "content": "EVALUATE ROW(\"Revenue\", CALCULATE(SUM(FactInternetSales[SalesAmount]), USERELATIONSHIP(FactInternetSales[DueDateKey], DimDate[DateKey]), TREATAS({2013}, DimDate[CalendarYear])))",
+      "power_bi": "1 row(s)"
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a Power BI expert. You write DAX queries against the data model described below.\n\nRules:\n- Use only the tables and columns of the model, with their exact names.\n- Write ONE DAX query (optional DEFINE block, then EVALUATE) that returns a table answering the question.\n- Return only the columns the question asks for.\n- Text filter values must match the listed values exactly.\n- An INACTIVE relationship is only used if you activate it with USERELATIONSHIP inside CALCULATE or CALCULATETABLE.\n- In SUMMARIZECOLUMNS, a filter argument must be a table (e.g. TREATAS({2013}, DimDate[CalendarYear])),\n  never a boolean expression such as DimDate[CalendarYear] = 2013.\n- If the question cannot be answered with this model, or is too ambiguous, refuse.\n\nAnswer with a JSON object only, no other text:\n{\"plan\": \"one or two sentences: measure, filters, grouping, date relationship to use\",\n  \"status\": \"answer\" or \"cannot_answer\",\n  \"dax\": \"the DAX query (empty string when refusing)\",\n  \"reason\": \"why you refuse (empty string when answering)\"}\n\nDATA MODEL: AdventureWorksDW2025 - Internet sales\n\n(Only the columns most relevant to this question are listed.)\n\nTABLE FactInternetSales (fact)\n  - OrderDateKey (integer)\n  - DueDateKey (integer)\n  - ShipDateKey (integer)\n  - SalesOrderNumber (text)\n  - SalesOrderLineNumber (integer)\n  - OrderQuantity (integer)\n  - SalesAmount (fixed decimal)\n  - TaxAmt (fixed decimal)\n  - OrderDate (date)\n  - DueDate (date)\n\nTABLE DimDate (dimension)\n  - DateKey (integer)\n  - FullDateAlternateKey (date)\n  - DayNumberOfYear (integer)\n  - WeekNumberOfYear (integer)\n  - MonthNumberOfYear (integer)\n  - CalendarYear (integer)\n\nRELATIONSHIPS (many -> one):\n  - FactInternetSales[CustomerKey] -> DimCustomer[CustomerKey] [active]\n  - FactInternetSales[DueDateKey] -> DimDate[DateKey] [INACTIVE (use USERELATIONSHIP)]\n  - FactInternetSales[OrderDateKey] -> DimDate[DateKey] [active]\n  - FactInternetSales[ShipDateKey] -> DimDate[DateKey] [INACTIVE (use USERELATIONSHIP)]\n  - FactInternetSales[ProductKey] -> DimProduct[ProductKey] [active]\n  - FactInternetSales[SalesTerritoryKey] -> DimSalesTerritory[SalesTerritoryKey] [active]\n  - DimProduct[ProductSubcategoryKey] -> DimProductSubcategory[ProductSubcategoryKey] [active]\n  - DimProductSubcategory[ProductCategoryKey] -> DimProductCategory[ProductCategoryKey] [active]\n  - DimCustomer[GeographyKey] -> DimGeography[GeographyKey] [active]\n  - DimGeography[SalesTerritoryKey] -> DimSalesTerritory[SalesTerritoryKey] [INACTIVE (use USERELATIONSHIP)]\n\nDATE TABLE: DimDate[FullDateAlternateKey] (marked as date table)\n\nVALIDATED MEASURES LIBRARY\nThese measures do NOT exist in the model yet. They are validated definitions that you must reuse.\nWhen the question needs one of them:\n- define it in the DEFINE block, with exactly the expression given below,\n- then reference it by its name only, in brackets: [Orders].\n  Never write the table name in a measure reference: [FactInternetSales[Orders]] is invalid DAX.\n  The table name only appears in the DEFINE line.\nEvery measure you reference must be defined in the DEFINE block of your query, otherwise the query fails.\n\nExample:\nDEFINE\n    MEASURE FactInternetSales[Orders] = DISTINCTCOUNT(FactInternetSales[SalesOrderNumber])\nEVALUATE\nROW(\"Orders\", CALCULATE([Orders]))\n\n- FactInternetSales[Orders] (synonyms: number of orders, order count): Number of distinct sales orders.\n  = DISTINCTCOUNT(FactInternetSales[SalesOrderNumber])\n- FactInternetSales[Average Order Value] (synonyms: average basket, AOV, average order amount): Revenue divided by number of orders.\n  = DIVIDE(SUM(FactInternetSales[SalesAmount]), DISTINCTCOUNT(FactInternetSales[SalesOrderNumber]))\n- FactInternetSales[Revenue PY] (synonyms: revenue last year, previous year revenue, prior year sales): Revenue over the same period one year earlier (order date).\n  = CALCULATE(SUM(FactInternetSales[SalesAmount]), SAMEPERIODLASTYEAR(DimDate[FullDateAlternateKey]))\n- FactInternetSales[Revenue YTD] (synonyms: year to date revenue, cumulative revenue this year): Revenue accumulated since the start of the calendar year.\n  = TOTALYTD(SUM(FactInternetSales[SalesAmount]), DimDate[FullDateAlternateKey])"
+    },
+    {
+      "role": "user",
+      "content": "Question: What was the revenue of the orders due in 2013?\n\nQUESTION ANALYSIS (automatic NLP pre-processing; use it, but trust the model if they disagree):\n- Year(s): 2013 (calendar year)\n- Date role \"due\": FactInternetSales[DueDateKey] -> DimDate[DateKey] is INACTIVE, activate it with USERELATIONSHIP inside CALCULATE"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "question": "What was the revenue from customers living in France?",
+  "config": "nlp",
+  "nlp": {
+    "linked_columns": [
+      "DimGeography[EnglishCountryRegionName]",
+      "DimSalesTerritory[SalesTerritoryRegion]",
+      "DimSalesTerritory[SalesTerritoryCountry]",
+      "FactInternetSales[SalesAmount]",
+      "DimDate[FullDateAlternateKey]",
+      "DimCustomer[YearlyIncome]",
+      "DimCustomer[TotalChildren]",
+      "DimCustomer[LastName]",
+      "DimCustomer[BirthDate]",
+      "FactInternetSales[TotalProductCost]",
+      "DimCustomer[Gender]",
+      "FactInternetSales[UnitPrice]",
+      "DimCustomer[EnglishOccupation]",
+      "DimCustomer[FirstName]",
+      "FactInternetSales[DiscountAmount]"
+    ],
+    "linked_measures": [
+      "Revenue",
+      "Revenue PY",
+      "Revenue YoY %",
+      "Revenue YTD"
+    ],
+    "frame": "QUESTION ANALYSIS (automatic NLP pre-processing; use it, but trust the model if they disagree):\n- Value \"France\" = 'France' in DimGeography[EnglishCountryRegionName], DimSalesTerritory[SalesTerritoryRegion], DimSalesTerritory[SalesTerritoryCountry] (choose the one that fits the meaning)"
+  },
+  "steps": [
+    {
+      "attempt": 1,
+      "output_type": "dax",
+      "plan": "Define [Revenue] measure, filter DimGeography[EnglishCountryRegionName] = \"France\", calculate revenue",
+      "content": "DEFINE\n    MEASURE FactInternetSales[Revenue] = SUM(FactInternetSales[SalesAmount])\nEVALUATE\n    ROW(\"Revenue\", CALCULATE([Revenue], DimGeography[EnglishCountryRegionName] = \"France\"))",
+      "power_bi": "1 row(s)"
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a Power BI expert. You write DAX queries against the data model described below.\n\nRules:\n- Use only the tables and columns of the model, with their exact names.\n- Write ONE DAX query (optional DEFINE block, then EVALUATE) that returns a table answering the question.\n- Return only the columns the question asks for.\n- Text filter values must match the listed values exactly.\n- An INACTIVE relationship is only used if you activate it with USERELATIONSHIP inside CALCULATE or CALCULATETABLE.\n- In SUMMARIZECOLUMNS, a filter argument must be a table (e.g. TREATAS({2013}, DimDate[CalendarYear])),\n  never a boolean expression such as DimDate[CalendarYear] = 2013.\n- If the question cannot be answered with this model, or is too ambiguous, refuse.\n\nAnswer with a JSON object only, no other text:\n{\"plan\": \"one or two sentences: measure, filters, grouping, date relationship to use\",\n  \"status\": \"answer\" or \"cannot_answer\",\n  \"dax\": \"the DAX query (empty string when refusing)\",\n  \"reason\": \"why you refuse (empty string when answering)\"}\n\nDATA MODEL: AdventureWorksDW2025 - Internet sales\n\n(Only the columns most relevant to this question are listed.)\n\nTABLE FactInternetSales (fact)\n  - OrderDateKey (integer)\n  - DueDateKey (integer)\n  - ShipDateKey (integer)\n  - CustomerKey (integer)\n  - SalesTerritoryKey (integer)\n  - UnitPrice (fixed decimal)\n  - DiscountAmount (decimal)\n  - TotalProductCost (fixed decimal)\n  - SalesAmount (fixed decimal)\n\nTABLE DimDate (dimension)\n  - DateKey (integer)\n  - FullDateAlternateKey (date)\n\nTABLE DimCustomer (dimension)\n  - CustomerKey (integer)\n  - GeographyKey (integer)\n  - FirstName (text)\n  - LastName (text)\n  - BirthDate (date)\n  - Gender (text) values: F, M\n  - YearlyIncome (fixed decimal)\n  - TotalChildren (integer)\n  - EnglishOccupation (text) values: Clerical, Management, Manual, Professional, Skilled Manual\n\nTABLE DimGeography (dimension)\n  - GeographyKey (integer)\n  - EnglishCountryRegionName (text) values: Australia, Canada, France, Germany, United Kingdom, United States\n  - SalesTerritoryKey (integer)\n\nTABLE DimSalesTerritory (dimension)\n  - SalesTerritoryKey (integer)\n  - SalesTerritoryRegion (text) values: Australia, Canada, Central, France, Germany, NA, Northeast, Northwest, Southeast, Southwest, United Kingdom\n  - SalesTerritoryCountry (text) values: Australia, Canada, France, Germany, NA, United Kingdom, United States\n\nRELATIONSHIPS (many -> one):\n  - FactInternetSales[CustomerKey] -> DimCustomer[CustomerKey] [active]\n  - FactInternetSales[DueDateKey] -> DimDate[DateKey] [INACTIVE (use USERELATIONSHIP)]\n  - FactInternetSales[OrderDateKey] -> DimDate[DateKey] [active]\n  - FactInternetSales[ShipDateKey] -> DimDate[DateKey] [INACTIVE (use USERELATIONSHIP)]\n  - FactInternetSales[ProductKey] -> DimProduct[ProductKey] [active]\n  - FactInternetSales[SalesTerritoryKey] -> DimSalesTerritory[SalesTerritoryKey] [active]\n  - DimProduct[ProductSubcategoryKey] -> DimProductSubcategory[ProductSubcategoryKey] [active]\n  - DimProductSubcategory[ProductCategoryKey] -> DimProductCategory[ProductCategoryKey] [active]\n  - DimCustomer[GeographyKey] -> DimGeography[GeographyKey] [active]\n  - DimGeography[SalesTerritoryKey] -> DimSalesTerritory[SalesTerritoryKey] [INACTIVE (use USERELATIONSHIP)]\n\nDATE TABLE: DimDate[FullDateAlternateKey] (marked as date table)\n\nVALIDATED MEASURES LIBRARY\nThese measures do NOT exist in the model yet. They are validated definitions that you must reuse.\nWhen the question needs one of them:\n- define it in the DEFINE block, with exactly the expression given below,\n- then reference it by its name only, in brackets: [Revenue].\n  Never write the table name in a measure reference: [FactInternetSales[Revenue]] is invalid DAX.\n  The table name only appears in the DEFINE line.\nEvery measure you reference must be defined in the DEFINE block of your query, otherwise the query fails.\n\nExample:\nDEFINE\n    MEASURE FactInternetSales[Revenue] = SUM(FactInternetSales[SalesAmount])\nEVALUATE\nROW(\"Revenue\", CALCULATE([Revenue]))\n\n- FactInternetSales[Revenue] (synonyms: sales, revenue, turnover, sales amount): Internet sales amount (resellers are not in the model).\n  = SUM(FactInternetSales[SalesAmount])\n- FactInternetSales[Revenue PY] (synonyms: revenue last year, previous year revenue, prior year sales): Revenue over the same period one year earlier (order date).\n  = CALCULATE(SUM(FactInternetSales[SalesAmount]), SAMEPERIODLASTYEAR(DimDate[FullDateAlternateKey]))\n- FactInternetSales[Revenue YoY %] (synonyms: growth, year over year growth, annual growth): Revenue growth versus the same period one year earlier.\n  = VAR cur = SUM(FactInternetSales[SalesAmount]) VAR py = CALCULATE(SUM(FactInternetSales[SalesAmount]), SAMEPERIODLASTYEAR(DimDate[FullDateAlternateKey])) RETURN DIVIDE(cur - py, py)\n- FactInternetSales[Revenue YTD] (synonyms: year to date revenue, cumulative revenue this year): Revenue accumulated since the start of the calendar year.\n  = TOTALYTD(SUM(FactInternetSales[SalesAmount]), DimDate[FullDateAlternateKey])"
+    },
+    {
+      "role": "user",
+      "content": "Question: What was the revenue from customers living in France?\n\nQUESTION ANALYSIS (automatic NLP pre-processing; use it, but trust the model if they disagree):\n- Value \"France\" = 'France' in DimGeography[EnglishCountryRegionName], DimSalesTerritory[SalesTerritoryRegion], DimSalesTerritory[SalesTerritoryCountry] (choose the one that fits the meaning)"
+    }
+  ]
+}

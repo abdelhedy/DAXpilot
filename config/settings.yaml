@@ -21,6 +21,31 @@ llm:
   max_tokens: 8000    # reasoning models (gpt-oss) think before answering: the thinking counts here
   pause_s: 3          # pause between calls, to respect rate limits
   max_retries: 10      # rate limits (Groq free tier: 8,000 tokens per minute) can need several retries
+  json_mode: true     # ask the API for a JSON object (structured output); the answer is parsed as JSON
+
+nlp:
+  spacy_model: en_core_web_sm
+  # BERT-family bi-encoder used for dense retrieval (downloaded from Hugging Face on first use, ~130 MB)
+  embedding_model: BAAI/bge-small-en-v1.5
+  query_prefix: "Represent this sentence for searching relevant passages: "   # bge models expect it on queries
+  exclude_column_suffixes: []   # e.g. [Key] to leave technical keys out of the retrievable columns
+  top_k_columns: 15             # columns kept in the prompt after schema linking
+  top_k_measures: 4             # library measures kept in the prompt
+  rrf_k: 60                     # Reciprocal Rank Fusion constant
+  fuzzy_threshold: 90           # 0-100, rapidfuzz ratio needed to link a word to a column value
+  min_value_length: 3           # shorter sample values ("M", "NA") are too ambiguous to link
+
+# Each experiment is one configuration of the pipeline (python -m src.pipeline --configs ...).
+#   library:  add the validated measures library to the prompt
+#   schema:   full = whole model card, linked = only the columns found by schema linking
+#   entities: add the question frame (years, values, date role...) to the prompt
+#   retries:  number of self-correction rounds when the DAX query fails on Power BI
+experiments:
+  baseline:  {library: false, schema: full,   entities: false, retries: 0}
+  library:   {library: true,  schema: full,   entities: false, retries: 0}
+  nlp:       {library: true,  schema: linked, entities: true,  retries: 0}
+  nlp_retry: {library: true,  schema: linked, entities: true,  retries: 2}
+default_experiments: [baseline, library, nlp, nlp_retry]
 
 model:
   # The model card is read from the .pbix open in Power BI Desktop (python -m src.extract_model):
@@ -43,10 +68,11 @@ model:
   max_sample_values: 12
 
 dax:
-  # Power BI Desktop model to run the generated queries on (python -m src.run_dax)
+  # Power BI Desktop model to run the generated queries on (python -m src.pipeline)
   server: "auto"            # "auto" = the .pbix open in Power BI Desktop, or e.g. "localhost:51234"
   adomd_dir: 'C:\Program Files\Microsoft.NET\ADOMD.NET\170'
-  decimals: 2               # numbers are compared after rounding
+  rel_tol: 0.0001           # numbers match within 0.01% ...
+  abs_tol: 0.000001         # ... absolute floor only for values near 0 (a cent-level floor would accept wrong ratios)
   ignore_blank_rows: true   # rows with a blank value are hidden in Power BI visuals too
 
 paths:
@@ -58,7 +84,7 @@ paths:
   # {run} = the LLM model name, so each model gets its own results folder
   generated_dir: "results/{run}/generated"
   actual_dir: "results/{run}/actual"
-  generation_log: "results/{run}/generation_log.csv"
   evaluation: "results/{run}/evaluation.csv"
   summary: "results/{run}/summary.md"
   comparison: "results/comparison.md"
+  nlp_evaluation: "results/nlp_evaluation.md"

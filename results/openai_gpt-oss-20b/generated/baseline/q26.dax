@@ -1,0 +1,1 @@
+EVALUATE ROW("OrderCount", CALCULATE(COUNTROWS(VALUES(FactInternetSales[SalesOrderNumber])), FILTER(FactInternetSales, YEAR(FactInternetSales[OrderDate])=2012 && YEAR(FactInternetSales[ShipDate])=2013)))

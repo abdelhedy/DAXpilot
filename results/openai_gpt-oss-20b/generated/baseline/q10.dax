@@ -1,0 +1,8 @@
+EVALUATE
+VAR TotalFreight =
+    CALCULATE(
+        SUM(fact[Freight]),
+        TREATAS({2013}, DimDate[CalendarYear])
+    )
+RETURN
+    ROW("TotalFreight", TotalFreight)

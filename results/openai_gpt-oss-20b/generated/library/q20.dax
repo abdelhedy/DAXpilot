@@ -1,0 +1,2 @@
+EVALUATE
+ROW("Orders", CALCULATE(DISTINCTCOUNT(FactInternetSales[SalesOrderNumber]), DimDate[CalendarYear] = 2012, DimCustomer[EnglishEducation] = "Bachelors"))

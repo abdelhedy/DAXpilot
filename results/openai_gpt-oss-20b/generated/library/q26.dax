@@ -1,0 +1,8 @@
+DEFINE
+    MEASURE FactInternetSales[Orders] = DISTINCTCOUNT(FactInternetSales[SalesOrderNumber])
+EVALUATE
+ROW("Orders", CALCULATE([Orders],
+    FactInternetSales[OrderDate] >= DATE(2012,1,1),
+    FactInternetSales[OrderDate] <= DATE(2012,12,31),
+    FactInternetSales[ShipDate] >= DATE(2013,1,1),
+    FactInternetSales[ShipDate] <= DATE(2013,12,31)))
