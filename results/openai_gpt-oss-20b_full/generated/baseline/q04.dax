@@ -1,0 +1,8 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    DimProductSubcategory[EnglishProductSubcategoryName],
+    TREATAS({2013}, DimDate[CalendarYear]),
+    "Margin", CALCULATE(
+        SUM(FactInternetSales[SalesAmount]) - SUM(FactInternetSales[TotalProductCost])
+    )
+)

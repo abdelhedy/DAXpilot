@@ -1,13 +1,16 @@
 EVALUATE
-TOPN(
-    1,
-    SUMMARIZECOLUMNS(
-        DimEmployee[EmployeeKey],
-        DimEmployee[FirstName],
-        DimEmployee[LastName],
-        TREATAS({2013}, DimDate[CalendarYear]),
-        "TotalRevenue", SUM(FactResellerSales[SalesAmount])
+SELECTCOLUMNS(
+    TOPN(
+        1,
+        SUMMARIZECOLUMNS(
+            DimEmployee[EmployeeKey],
+            DimEmployee[FirstName],
+            DimEmployee[LastName],
+            TREATAS({2013}, DimDate[CalendarYear]),
+            "TotalRevenue", SUM(FactResellerSales[SalesAmount])
+        ),
+        [TotalRevenue], DESC
     ),
-    [TotalRevenue],
-    DESC
+    "FirstName", [FirstName],
+    "LastName", [LastName]
 )

@@ -1,0 +1,1 @@
+EVALUATE ROW("MarginRate", CALCULATE((SUM(FactInternetSales[SalesAmount]) - SUM(FactInternetSales[TotalProductCost])) / SUM(FactInternetSales[SalesAmount]), DimDate[CalendarYear] = 2013))

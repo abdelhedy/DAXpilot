@@ -1,1 +1,1 @@
-EVALUATE ROW("Count", CALCULATE(COUNTROWS(FactInternetSales), DimPromotion[EnglishPromotionType] = "Volume Discount"))
+EVALUATE ROW("VolumeDiscountLines", CALCULATE(COUNTROWS(FactInternetSales), DimPromotion[EnglishPromotionType] = "Volume Discount"))

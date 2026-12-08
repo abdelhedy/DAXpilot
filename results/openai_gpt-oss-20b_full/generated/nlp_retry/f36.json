@@ -1,0 +1,56 @@
+{
+  "question": "What was the reseller revenue of orders placed in 2012 but shipped in 2013?",
+  "config": "nlp_retry",
+  "nlp": {
+    "linked_columns": [
+      "DimDate[DayNumberOfYear]",
+      "DimDate[WeekNumberOfYear]",
+      "DimDate[MonthNumberOfYear]",
+      "DimDate[CalendarYear]",
+      "FactResellerSales[SalesAmount]",
+      "FactResellerSales[SalesOrderNumber]",
+      "DimDate[FullDateAlternateKey]",
+      "DimReseller[AnnualRevenue]",
+      "FactResellerSales[ShipDate]",
+      "FactResellerSales[OrderQuantity]",
+      "DimReseller[LastOrderYear]",
+      "DimReseller[FirstOrderYear]",
+      "DimReseller[OrderMonth]",
+      "FactResellerSales[OrderDate]",
+      "FactResellerSales[ShipDateKey]"
+    ],
+    "rrf_mode": "static_equal",
+    "rrf_weights": [
+      0.5,
+      0.5
+    ],
+    "linked_measures": [],
+    "frame": "QUESTION ANALYSIS (automatic NLP pre-processing; use it, but trust the model if they disagree):\n- Main fact table (schema linking): FactResellerSales\n- Year(s): 2012, 2013 (calendar year)\n- Date role \"ship\": FactResellerSales[ShipDateKey] -> DimDate[DateKey] is INACTIVE, activate it with USERELATIONSHIP inside CALCULATE\n- The other period uses the active relationship (FactResellerSales[OrderDateKey] -> DimDate[DateKey]): two date roles are filtered at once"
+  },
+  "steps": [
+    {
+      "attempt": 1,
+      "output_type": "dax",
+      "plan": "Calculate sum of SalesAmount for orders where OrderDateKey year=2012 and ShipDateKey year=2013 using USERELATIONSHIP for ship date, return single value",
+      "content": "EVALUATE\nVAR Revenue =\n    CALCULATE(\n        SUM(FactResellerSales[SalesAmount]),\n        FILTER(ALL(DimDate), DimDate[CalendarYear] = 2012),\n        USERELATIONSHIP(FactResellerSales[ShipDateKey], DimDate[DateKey]),\n        FILTER(ALL(DimDate), DimDate[CalendarYear] = 2013)\n    )\nRETURN\n    ROW(\"Revenue\", Revenue)",
+      "power_bi": "empty result"
+    },
+    {
+      "attempt": 2,
+      "output_type": "dax",
+      "plan": "Sum SalesAmount for rows where OrderDate is in 2012 and ShipDate is in 2013 using CALCULATE with USERELATIONSHIP for ship date and direct date filters on FactResellerSales",
+      "content": "EVALUATE\nVAR Revenue =\n    CALCULATE(\n        SUM(FactResellerSales[SalesAmount]),\n        USERELATIONSHIP(FactResellerSales[ShipDateKey], DimDate[DateKey]),\n        FactResellerSales[OrderDate] >= DATE(2012,1,1),\n        FactResellerSales[OrderDate] <= DATE(2012,12,31),\n        FactResellerSales[ShipDate] >= DATE(2013,1,1),\n        FactResellerSales[ShipDate] <= DATE(2013,12,31)\n    )\nRETURN\n    ROW(\"Revenue\", Revenue)",
+      "power_bi": "1 row(s)"
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a Power BI expert. You write DAX queries against the data model described below.\n\nRules:\n- Use only the tables and columns of the model, with their exact names.\n- Write ONE DAX query (optional DEFINE block, then EVALUATE) that returns a table answering the question.\n- Return only the columns the question asks for.\n- Text filter values must match the listed values exactly.\n- An INACTIVE relationship is only used if you activate it with USERELATIONSHIP inside CALCULATE or CALCULATETABLE.\n- In SUMMARIZECOLUMNS, a filter argument must be a table (e.g. TREATAS({2013}, DimDate[CalendarYear])),\n  never a boolean expression such as DimDate[CalendarYear] = 2013. Its arguments come in this order:\n  group-by columns, then filter tables, then \"name\", expression pairs.\n- Put the aggregations inside SUMMARIZECOLUMNS as \"name\", expression pairs: the filter tables of\n  SUMMARIZECOLUMNS do NOT reach an ADDCOLUMNS written around it. Inside ADDCOLUMNS or FILTER, wrap\n  each aggregation in CALCULATE and repeat the filters it needs.\n- DAX has no \";\" statement separator: VAR ... VAR ... RETURN, with nothing between them.\n- If the question cannot be answered with this model, or is too ambiguous, refuse.\n\nAnswer with a JSON object only, no other text:\n{\"plan\": \"one or two sentences: measure, filters, grouping, date relationship to use\",\n  \"status\": \"answer\" or \"cannot_answer\",\n  \"dax\": \"the DAX query (empty string when refusing)\",\n  \"reason\": \"why you refuse (empty string when answering)\"}\n\nDATA MODEL: AdventureWorksDW2025 - full model\n\n(Only the columns most relevant to this question are listed.)\n\nTABLE DimDate (dimension)\n  - DateKey (integer)\n  - FullDateAlternateKey (date)\n  - DayNumberOfYear (integer)\n  - WeekNumberOfYear (integer)\n  - MonthNumberOfYear (integer)\n  - CalendarYear (integer)\n\nTABLE DimReseller (dimension)\n  - ResellerKey (integer)\n  - OrderMonth (integer)\n  - FirstOrderYear (integer)\n  - LastOrderYear (integer)\n  - AnnualRevenue (fixed decimal)\n\nTABLE FactResellerSales (fact)\n  - OrderDateKey (integer)\n  - DueDateKey (integer)\n  - ShipDateKey (integer)\n  - ResellerKey (integer)\n  - SalesOrderNumber (text)\n  - OrderQuantity (integer)\n  - SalesAmount (fixed decimal)\n  - OrderDate (date)\n  - ShipDate (date)\n\nRELATIONSHIPS (many -> one):\n  - FactResellerSales[ResellerKey] -> DimReseller[ResellerKey] [active]\n  - FactResellerSales[DueDateKey] -> DimDate[DateKey] [INACTIVE (use USERELATIONSHIP)]\n  - FactResellerSales[ShipDateKey] -> DimDate[DateKey] [INACTIVE (use USERELATIONSHIP)]\n  - FactResellerSales[OrderDateKey] -> DimDate[DateKey] [active]\n\nDATE TABLE: DimDate[FullDateAlternateKey] (marked as date table)"
+    },
+    {
+      "role": "user",
+      "content": "Question: What was the reseller revenue of orders placed in 2012 but shipped in 2013?\n\nQUESTION ANALYSIS (automatic NLP pre-processing; use it, but trust the model if they disagree):\n- Main fact table (schema linking): FactResellerSales\n- Year(s): 2012, 2013 (calendar year)\n- Date role \"ship\": FactResellerSales[ShipDateKey] -> DimDate[DateKey] is INACTIVE, activate it with USERELATIONSHIP inside CALCULATE\n- The other period uses the active relationship (FactResellerSales[OrderDateKey] -> DimDate[DateKey]): two date roles are filtered at once"
+    }
+  ]
+}

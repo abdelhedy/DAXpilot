@@ -1,0 +1,4 @@
+DEFINE
+    MEASURE FactInternetSales[Distinct Products] = DISTINCTCOUNT(FactInternetSales[ProductKey])
+EVALUATE
+    ROW("DistinctProducts", [Distinct Products])

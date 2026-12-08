@@ -1,0 +1,1 @@
+EVALUATE ROW("DistinctProductCount", DISTINCTCOUNT(FactInternetSales[ProductKey]))

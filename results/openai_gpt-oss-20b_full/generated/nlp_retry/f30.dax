@@ -1,0 +1,5 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    DimSalesReason[SalesReasonReasonType],
+    "Revenue", CALCULATE(SUM(FactInternetSales[SalesAmount]))
+)

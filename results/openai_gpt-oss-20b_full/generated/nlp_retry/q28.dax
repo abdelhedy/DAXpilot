@@ -1,13 +1,13 @@
 EVALUATE
-VAR MarketingKey = LOOKUPVALUE(DimAccount[AccountKey], DimAccount[AccountDescription], "Marketing")
-VAR Result = CALCULATE(
-    SUM(FactFinance[Amount]),
-    DimDate[CalendarYear] = 2011,
-    DimScenario[ScenarioName] = "Budget",
-    FILTER(ALL(DimAccount), DimAccount[AccountKey] = MarketingKey || DimAccount[ParentAccountKey] = MarketingKey)
-)
-RETURN
-SELECTCOLUMNS(
-    ROW("MarketingBudget", Result),
-    "MarketingBudget", [MarketingBudget]
+ROW("MarketingBudget2011",
+    CALCULATE(
+        SUM(FactFinance[Amount]),
+        DimDate[CalendarYear] = 2011,
+        DimScenario[ScenarioName] = "Budget",
+        FILTER(
+            ALL(DimAccount),
+            DimAccount[AccountKey] = LOOKUPVALUE(DimAccount[AccountKey], DimAccount[AccountDescription], "Marketing")
+            || DimAccount[ParentAccountKey] = LOOKUPVALUE(DimAccount[AccountKey], DimAccount[AccountDescription], "Marketing")
+        )
+    )
 )

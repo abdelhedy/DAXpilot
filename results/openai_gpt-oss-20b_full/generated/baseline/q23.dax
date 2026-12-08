@@ -1,0 +1,13 @@
+EVALUATE
+VAR Sales2013 =
+    CALCULATE (
+        SUM ( FactInternetSales[SalesAmount] ),
+        TREATAS ( { 2013 }, DimDate[CalendarYear] )
+    )
+VAR Sales2012 =
+    CALCULATE (
+        SUM ( FactInternetSales[SalesAmount] ),
+        TREATAS ( { 2012 }, DimDate[CalendarYear] )
+    )
+RETURN
+    ROW ( "RevenueGrowth", ( Sales2013 - Sales2012 ) / Sales2012 )

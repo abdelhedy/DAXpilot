@@ -1,0 +1,11 @@
+DEFINE
+    MEASURE FactInternetSales[CustomerCount] = DISTINCTCOUNT(FactInternetSales[CustomerKey])
+EVALUATE
+SUMMARIZECOLUMNS(
+    DimSalesTerritory[SalesTerritoryCountry],
+    "CustomerCount", CALCULATE(
+        [CustomerCount],
+        TREATAS({2013}, DimDate[CalendarYear]),
+        TREATAS({"Bikes"}, DimProductCategory[EnglishProductCategoryName])
+    )
+)

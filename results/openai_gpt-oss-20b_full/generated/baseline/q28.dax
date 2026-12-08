@@ -1,7 +1,3 @@
 EVALUATE
-SUMMARIZECOLUMNS(
-    TREATAS({2011}, DimDate[CalendarYear]),
-    TREATAS({"Sales and Marketing"}, DimDepartmentGroup[DepartmentGroupName]),
-    TREATAS({"Budget"}, DimScenario[ScenarioName]),
-    "MarketingBudget", SUM(FactFinance[Amount])
-)
+VAR MarketingBudget = CALCULATE(SUM(FactFinance[Amount]), DimDate[CalendarYear] = 2011, DimAccount[AccountDescription] = "Marketing")
+RETURN ROW("MarketingBudget2011", MarketingBudget)

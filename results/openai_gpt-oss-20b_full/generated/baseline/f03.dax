@@ -1,1 +1,8 @@
-EVALUATE ROW("ResellerCount", CALCULATE(DISTINCTCOUNT(FactResellerSales[ResellerKey]), TREATAS({2013}, DimDate[CalendarYear])))
+EVALUATE
+VAR CountResellers =
+    CALCULATE(
+        DISTINCTCOUNT(FactResellerSales[ResellerKey]),
+        TREATAS({2013}, DimDate[CalendarYear])
+    )
+RETURN
+    ROW("ResellerCount", CountResellers)

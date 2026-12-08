@@ -1,0 +1,61 @@
+{
+  "question": "How many customers bought a bike online in 2013, per customer country?",
+  "config": "nlp_retry",
+  "nlp": {
+    "linked_columns": [
+      "DimProductCategory[EnglishProductCategoryName]",
+      "DimSalesTerritory[SalesTerritoryCountry]",
+      "FactInternetSales[CustomerKey]",
+      "DimDate[DayNumberOfYear]",
+      "DimDate[WeekNumberOfYear]",
+      "DimDate[MonthNumberOfYear]",
+      "DimDate[CalendarYear]",
+      "FactInternetSales[SalesAmount]",
+      "FactInternetSales[SalesOrderNumber]",
+      "FactInternetSales[OrderQuantity]",
+      "FactInternetSales[CustomerPONumber]",
+      "FactResellerSales[CustomerPONumber]",
+      "FactSurveyResponse[CustomerKey]",
+      "FactInternetSales[SalesOrderLineNumber]",
+      "FactInternetSales[CurrencyKey]"
+    ],
+    "rrf_mode": "static_equal",
+    "rrf_weights": [
+      0.5,
+      0.5
+    ],
+    "linked_measures": [
+      "Revenue",
+      "Quantity",
+      "Orders",
+      "Average Order Value"
+    ],
+    "frame": "QUESTION ANALYSIS (automatic NLP pre-processing; use it, but trust the model if they disagree):\n- Main fact table (schema linking): FactInternetSales; also retrieved: FactResellerSales, FactSurveyResponse, use them only if the question needs them\n- Year(s): 2013 (calendar year)\n- Date role: the active relationship (FactInternetSales[OrderDateKey] -> DimDate[DateKey])\n- Value \"bike\" = 'Bikes' in DimProductCategory[EnglishProductCategoryName]\n- Group by: customer country\n- Calculation: count"
+  },
+  "steps": [
+    {
+      "attempt": 1,
+      "output_type": "dax",
+      "plan": "Define a measure for distinct customer count, filter FactInternetSales for 2013 and Bikes, activate inactive relationship between DimGeography and DimSalesTerritory, group by country.",
+      "content": "DEFINE\n    MEASURE FactInternetSales[CustomerCount] = DISTINCTCOUNT(FactInternetSales[CustomerKey])\nEVALUATE\nSUMMARIZECOLUMNS(\n    DimSalesTerritory[SalesTerritoryCountry],\n    TREATAS({2013}, DimDate[CalendarYear]),\n    TREATAS({\"Bikes\"}, DimProductCategory[EnglishProductCategoryName]),\n    \"CustomerCount\", CALCULATE([FactInternetSales[CustomerCount]], USERELATIONSHIP(DimGeography[SalesTerritoryKey], DimSalesTerritory[SalesTerritoryKey]))\n)",
+      "power_bi": "Query (9, 1) The syntax for ')' is incorrect. (DEFINE"
+    },
+    {
+      "attempt": 2,
+      "output_type": "dax",
+      "plan": "Define a distinct customer count measure, filter FactInternetSales for 2013 and Bikes using TREATAS, group by country via DimSalesTerritory[SalesTerritoryCountry].",
+      "content": "DEFINE\n    MEASURE FactInternetSales[CustomerCount] = DISTINCTCOUNT(FactInternetSales[CustomerKey])\nEVALUATE\nSUMMARIZECOLUMNS(\n    DimSalesTerritory[SalesTerritoryCountry],\n    \"CustomerCount\", CALCULATE(\n        [CustomerCount],\n        TREATAS({2013}, DimDate[CalendarYear]),\n        TREATAS({\"Bikes\"}, DimProductCategory[EnglishProductCategoryName])\n    )\n)",
+      "power_bi": "6 row(s)"
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a Power BI expert. You write DAX queries against the data model described below.\n\nRules:\n- Use only the tables and columns of the model, with their exact names.\n- Write ONE DAX query (optional DEFINE block, then EVALUATE) that returns a table answering the question.\n- Return only the columns the question asks for.\n- Text filter values must match the listed values exactly.\n- An INACTIVE relationship is only used if you activate it with USERELATIONSHIP inside CALCULATE or CALCULATETABLE.\n- In SUMMARIZECOLUMNS, a filter argument must be a table (e.g. TREATAS({2013}, DimDate[CalendarYear])),\n  never a boolean expression such as DimDate[CalendarYear] = 2013. Its arguments come in this order:\n  group-by columns, then filter tables, then \"name\", expression pairs.\n- Put the aggregations inside SUMMARIZECOLUMNS as \"name\", expression pairs: the filter tables of\n  SUMMARIZECOLUMNS do NOT reach an ADDCOLUMNS written around it. Inside ADDCOLUMNS or FILTER, wrap\n  each aggregation in CALCULATE and repeat the filters it needs.\n- DAX has no \";\" statement separator: VAR ... VAR ... RETURN, with nothing between them.\n- If the question cannot be answered with this model, or is too ambiguous, refuse.\n\nAnswer with a JSON object only, no other text:\n{\"plan\": \"one or two sentences: measure, filters, grouping, date relationship to use\",\n  \"status\": \"answer\" or \"cannot_answer\",\n  \"dax\": \"the DAX query (empty string when refusing)\",\n  \"reason\": \"why you refuse (empty string when answering)\"}\n\nDATA MODEL: AdventureWorksDW2025 - full model\n\n(Only the columns most relevant to this question are listed.)\n\nTABLE FactInternetSales (fact)\n  - ProductKey (integer)\n  - OrderDateKey (integer)\n  - DueDateKey (integer)\n  - ShipDateKey (integer)\n  - CustomerKey (integer)\n  - CurrencyKey (integer)\n  - SalesTerritoryKey (integer)\n  - SalesOrderNumber (text)\n  - SalesOrderLineNumber (integer)\n  - OrderQuantity (integer)\n  - SalesAmount (fixed decimal)\n  - CustomerPONumber (text)\n\nTABLE DimDate (dimension)\n  - DateKey (integer)\n  - DayNumberOfYear (integer)\n  - WeekNumberOfYear (integer)\n  - MonthNumberOfYear (integer)\n  - CalendarYear (integer)\n\nTABLE DimProduct (dimension)\n  - ProductKey (integer)\n  - ProductSubcategoryKey (integer)\n\nTABLE DimProductCategory (dimension)\n  - ProductCategoryKey (integer)\n  - EnglishProductCategoryName (text) values: Accessories, Bikes, Clothing, Components\n\nTABLE DimProductSubcategory (dimension)\n  - ProductSubcategoryKey (integer)\n  - ProductCategoryKey (integer)\n\nTABLE DimCustomer (dimension)\n  - CustomerKey (integer)\n  - GeographyKey (integer)\n\nTABLE DimGeography (dimension)\n  - GeographyKey (integer)\n  - SalesTerritoryKey (integer)\n\nTABLE DimSalesTerritory (dimension)\n  - SalesTerritoryKey (integer)\n  - SalesTerritoryCountry (text) values: Australia, Canada, France, Germany, NA, United Kingdom, United States\n\nTABLE DimEmployee (dimension)\n  - EmployeeKey (integer)\n  - SalesTerritoryKey (integer)\n\nTABLE DimReseller (dimension)\n  - ResellerKey (integer)\n  - GeographyKey (integer)\n\nTABLE FactSurveyResponse (fact)\n  - DateKey (integer)\n  - CustomerKey (integer)\n  - ProductCategoryKey (integer)\n  - ProductSubcategoryKey (integer)\n\nTABLE FactResellerSales (fact)\n  - ProductKey (integer)\n  - OrderDateKey (integer)\n  - DueDateKey (integer)\n  - ShipDateKey (integer)\n  - ResellerKey (integer)\n  - EmployeeKey (integer)\n  - SalesTerritoryKey (integer)\n  - CustomerPONumber (text)\n\nRELATIONSHIPS (many -> one):\n  - FactInternetSales[CustomerKey] -> DimCustomer[CustomerKey] [active]\n  - FactInternetSales[DueDateKey] -> DimDate[DateKey] [INACTIVE (use USERELATIONSHIP)]\n  - FactInternetSales[OrderDateKey] -> DimDate[DateKey] [active]\n  - FactInternetSales[ShipDateKey] -> DimDate[DateKey] [INACTIVE (use USERELATIONSHIP)]\n  - FactInternetSales[ProductKey] -> DimProduct[ProductKey] [active]\n  - FactInternetSales[SalesTerritoryKey] -> DimSalesTerritory[SalesTerritoryKey] [active]\n  - DimProduct[ProductSubcategoryKey] -> DimProductSubcategory[ProductSubcategoryKey] [active]\n  - DimProductSubcategory[ProductCategoryKey] -> DimProductCategory[ProductCategoryKey] [active]\n  - DimCustomer[GeographyKey] -> DimGeography[GeographyKey] [active]\n  - DimGeography[SalesTerritoryKey] -> DimSalesTerritory[SalesTerritoryKey] [INACTIVE (use USERELATIONSHIP)]\n  - FactResellerSales[EmployeeKey] -> DimEmployee[EmployeeKey] [active]\n  - FactResellerSales[ResellerKey] -> DimReseller[ResellerKey] [active]\n  - FactResellerSales[DueDateKey] -> DimDate[DateKey] [INACTIVE (use USERELATIONSHIP)]\n  - FactResellerSales[ShipDateKey] -> DimDate[DateKey] [INACTIVE (use USERELATIONSHIP)]\n  - FactResellerSales[ProductKey] -> DimProduct[ProductKey] [active]\n  - FactSurveyResponse[CustomerKey] -> DimCustomer[CustomerKey] [active]\n  - DimEmployee[SalesTerritoryKey] -> DimSalesTerritory[SalesTerritoryKey] [INACTIVE (use USERELATIONSHIP)]\n  - FactResellerSales[SalesTerritoryKey] -> DimSalesTerritory[SalesTerritoryKey] [active]\n  - FactSurveyResponse[DateKey] -> DimDate[DateKey] [active]\n  - FactSurveyResponse[ProductSubcategoryKey] -> DimProductSubcategory[ProductSubcategoryKey] [active]\n  - FactSurveyResponse[ProductCategoryKey] -> DimProductCategory[ProductCategoryKey] [INACTIVE (use USERELATIONSHIP)]\n  - DimReseller[GeographyKey] -> DimGeography[GeographyKey] [active]\n  - FactResellerSales[OrderDateKey] -> DimDate[DateKey] [active]\n\nDATE TABLE: DimDate[FullDateAlternateKey] (marked as date table)\n\nVALIDATED MEASURES LIBRARY\nThese measures do NOT exist in the model yet. They are validated definitions that you must reuse.\nWhen the question needs one of them:\n- define it in the DEFINE block, with exactly the expression given below,\n- then reference it by its name only, in brackets: [Revenue].\n  Never write the table name in a measure reference: [FactInternetSales[Revenue]] is invalid DAX.\n  The table name only appears in the DEFINE line.\nEvery measure you reference must be defined in the DEFINE block of your query, otherwise the query fails.\n\nExample:\nDEFINE\n    MEASURE FactInternetSales[Revenue] = SUM(FactInternetSales[SalesAmount])\nEVALUATE\nROW(\"Revenue\", CALCULATE([Revenue]))\n\n- FactInternetSales[Revenue] (synonyms: sales, revenue, turnover, sales amount): Internet sales amount (resellers are not in the model).\n  = SUM(FactInternetSales[SalesAmount])\n- FactInternetSales[Quantity] (synonyms: units sold, quantity sold, volume): Number of units sold.\n  = SUM(FactInternetSales[OrderQuantity])\n- FactInternetSales[Orders] (synonyms: number of orders, order count): Number of distinct sales orders.\n  = DISTINCTCOUNT(FactInternetSales[SalesOrderNumber])\n- FactInternetSales[Average Order Value] (synonyms: average basket, AOV, average order amount): Revenue divided by number of orders.\n  = DIVIDE(SUM(FactInternetSales[SalesAmount]), DISTINCTCOUNT(FactInternetSales[SalesOrderNumber]))"
+    },
+    {
+      "role": "user",
+      "content": "Question: How many customers bought a bike online in 2013, per customer country?\n\nQUESTION ANALYSIS (automatic NLP pre-processing; use it, but trust the model if they disagree):\n- Main fact table (schema linking): FactInternetSales; also retrieved: FactResellerSales, FactSurveyResponse, use them only if the question needs them\n- Year(s): 2013 (calendar year)\n- Date role: the active relationship (FactInternetSales[OrderDateKey] -> DimDate[DateKey])\n- Value \"bike\" = 'Bikes' in DimProductCategory[EnglishProductCategoryName]\n- Group by: customer country\n- Calculation: count"
+    }
+  ]
+}

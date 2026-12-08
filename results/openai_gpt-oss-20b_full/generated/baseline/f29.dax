@@ -1,0 +1,12 @@
+EVALUATE
+VAR TotalDiscount =
+CALCULATE(
+    SUM(FactResellerSales[DiscountAmount]),
+    FactResellerSales[PromotionKey] <> 0,
+    DimDate[CalendarYear] = 2012
+)
+RETURN
+SELECTCOLUMNS(
+    ROW("Dummy",1),
+    "TotalDiscount", TotalDiscount
+)

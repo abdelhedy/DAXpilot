@@ -1,1 +1,1 @@
-Reseller revenue is not represented in this data model.
+The data model contains only internet sales data; there is no reseller dimension or revenue measure for resellers, so the requested metric cannot be computed.

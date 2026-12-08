@@ -1,0 +1,12 @@
+EVALUATE
+VAR Revenue =
+    CALCULATE(
+        SUM(FactResellerSales[SalesAmount]),
+        USERELATIONSHIP(FactResellerSales[ShipDateKey], DimDate[DateKey]),
+        FactResellerSales[OrderDate] >= DATE(2012,1,1),
+        FactResellerSales[OrderDate] <= DATE(2012,12,31),
+        FactResellerSales[ShipDate] >= DATE(2013,1,1),
+        FactResellerSales[ShipDate] <= DATE(2013,12,31)
+    )
+RETURN
+    ROW("Revenue", Revenue)

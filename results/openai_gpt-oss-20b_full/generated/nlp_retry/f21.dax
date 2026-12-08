@@ -1,0 +1,1 @@
+EVALUATE SUMMARIZECOLUMNS(TREATAS({2013},DimDate[CalendarYear]),"UnitsSold",SUM(FactResellerSales[OrderQuantity]))

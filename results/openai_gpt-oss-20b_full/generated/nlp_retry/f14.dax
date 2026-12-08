@@ -1,1 +1,1 @@
-The data model does not contain a fact table or columns that record returned units, so the question cannot be answered with the available tables.
+The model does not contain a fact table that records customer returns with a customer key and a date dimension to filter by 2013. FactProductInventory has no customer dimension, and FactInternetSales/FactResellerSales lack return information. Therefore the question cannot be answered with the given data model.

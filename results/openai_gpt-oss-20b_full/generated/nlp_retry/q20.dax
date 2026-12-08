@@ -1,0 +1,4 @@
+DEFINE
+    MEASURE FactInternetSales[Orders] = DISTINCTCOUNT(FactInternetSales[SalesOrderNumber])
+EVALUATE
+    ROW("Orders", CALCULATE([Orders], DimDate[CalendarYear] = 2012, DimCustomer[EnglishEducation] = "Bachelors"))

@@ -1,0 +1,2 @@
+EVALUATE
+ROW("TaxAmt",CALCULATE(SUM(FactInternetSales[TaxAmt]),DimDate[CalendarYear] = 2011))

@@ -1,0 +1,1 @@
+EVALUATE SUMMARIZECOLUMNS(DimSalesTerritory[SalesTerritoryGroup], TREATAS({2013}, DimDate[CalendarYear]), TREATAS({"Bikes"}, DimProductCategory[EnglishProductCategoryName]), "ResellerRevenue", CALCULATE(SUM(FactResellerSales[SalesAmount])))

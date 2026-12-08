@@ -1,1 +1,1 @@
-EVALUATE SUMMARIZECOLUMNS("TotalCalls", SUM(FactCallCenter[Calls]))
+EVALUATE SUMMARIZECOLUMNS("TotalCalls", CALCULATE(SUM(FactCallCenter[Calls])))

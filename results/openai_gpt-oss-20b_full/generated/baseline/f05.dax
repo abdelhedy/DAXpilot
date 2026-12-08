@@ -1,1 +1,1 @@
-EVALUATE VAR Revenue2013 = CALCULATE(SUM(FactResellerSales[SalesAmount]), FILTER(FactResellerSales, YEAR(FactResellerSales[ShipDate]) = 2013)) RETURN ROW("ResellerRevenue", Revenue2013)
+EVALUATE ADDCOLUMNS( {1}, "ResellerRevenue", CALCULATE( SUM(FactResellerSales[SalesAmount]), FILTER( FactResellerSales, YEAR(FactResellerSales[ShipDate]) = 2013 ) ) )

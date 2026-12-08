@@ -1,0 +1,10 @@
+EVALUATE
+TOPN(
+    5,
+    SUMMARIZECOLUMNS(
+        DimProduct[EnglishProductName],
+        TREATAS({2013}, DimDate[CalendarYear]),
+        "Revenue", SUM(FactInternetSales[SalesAmount])
+    ),
+    [Revenue], DESC
+)

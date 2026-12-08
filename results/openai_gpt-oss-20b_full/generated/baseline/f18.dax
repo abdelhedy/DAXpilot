@@ -1,0 +1,5 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    DimReseller[BusinessType],
+    "ResellerCount", DISTINCTCOUNT(DimReseller[ResellerKey])
+)

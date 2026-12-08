@@ -1,1 +1,5 @@
-SUMMARIZECOLUMNS(DimDate[CalendarYear], "Revenue", SUM(FactInternetSales[SalesAmount]))
+EVALUATE
+SUMMARIZECOLUMNS(
+    DimDate[CalendarYear],
+    "Revenue", SUM(FactInternetSales[SalesAmount])
+)

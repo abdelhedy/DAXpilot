@@ -1,0 +1,11 @@
+EVALUATE
+VAR InternetSum = CALCULATE(SUM(FactInternetSales[SalesAmount]), TREATAS({2012}, DimDate[CalendarYear]))
+VAR ResellerSum = CALCULATE(SUM(FactResellerSales[SalesAmount]), TREATAS({2012}, DimDate[CalendarYear]))
+RETURN
+SELECTCOLUMNS(
+    ADDCOLUMNS(
+        ROW("Dummy",1),
+        "TotalRevenue", InternetSum + ResellerSum
+    ),
+    "TotalRevenue", [TotalRevenue]
+)

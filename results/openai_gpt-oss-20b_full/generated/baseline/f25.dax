@@ -1,0 +1,1 @@
+SUMMARIZECOLUMNS(DimGeography[EnglishCountryRegionName], TREATAS({2012}, DimDate[CalendarYear]), "Revenue", SUM(FactResellerSales[SalesAmount]))

@@ -1,1 +1,5 @@
-EVALUATE ROW("TotalSalesQuota", CALCULATE(SUM(FactSalesQuota[SalesAmountQuota]), FILTER(FactSalesQuota, FactSalesQuota[CalendarYear] = 2013)))
+EVALUATE
+SUMMARIZECOLUMNS(
+    TREATAS({2013}, DimDate[CalendarYear]),
+    "TotalSalesQuota", CALCULATE(SUM(FactSalesQuota[SalesAmountQuota]))
+)

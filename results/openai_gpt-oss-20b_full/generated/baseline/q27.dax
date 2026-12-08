@@ -1,0 +1,6 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    DimDate[FiscalQuarter],
+    TREATAS({2012}, DimDate[FiscalYear]),
+    "Revenue", SUM(FactInternetSales[SalesAmount])
+)

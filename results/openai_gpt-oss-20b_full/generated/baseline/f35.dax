@@ -1,0 +1,5 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    FactCallCenter[Shift],
+    "AvgServiceGrade", CALCULATE(AVERAGE(FactCallCenter[ServiceGrade]))
+)

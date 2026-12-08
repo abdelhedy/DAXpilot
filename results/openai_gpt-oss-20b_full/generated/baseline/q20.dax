@@ -1,0 +1,5 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    TREATAS({2012}, DimDate[CalendarYear]),
+    "OrderCount", CALCULATE(DISTINCTCOUNT(FactInternetSales[SalesOrderNumber]), DimCustomer[EnglishEducation] = "Bachelors")
+)

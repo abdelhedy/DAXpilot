@@ -1,0 +1,54 @@
+{
+  "question": "How many units were sold in each product category?",
+  "config": "nlp_retry",
+  "nlp": {
+    "linked_columns": [
+      "DimProductCategory[EnglishProductCategoryName]",
+      "FactInternetSales[ProductKey]",
+      "FactInternetSales[OrderQuantity]",
+      "FactInternetSales[TotalProductCost]",
+      "FactInternetSales[SalesOrderNumber]",
+      "FactInternetSales[SalesAmount]",
+      "FactProductInventory[UnitsIn]",
+      "FactProductInventory[UnitsOut]",
+      "FactProductInventory[UnitsBalance]",
+      "FactProductInventory[UnitCost]",
+      "DimProductCategory[ProductCategoryKey]",
+      "FactResellerSales[UnitPrice]",
+      "FactSurveyResponse[ProductCategoryKey]",
+      "FactSurveyResponse[EnglishProductCategoryName]",
+      "FactInternetSales[UnitPrice]"
+    ],
+    "rrf_mode": "static_equal",
+    "rrf_weights": [
+      0.5,
+      0.5
+    ],
+    "linked_measures": [
+      "Quantity",
+      "Orders",
+      "Total Cost",
+      "Margin"
+    ],
+    "frame": "QUESTION ANALYSIS (automatic NLP pre-processing; use it, but trust the model if they disagree):\n- Main fact table (schema linking): FactInternetSales; also retrieved: FactProductInventory, FactResellerSales, FactSurveyResponse, use them only if the question needs them\n- Group by: product category\n- Calculation: count"
+  },
+  "steps": [
+    {
+      "attempt": 1,
+      "output_type": "dax",
+      "plan": "measure [Quantity], group by EnglishProductCategoryName",
+      "content": "DEFINE\n    MEASURE FactInternetSales[Quantity] = SUM(FactInternetSales[OrderQuantity])\nEVALUATE\nSUMMARIZECOLUMNS(\n    DimProductCategory[EnglishProductCategoryName],\n    \"Quantity\", [Quantity]\n)",
+      "power_bi": "3 row(s)"
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a Power BI expert. You write DAX queries against the data model described below.\n\nRules:\n- Use only the tables and columns of the model, with their exact names.\n- Write ONE DAX query (optional DEFINE block, then EVALUATE) that returns a table answering the question.\n- Return only the columns the question asks for.\n- Text filter values must match the listed values exactly.\n- An INACTIVE relationship is only used if you activate it with USERELATIONSHIP inside CALCULATE or CALCULATETABLE.\n- In SUMMARIZECOLUMNS, a filter argument must be a table (e.g. TREATAS({2013}, DimDate[CalendarYear])),\n  never a boolean expression such as DimDate[CalendarYear] = 2013. Its arguments come in this order:\n  group-by columns, then filter tables, then \"name\", expression pairs.\n- Put the aggregations inside SUMMARIZECOLUMNS as \"name\", expression pairs: the filter tables of\n  SUMMARIZECOLUMNS do NOT reach an ADDCOLUMNS written around it. Inside ADDCOLUMNS or FILTER, wrap\n  each aggregation in CALCULATE and repeat the filters it needs.\n- DAX has no \";\" statement separator: VAR ... VAR ... RETURN, with nothing between them.\n- If the question cannot be answered with this model, or is too ambiguous, refuse.\n\nAnswer with a JSON object only, no other text:\n{\"plan\": \"one or two sentences: measure, filters, grouping, date relationship to use\",\n  \"status\": \"answer\" or \"cannot_answer\",\n  \"dax\": \"the DAX query (empty string when refusing)\",\n  \"reason\": \"why you refuse (empty string when answering)\"}\n\nDATA MODEL: AdventureWorksDW2025 - full model\n\n(Only the columns most relevant to this question are listed.)\n\nTABLE FactInternetSales (fact)\n  - ProductKey (integer)\n  - SalesOrderNumber (text)\n  - OrderQuantity (integer)\n  - UnitPrice (fixed decimal)\n  - TotalProductCost (fixed decimal)\n  - SalesAmount (fixed decimal)\n\nTABLE DimProduct (dimension)\n  - ProductKey (integer)\n  - ProductSubcategoryKey (integer)\n\nTABLE DimProductCategory (dimension)\n  - ProductCategoryKey (integer)\n  - EnglishProductCategoryName (text) values: Accessories, Bikes, Clothing, Components\n\nTABLE DimProductSubcategory (dimension)\n  - ProductSubcategoryKey (integer)\n  - ProductCategoryKey (integer)\n\nTABLE FactSurveyResponse (fact)\n  - ProductCategoryKey (integer)\n  - EnglishProductCategoryName (text) values: Accessories, Clothing\n  - ProductSubcategoryKey (integer)\n\nTABLE FactProductInventory (fact)\n  - ProductKey (integer)\n  - UnitCost (fixed decimal)\n  - UnitsIn (integer)\n  - UnitsOut (integer)\n  - UnitsBalance (integer)\n\nTABLE FactResellerSales (fact)\n  - ProductKey (integer)\n  - UnitPrice (fixed decimal)\n\nRELATIONSHIPS (many -> one):\n  - FactInternetSales[ProductKey] -> DimProduct[ProductKey] [active]\n  - DimProduct[ProductSubcategoryKey] -> DimProductSubcategory[ProductSubcategoryKey] [active]\n  - DimProductSubcategory[ProductCategoryKey] -> DimProductCategory[ProductCategoryKey] [active]\n  - FactResellerSales[ProductKey] -> DimProduct[ProductKey] [active]\n  - FactProductInventory[ProductKey] -> DimProduct[ProductKey] [active]\n  - FactSurveyResponse[ProductSubcategoryKey] -> DimProductSubcategory[ProductSubcategoryKey] [active]\n  - FactSurveyResponse[ProductCategoryKey] -> DimProductCategory[ProductCategoryKey] [INACTIVE (use USERELATIONSHIP)]\n\nDATE TABLE: DimDate[FullDateAlternateKey] (marked as date table)\n\nVALIDATED MEASURES LIBRARY\nThese measures do NOT exist in the model yet. They are validated definitions that you must reuse.\nWhen the question needs one of them:\n- define it in the DEFINE block, with exactly the expression given below,\n- then reference it by its name only, in brackets: [Quantity].\n  Never write the table name in a measure reference: [FactInternetSales[Quantity]] is invalid DAX.\n  The table name only appears in the DEFINE line.\nEvery measure you reference must be defined in the DEFINE block of your query, otherwise the query fails.\n\nExample:\nDEFINE\n    MEASURE FactInternetSales[Quantity] = SUM(FactInternetSales[OrderQuantity])\nEVALUATE\nROW(\"Quantity\", CALCULATE([Quantity]))\n\n- FactInternetSales[Quantity] (synonyms: units sold, quantity sold, volume): Number of units sold.\n  = SUM(FactInternetSales[OrderQuantity])\n- FactInternetSales[Orders] (synonyms: number of orders, order count): Number of distinct sales orders.\n  = DISTINCTCOUNT(FactInternetSales[SalesOrderNumber])\n- FactInternetSales[Total Cost] (synonyms: cost, product cost, cost of goods sold): Total product cost of the units sold.\n  = SUM(FactInternetSales[TotalProductCost])\n- FactInternetSales[Margin] (synonyms: profit, gross margin, gross profit): Revenue minus total product cost.\n  = SUM(FactInternetSales[SalesAmount]) - SUM(FactInternetSales[TotalProductCost])"
+    },
+    {
+      "role": "user",
+      "content": "Question: How many units were sold in each product category?\n\nQUESTION ANALYSIS (automatic NLP pre-processing; use it, but trust the model if they disagree):\n- Main fact table (schema linking): FactInternetSales; also retrieved: FactProductInventory, FactResellerSales, FactSurveyResponse, use them only if the question needs them\n- Group by: product category\n- Calculation: count"
+    }
+  ]
+}

@@ -1,11 +1,11 @@
 EVALUATE
-VAR Sales2013 =
+VAR SalesByEmployee =
     SUMMARIZECOLUMNS(
         DimEmployee[EmployeeKey],
         DimEmployee[FirstName],
         DimEmployee[LastName],
-        "ResellerRevenue", SUM(FactResellerSales[SalesAmount]),
-        TREATAS({2013}, DimDate[CalendarYear])
+        TREATAS({2013}, DimDate[CalendarYear]),
+        "TotalSales", SUM(FactResellerSales[SalesAmount])
     )
 RETURN
-TOPN(1, Sales2013, [ResellerRevenue], DESC)
+TOPN(1, SalesByEmployee, [TotalSales], DESC)

@@ -1,0 +1,2 @@
+DimEmployee[EmployeeKey],DimEmployee[FirstName],DimEmployee[LastName],[TotalSales]
+282,Linda,Mitchell,3943176.2449

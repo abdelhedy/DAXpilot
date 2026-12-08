@@ -1,1 +1,1 @@
-The model does not provide a dimension or column that identifies travel expenses, so the query cannot be answered.
+The model does not provide a clear way to identify travel expenses; there is no explicit dimension or attribute indicating travel expense accounts, so the question cannot be answered unambiguously.

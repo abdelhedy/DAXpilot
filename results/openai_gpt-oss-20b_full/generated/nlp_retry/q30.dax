@@ -1,1 +1,2 @@
-EVALUATE ROW("EmployeeCount", CALCULATE(DISTINCTCOUNT(DimEmployee[EmployeeKey]), DimEmployee[Status] = "Current"))
+EVALUATE
+ROW("EmployeeCount", CALCULATE(DISTINCTCOUNT(DimEmployee[EmployeeKey]), DimEmployee[Status] = "Current"))

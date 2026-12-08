@@ -1,4 +1,7 @@
 DEFINE
     MEASURE FactInternetSales[Revenue] = SUM(FactInternetSales[SalesAmount])
 EVALUATE
-SUMMARIZECOLUMNS(DimDate[CalendarYear], "Revenue", [Revenue])
+SUMMARIZECOLUMNS(
+    DimDate[CalendarYear],
+    "Revenue", [Revenue]
+)

@@ -1,1 +1,1 @@
-EVALUATE ROW("EmployeeCount", CALCULATE(COUNTROWS(DimEmployee), DimEmployee[Status] = "Current"))
+EVALUATE ROW("EmployeeCount", COUNTROWS(DimEmployee))

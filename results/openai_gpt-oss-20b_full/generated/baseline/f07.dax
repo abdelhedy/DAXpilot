@@ -1,11 +1,11 @@
 EVALUATE
-VAR Revenue =
+VAR InternetRevenue =
     CALCULATE(
         SUM(FactInternetSales[SalesAmount]),
         FILTER(
-            FactInternetSalesReason,
+            ALL(FactInternetSalesReason),
             RELATED(DimSalesReason[SalesReasonName]) = "Price"
         )
     )
 RETURN
-    ROW("InternetRevenue", Revenue)
+    ROW("InternetRevenue", InternetRevenue)

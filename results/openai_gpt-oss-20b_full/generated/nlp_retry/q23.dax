@@ -1,0 +1,4 @@
+DEFINE
+    MEASURE FactInternetSales[Revenue YoY %] = VAR cur = SUM(FactInternetSales[SalesAmount]) VAR py = CALCULATE(SUM(FactInternetSales[SalesAmount]), SAMEPERIODLASTYEAR(DimDate[FullDateAlternateKey])) RETURN DIVIDE(cur - py, py)
+EVALUATE
+ROW("RevenueGrowth2013vs2012", CALCULATE([Revenue YoY %], TREATAS({2013}, DimDate[CalendarYear])))

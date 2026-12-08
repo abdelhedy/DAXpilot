@@ -3,5 +3,6 @@ DEFINE
 EVALUATE
 SUMMARIZECOLUMNS(
     DimProductSubcategory[EnglishProductSubcategoryName],
-    "Margin", CALCULATE([Margin], FILTER(DimDate, DimDate[CalendarYear] = 2013))
+    TREATAS({2013}, DimDate[CalendarYear]),
+    "Margin", [Margin]
 )

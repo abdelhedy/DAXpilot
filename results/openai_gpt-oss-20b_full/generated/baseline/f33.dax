@@ -1,0 +1,8 @@
+EVALUATE
+VAR SurveyCount =
+    CALCULATE(
+        COUNTROWS(FactSurveyResponse),
+        DimGeography[CountryRegionCode] = "AU"
+    )
+RETURN
+    ROW("SurveyResponses", SurveyCount)

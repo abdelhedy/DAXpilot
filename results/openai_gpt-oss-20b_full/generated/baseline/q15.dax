@@ -1,0 +1,6 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    DimDate[CalendarYear],
+    TREATAS({2012}, DimDate[CalendarYear]),
+    "AvgOrderValue", CALCULATE(AVERAGE(FactInternetSales[SalesAmount]), TREATAS({2012}, DimDate[CalendarYear]))
+)

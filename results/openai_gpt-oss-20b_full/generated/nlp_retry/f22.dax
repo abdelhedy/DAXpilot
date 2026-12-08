@@ -1,0 +1,1 @@
+EVALUATE ROW("TotalIssues",CALCULATE(SUM(FactCallCenter[IssuesRaised])))

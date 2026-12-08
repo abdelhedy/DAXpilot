@@ -1,0 +1,14 @@
+DEFINE
+    MEASURE FactInternetSales[Revenue] = SUM(FactInternetSales[SalesAmount])
+EVALUATE
+TOPN(
+    5,
+    ADDCOLUMNS(
+        SUMMARIZECOLUMNS(
+            DimProduct[EnglishProductName],
+            TREATAS({2013}, DimDate[CalendarYear])
+        ),
+        "Revenue", [Revenue]
+    ),
+    [Revenue], DESC
+)

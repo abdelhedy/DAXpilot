@@ -1,0 +1,54 @@
+{
+  "question": "What was the revenue from customers living in France?",
+  "config": "nlp_retry",
+  "nlp": {
+    "linked_columns": [
+      "DimGeography[EnglishCountryRegionName]",
+      "DimSalesTerritory[SalesTerritoryRegion]",
+      "DimSalesTerritory[SalesTerritoryCountry]",
+      "DimOrganization[OrganizationName]",
+      "DimOrganization[OrganizationKey]",
+      "DimOrganization[ParentOrganizationKey]",
+      "FactInternetSales[SalesAmount]",
+      "DimDate[FullDateAlternateKey]",
+      "DimReseller[AnnualRevenue]",
+      "DimCustomer[YearlyIncome]",
+      "DimPromotion[EnglishPromotionCategory]",
+      "DimCustomer[TotalChildren]",
+      "DimAccount[AccountType]",
+      "DimCustomer[BirthDate]",
+      "FactInternetSales[TotalProductCost]"
+    ],
+    "rrf_mode": "static_equal",
+    "rrf_weights": [
+      0.5,
+      0.5
+    ],
+    "linked_measures": [
+      "Revenue",
+      "Revenue PY",
+      "Revenue YoY %",
+      "Revenue YTD"
+    ],
+    "frame": "QUESTION ANALYSIS (automatic NLP pre-processing; use it, but trust the model if they disagree):\n- Main fact table (schema linking): FactInternetSales\n- Value \"France\" = 'France' in DimGeography[EnglishCountryRegionName], DimSalesTerritory[SalesTerritoryRegion], DimSalesTerritory[SalesTerritoryCountry], DimOrganization[OrganizationName] (choose the one that fits the meaning)\n  DimOrganization is a parent-child hierarchy: 'France' may be a parent whose amounts are on its children. Filter the row AND its children: VAR k = LOOKUPVALUE(DimOrganization[OrganizationKey], DimOrganization[OrganizationName], \"France\") and the filter FILTER(ALL(DimOrganization), DimOrganization[OrganizationKey] = k || DimOrganization[ParentOrganizationKey] = k)"
+  },
+  "steps": [
+    {
+      "attempt": 1,
+      "output_type": "dax",
+      "plan": "Use [Revenue] measure and filter DimGeography[EnglishCountryRegionName] = \"France\" via TREATAS",
+      "content": "DEFINE\n    MEASURE FactInternetSales[Revenue] = SUM(FactInternetSales[SalesAmount])\nEVALUATE\nROW(\"Revenue\", CALCULATE([Revenue], TREATAS({\"France\"}, DimGeography[EnglishCountryRegionName])))",
+      "power_bi": "1 row(s)"
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a Power BI expert. You write DAX queries against the data model described below.\n\nRules:\n- Use only the tables and columns of the model, with their exact names.\n- Write ONE DAX query (optional DEFINE block, then EVALUATE) that returns a table answering the question.\n- Return only the columns the question asks for.\n- Text filter values must match the listed values exactly.\n- An INACTIVE relationship is only used if you activate it with USERELATIONSHIP inside CALCULATE or CALCULATETABLE.\n- In SUMMARIZECOLUMNS, a filter argument must be a table (e.g. TREATAS({2013}, DimDate[CalendarYear])),\n  never a boolean expression such as DimDate[CalendarYear] = 2013. Its arguments come in this order:\n  group-by columns, then filter tables, then \"name\", expression pairs.\n- Put the aggregations inside SUMMARIZECOLUMNS as \"name\", expression pairs: the filter tables of\n  SUMMARIZECOLUMNS do NOT reach an ADDCOLUMNS written around it. Inside ADDCOLUMNS or FILTER, wrap\n  each aggregation in CALCULATE and repeat the filters it needs.\n- DAX has no \";\" statement separator: VAR ... VAR ... RETURN, with nothing between them.\n- If the question cannot be answered with this model, or is too ambiguous, refuse.\n\nAnswer with a JSON object only, no other text:\n{\"plan\": \"one or two sentences: measure, filters, grouping, date relationship to use\",\n  \"status\": \"answer\" or \"cannot_answer\",\n  \"dax\": \"the DAX query (empty string when refusing)\",\n  \"reason\": \"why you refuse (empty string when answering)\"}\n\nDATA MODEL: AdventureWorksDW2025 - full model\n\n(Only the columns most relevant to this question are listed.)\n\nTABLE FactInternetSales (fact)\n  - OrderDateKey (integer)\n  - DueDateKey (integer)\n  - ShipDateKey (integer)\n  - CustomerKey (integer)\n  - PromotionKey (integer)\n  - SalesTerritoryKey (integer)\n  - TotalProductCost (fixed decimal)\n  - SalesAmount (fixed decimal)\n\nTABLE DimDate (dimension)\n  - DateKey (integer)\n  - FullDateAlternateKey (date)\n\nTABLE DimCustomer (dimension)\n  - CustomerKey (integer)\n  - GeographyKey (integer)\n  - BirthDate (date)\n  - YearlyIncome (fixed decimal)\n  - TotalChildren (integer)\n\nTABLE DimGeography (dimension)\n  - GeographyKey (integer)\n  - EnglishCountryRegionName (text) values: Australia, Canada, France, Germany, United Kingdom, United States\n  - SalesTerritoryKey (integer)\n\nTABLE DimSalesTerritory (dimension)\n  - SalesTerritoryKey (integer)\n  - SalesTerritoryRegion (text) values: Australia, Canada, Central, France, Germany, NA, Northeast, Northwest, Southeast, Southwest, United Kingdom\n  - SalesTerritoryCountry (text) values: Australia, Canada, France, Germany, NA, United Kingdom, United States\n\nTABLE DimAccount (dimension)\n  - AccountType (text) values: Assets, Balances, Expenditures, Flow, Liabilities, Revenue, Statistical\n\nTABLE DimOrganization (dimension)\n  - OrganizationKey (integer)\n  - ParentOrganizationKey (integer)\n  - OrganizationName (text) values: AdventureWorks Cycle, Australia, Canadian Division, Central Division, European Operations, France, Germany, North America Operations, Northeast Division, Northwest Division, Pacific Operations, Southeast Division\n\nTABLE DimPromotion (dimension)\n  - PromotionKey (integer)\n  - EnglishPromotionCategory (text) values: Customer, No Discount, Reseller\n\nTABLE DimReseller (dimension)\n  - GeographyKey (integer)\n  - AnnualRevenue (fixed decimal)\n\nRELATIONSHIPS (many -> one):\n  - FactInternetSales[CustomerKey] -> DimCustomer[CustomerKey] [active]\n  - FactInternetSales[DueDateKey] -> DimDate[DateKey] [INACTIVE (use USERELATIONSHIP)]\n  - FactInternetSales[OrderDateKey] -> DimDate[DateKey] [active]\n  - FactInternetSales[ShipDateKey] -> DimDate[DateKey] [INACTIVE (use USERELATIONSHIP)]\n  - FactInternetSales[SalesTerritoryKey] -> DimSalesTerritory[SalesTerritoryKey] [active]\n  - DimCustomer[GeographyKey] -> DimGeography[GeographyKey] [active]\n  - DimGeography[SalesTerritoryKey] -> DimSalesTerritory[SalesTerritoryKey] [INACTIVE (use USERELATIONSHIP)]\n  - FactInternetSales[PromotionKey] -> DimPromotion[PromotionKey] [active]\n  - DimReseller[GeographyKey] -> DimGeography[GeographyKey] [active]\n\nDATE TABLE: DimDate[FullDateAlternateKey] (marked as date table)\n\nVALIDATED MEASURES LIBRARY\nThese measures do NOT exist in the model yet. They are validated definitions that you must reuse.\nWhen the question needs one of them:\n- define it in the DEFINE block, with exactly the expression given below,\n- then reference it by its name only, in brackets: [Revenue].\n  Never write the table name in a measure reference: [FactInternetSales[Revenue]] is invalid DAX.\n  The table name only appears in the DEFINE line.\nEvery measure you reference must be defined in the DEFINE block of your query, otherwise the query fails.\n\nExample:\nDEFINE\n    MEASURE FactInternetSales[Revenue] = SUM(FactInternetSales[SalesAmount])\nEVALUATE\nROW(\"Revenue\", CALCULATE([Revenue]))\n\n- FactInternetSales[Revenue] (synonyms: sales, revenue, turnover, sales amount): Internet sales amount (resellers are not in the model).\n  = SUM(FactInternetSales[SalesAmount])\n- FactInternetSales[Revenue PY] (synonyms: revenue last year, previous year revenue, prior year sales): Revenue over the same period one year earlier (order date).\n  = CALCULATE(SUM(FactInternetSales[SalesAmount]), SAMEPERIODLASTYEAR(DimDate[FullDateAlternateKey]))\n- FactInternetSales[Revenue YoY %] (synonyms: growth, year over year growth, annual growth): Revenue growth versus the same period one year earlier.\n  = VAR cur = SUM(FactInternetSales[SalesAmount]) VAR py = CALCULATE(SUM(FactInternetSales[SalesAmount]), SAMEPERIODLASTYEAR(DimDate[FullDateAlternateKey])) RETURN DIVIDE(cur - py, py)\n- FactInternetSales[Revenue YTD] (synonyms: year to date revenue, cumulative revenue this year): Revenue accumulated since the start of the calendar year.\n  = TOTALYTD(SUM(FactInternetSales[SalesAmount]), DimDate[FullDateAlternateKey])"
+    },
+    {
+      "role": "user",
+      "content": "Question: What was the revenue from customers living in France?\n\nQUESTION ANALYSIS (automatic NLP pre-processing; use it, but trust the model if they disagree):\n- Main fact table (schema linking): FactInternetSales\n- Value \"France\" = 'France' in DimGeography[EnglishCountryRegionName], DimSalesTerritory[SalesTerritoryRegion], DimSalesTerritory[SalesTerritoryCountry], DimOrganization[OrganizationName] (choose the one that fits the meaning)\n  DimOrganization is a parent-child hierarchy: 'France' may be a parent whose amounts are on its children. Filter the row AND its children: VAR k = LOOKUPVALUE(DimOrganization[OrganizationKey], DimOrganization[OrganizationName], \"France\") and the filter FILTER(ALL(DimOrganization), DimOrganization[OrganizationKey] = k || DimOrganization[ParentOrganizationKey] = k)"
+    }
+  ]
+}

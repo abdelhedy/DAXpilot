@@ -19,6 +19,11 @@
       "FactResellerSales[SalesAmount]",
       "FactSalesQuota[Date]"
     ],
+    "rrf_mode": "static_equal",
+    "rrf_weights": [
+      0.5,
+      0.5
+    ],
     "linked_measures": [],
     "frame": "QUESTION ANALYSIS (automatic NLP pre-processing; use it, but trust the model if they disagree):\n- Main fact table (schema linking): FactSalesQuota; also retrieved: FactResellerSales, use them only if the question needs them\n- Year(s): 2013 (calendar year)\n- Ranking: keep the top 1, descending (highest first) (word: \"largest\")\n- Salespeople are employees (DimEmployee); reseller sales and sales quotas point to them through EmployeeKey. Show FirstName and LastName.\n- Group by: largest amount"
   },

@@ -1,0 +1,5 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    DimSalesTerritory[SalesTerritoryGroup],
+    "Revenue", CALCULATE(SUM(FactInternetSales[SalesAmount])) + CALCULATE(SUM(FactResellerSales[SalesAmount]))
+)

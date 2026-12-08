@@ -1,2 +1,2 @@
-DimEmployee[EmployeeKey],DimEmployee[FirstName],DimEmployee[LastName],[TotalRevenue]
-282,Linda,Mitchell,3943176.2449
+[FirstName],[LastName]
+Linda,Mitchell

@@ -1,8 +1,9 @@
 EVALUATE
-VAR Revenue = CALCULATE(
-    SUM(FactInternetSales[SalesAmount]),
-    USERELATIONSHIP(FactInternetSales[ShipDateKey], DimDate[DateKey]),
-    TREATAS({2012}, DimDate[CalendarYear])
-)
+VAR Revenue =
+    CALCULATE(
+        SUM(FactInternetSales[SalesAmount]),
+        USERELATIONSHIP(FactInternetSales[ShipDateKey], DimDate[DateKey]),
+        DimDate[CalendarYear] = 2012
+    )
 RETURN
-ROW("Revenue", Revenue)
+    ROW("Revenue", Revenue)

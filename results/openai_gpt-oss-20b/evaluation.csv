@@ -1,40 +1,40 @@
 question_id,level,config,expected,output_type,attempts,runs,correct,notes,prompt_tokens,completion_tokens,latency_s,cached
-q01,simple,baseline,answer,dax,1,yes,yes,,1915,507,1.84,True
-q01,simple,library,answer,dax,1,yes,yes,,2598,536,1.16,True
-q01,simple,nlp,answer,dax,1,yes,yes,,1264,247,0.81,True
-q01,simple,nlp_retry,answer,dax,1,yes,yes,,1264,247,0.81,True
-q02,simple,baseline,answer,dax,1,yes,yes,,1915,384,1.08,True
-q02,simple,library,answer,dax,1,yes,yes,,2598,347,6.19,True
-q02,simple,nlp,answer,dax,1,yes,yes,,1185,420,0.82,True
-q02,simple,nlp_retry,answer,dax,1,yes,yes,,1185,420,0.82,True
-q03,simple,baseline,answer,dax,1,yes,yes,,1916,326,15.97,True
-q03,simple,library,answer,dax,1,no,no,error: The end of the input was reached.,2599,487,19.98,True
-q03,simple,nlp,answer,dax,1,yes,yes,,1277,272,3.72,True
-q03,simple,nlp_retry,answer,dax,1,yes,yes,,1277,272,3.72,True
-q04,medium,baseline,answer,dax,1,no,no,"error: Query (5, 13) La fonction SUM accepte uniquement une référence de colonne comme argument.",1918,475,15.64,True
-q04,medium,library,answer,dax,1,yes,yes,,2601,622,16.59,True
-q04,medium,nlp,answer,dax,1,no,no,"error: Query (7, 5) La fonction SUMMARIZECOLUMNS attend un nom de colonne comme argument numéro 4.",1293,435,1.05,True
-q04,medium,nlp_retry,answer,dax,3,yes,yes,3 attempts; ,4464,2369,18.49,True
-q05,tricky,baseline,answer,dax,1,yes,yes,,1917,522,1.64,True
-q05,tricky,library,answer,dax,1,yes,yes,,2600,870,21.61,True
-q05,tricky,nlp,answer,dax,1,yes,yes,,1247,572,5.03,True
-q05,tricky,nlp_retry,answer,dax,1,yes,yes,,1247,572,5.03,True
-q06,tricky,baseline,cannot_answer,dax,1,yes,no,should have refused,1916,404,0.94,True
-q06,tricky,library,cannot_answer,cannot_answer,1,n/a,yes,refused: Reseller revenue is not represented in this data model.,2599,268,9.15,True
-q06,tricky,nlp,cannot_answer,dax,1,yes,no,should have refused,1266,314,8.99,True
-q06,tricky,nlp_retry,cannot_answer,dax,1,yes,no,should have refused,1266,314,8.99,True
-q07,simple,baseline,answer,dax,1,yes,yes,,1919,416,15.13,True
-q07,simple,library,answer,dax,1,yes,yes,,2602,363,4.96,True
-q07,simple,nlp,answer,dax,1,yes,yes,,1254,520,0.86,True
-q07,simple,nlp_retry,answer,dax,1,yes,yes,,1254,520,0.86,True
-q08,simple,baseline,answer,dax,1,no,no,"error: Query (1, 25) The syntax for '[CalendarYear]' is incorrect. (SUMMARIZECOLUMNS(DimDate[CalendarYear], ""Revenue"", SUM(FactInternetSales[SalesAmount]))).",1914,188,7.76,True
-q08,simple,library,answer,dax,1,yes,yes,,2597,246,14.99,True
-q08,simple,nlp,answer,dax,1,yes,yes,,1241,277,12.95,True
-q08,simple,nlp_retry,answer,dax,1,yes,yes,,1241,277,12.95,True
-q09,simple,baseline,answer,dax,1,yes,yes,,1914,224,0.6,True
-q09,simple,library,answer,dax,1,yes,yes,,2597,268,1.84,True
-q09,simple,nlp,answer,dax,1,yes,yes,,1288,294,6.87,True
-q09,simple,nlp_retry,answer,dax,1,yes,yes,,1288,294,6.87,True
+q01,simple,baseline,answer,dax,1,yes,yes,,2029,796,1.57,False
+q01,simple,library,answer,dax,1,yes,yes,,2712,404,5.98,False
+q01,simple,nlp,answer,dax,1,yes,yes,,1226,423,0.79,False
+q01,simple,nlp_retry,answer,dax,1,yes,yes,,1226,423,0.79,True
+q02,simple,baseline,answer,dax,1,yes,yes,,2029,545,7.35,False
+q02,simple,library,answer,dax,1,no,no,error: The end of the input was reached.,2712,411,19.3,False
+q02,simple,nlp,answer,dax,1,yes,yes,,1120,328,0.68,False
+q02,simple,nlp_retry,answer,dax,1,yes,yes,,1120,328,0.68,True
+q03,simple,baseline,answer,dax,1,yes,yes,,2030,333,15.07,False
+q03,simple,library,answer,dax,1,yes,yes,,2713,272,20.32,False
+q03,simple,nlp,answer,dax,1,yes,yes,,1337,397,6.03,False
+q03,simple,nlp_retry,answer,dax,1,yes,yes,,1337,397,6.03,True
+q04,medium,baseline,answer,dax,1,yes,yes,,2032,556,11.12,False
+q04,medium,library,answer,dax,1,yes,yes,,2715,737,9.65,False
+q04,medium,nlp,answer,dax,1,yes,yes,,1302,606,8.17,False
+q04,medium,nlp_retry,answer,dax,1,yes,yes,,1302,606,8.17,True
+q05,tricky,baseline,answer,dax,1,yes,yes,,2031,594,14.37,False
+q05,tricky,library,answer,dax,1,yes,yes,,2714,371,23.39,False
+q05,tricky,nlp,answer,dax,1,yes,yes,,1189,497,0.82,False
+q05,tricky,nlp_retry,answer,dax,1,yes,yes,,1189,497,0.82,True
+q06,tricky,baseline,cannot_answer,dax,1,yes,no,should have refused,2030,745,15.43,False
+q06,tricky,library,cannot_answer,cannot_answer,1,n/a,yes,"refused: The data model contains only internet sales data; there is no reseller dimension or revenue measure for resellers, so the requested metric cannot be c",2713,257,13.34,False
+q06,tricky,nlp,cannot_answer,dax,1,yes,no,should have refused,1228,301,0.69,False
+q06,tricky,nlp_retry,cannot_answer,dax,1,yes,no,should have refused,1228,301,0.69,True
+q07,simple,baseline,answer,dax,1,yes,yes,,2033,471,0.8,False
+q07,simple,library,answer,dax,1,yes,yes,,2716,280,7.3,False
+q07,simple,nlp,answer,dax,1,yes,yes,,1217,489,6.15,False
+q07,simple,nlp_retry,answer,dax,1,yes,yes,,1217,489,6.15,True
+q08,simple,baseline,answer,dax,1,yes,yes,,2028,241,12.95,False
+q08,simple,library,answer,dax,1,yes,yes,,2711,285,12.93,False
+q08,simple,nlp,answer,dax,1,yes,yes,,1184,267,9.92,False
+q08,simple,nlp_retry,answer,dax,1,yes,yes,,1184,267,9.92,True
+q09,simple,baseline,answer,dax,1,yes,yes,,2028,583,11.26,False
+q09,simple,library,answer,dax,1,yes,yes,,2711,365,8.19,False
+q09,simple,nlp,answer,dax,1,yes,yes,,1362,450,0.84,False
+q09,simple,nlp_retry,answer,dax,1,yes,yes,,1362,450,0.84,True
 q10,simple,baseline,answer,dax,1,no,no,"error: Query (4, 13) Table 'fact' introuvable.",1920,712,8.31,True
 q10,simple,library,answer,dax,1,yes,yes,,2603,331,7.0,True
 q10,simple,nlp,answer,dax,1,yes,yes,,1255,269,25.48,True

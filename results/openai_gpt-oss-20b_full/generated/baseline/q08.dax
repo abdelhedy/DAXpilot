@@ -1,0 +1,1 @@
+SUMMARIZECOLUMNS(DimDate[CalendarYear], "Revenue", SUM(FactInternetSales[SalesAmount]))

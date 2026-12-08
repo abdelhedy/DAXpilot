@@ -1,0 +1,1 @@
+EVALUATE ROW("SeasonalDiscountPromotions", CALCULATE(COUNTROWS(DimPromotion), DimPromotion[EnglishPromotionType] = "Seasonal Discount"))

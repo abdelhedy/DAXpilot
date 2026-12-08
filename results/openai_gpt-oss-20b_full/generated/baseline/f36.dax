@@ -1,0 +1,1 @@
+EVALUATE ROW("ResellerRevenue", CALCULATE(SUM(FactResellerSales[SalesAmount]), FILTER(FactResellerSales, YEAR(FactResellerSales[OrderDate])=2012 && YEAR(FactResellerSales[ShipDate])=2013)))

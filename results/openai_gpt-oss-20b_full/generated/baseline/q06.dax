@@ -1,1 +1,2 @@
-EVALUATE ROW("TotalResellerRevenue", CALCULATE(SUM(FactResellerSales[SalesAmount]), TREATAS({2013}, DimDate[CalendarYear])))
+EVALUATE
+ROW("TotalResellerRevenue", CALCULATE(SUM(FactResellerSales[SalesAmount]), TREATAS({2013}, DimDate[CalendarYear])))

@@ -1,4 +1,4 @@
 DEFINE
     MEASURE FactInternetSales[Revenue] = SUM(FactInternetSales[SalesAmount])
 EVALUATE
-    ROW("Revenue", CALCULATE([Revenue], TREATAS({2012}, DimDate[CalendarYear])))
+ROW("Revenue", CALCULATE([Revenue], DimDate[CalendarYear] = 2012))

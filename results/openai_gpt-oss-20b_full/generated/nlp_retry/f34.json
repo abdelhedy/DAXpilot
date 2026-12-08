@@ -1,0 +1,49 @@
+{
+  "question": "How many units of the Mountain Bikes subcategory left the inventory in 2013?",
+  "config": "nlp_retry",
+  "nlp": {
+    "linked_columns": [
+      "DimProductSubcategory[EnglishProductSubcategoryName]",
+      "DimDate[DayNumberOfYear]",
+      "DimDate[WeekNumberOfYear]",
+      "DimDate[MonthNumberOfYear]",
+      "DimDate[CalendarYear]",
+      "FactProductInventory[UnitsIn]",
+      "FactProductInventory[UnitsOut]",
+      "FactProductInventory[UnitsBalance]",
+      "FactProductInventory[UnitCost]",
+      "DimReseller[ProductLine]",
+      "FactProductInventory[MovementDate]",
+      "FactProductInventory[ProductKey]",
+      "FactSurveyResponse[EnglishProductSubcategoryName]",
+      "FactResellerSales[UnitPrice]",
+      "DimPromotion[EnglishPromotionName]"
+    ],
+    "rrf_mode": "static_equal",
+    "rrf_weights": [
+      0.5,
+      0.5
+    ],
+    "linked_measures": [],
+    "frame": "QUESTION ANALYSIS (automatic NLP pre-processing; use it, but trust the model if they disagree):\n- Main fact table (schema linking): FactProductInventory; also retrieved: FactResellerSales, FactSurveyResponse, use them only if the question needs them\n- Year(s): 2013 (calendar year)\n- Value \"Mountain Bikes\" = 'Mountain Bikes' in DimProductSubcategory[EnglishProductSubcategoryName]\n- Calculation: count"
+  },
+  "steps": [
+    {
+      "attempt": 1,
+      "output_type": "dax",
+      "plan": "Sum FactProductInventory[UnitsOut] filtered by DimProductSubcategory[EnglishProductSubcategoryName] = 'Mountain Bikes' and DimDate[CalendarYear] = 2013",
+      "content": "EVALUATE\nVAR Result =\n    CALCULATE(\n        SUM(FactProductInventory[UnitsOut]),\n        DimProductSubcategory[EnglishProductSubcategoryName] = \"Mountain Bikes\",\n        DimDate[CalendarYear] = 2013\n    )\nRETURN\n    ROW(\"UnitsOut\", Result)",
+      "power_bi": "1 row(s)"
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a Power BI expert. You write DAX queries against the data model described below.\n\nRules:\n- Use only the tables and columns of the model, with their exact names.\n- Write ONE DAX query (optional DEFINE block, then EVALUATE) that returns a table answering the question.\n- Return only the columns the question asks for.\n- Text filter values must match the listed values exactly.\n- An INACTIVE relationship is only used if you activate it with USERELATIONSHIP inside CALCULATE or CALCULATETABLE.\n- In SUMMARIZECOLUMNS, a filter argument must be a table (e.g. TREATAS({2013}, DimDate[CalendarYear])),\n  never a boolean expression such as DimDate[CalendarYear] = 2013. Its arguments come in this order:\n  group-by columns, then filter tables, then \"name\", expression pairs.\n- Put the aggregations inside SUMMARIZECOLUMNS as \"name\", expression pairs: the filter tables of\n  SUMMARIZECOLUMNS do NOT reach an ADDCOLUMNS written around it. Inside ADDCOLUMNS or FILTER, wrap\n  each aggregation in CALCULATE and repeat the filters it needs.\n- DAX has no \";\" statement separator: VAR ... VAR ... RETURN, with nothing between them.\n- If the question cannot be answered with this model, or is too ambiguous, refuse.\n\nAnswer with a JSON object only, no other text:\n{\"plan\": \"one or two sentences: measure, filters, grouping, date relationship to use\",\n  \"status\": \"answer\" or \"cannot_answer\",\n  \"dax\": \"the DAX query (empty string when refusing)\",\n  \"reason\": \"why you refuse (empty string when answering)\"}\n\nDATA MODEL: AdventureWorksDW2025 - full model\n\n(Only the columns most relevant to this question are listed.)\n\nTABLE DimDate (dimension)\n  - DateKey (integer)\n  - DayNumberOfYear (integer)\n  - WeekNumberOfYear (integer)\n  - MonthNumberOfYear (integer)\n  - CalendarYear (integer)\n\nTABLE DimProduct (dimension)\n  - ProductKey (integer)\n  - ProductSubcategoryKey (integer)\n\nTABLE DimProductSubcategory (dimension)\n  - ProductSubcategoryKey (integer)\n  - EnglishProductSubcategoryName (text)\n\nTABLE DimPromotion (dimension)\n  - PromotionKey (integer)\n  - EnglishPromotionName (text) values: Half-Price Pedal Sale, LL Road Frame Sale, Mountain Tire Sale, Mountain-100 Clearance Sale, Mountain-500 Silver Clearance Sale, No Discount, Road-650 Overstock, Sport Helmet Discount-2002, Sport Helmet Discount-2003, Touring-1000 Promotion, Touring-3000 Promotion, Volume Discount 11 to 14\n\nTABLE DimReseller (dimension)\n  - ResellerKey (integer)\n  - ProductLine (text) values: Mountain, Road, Touring\n\nTABLE FactSurveyResponse (fact)\n  - DateKey (integer)\n  - ProductSubcategoryKey (integer)\n  - EnglishProductSubcategoryName (text) values: Bib-Shorts, Bike Racks, Bike Stands, Bottles and Cages, Caps, Cleaners, Fenders, Gloves, Helmets, Hydration Packs, Jerseys, Lights\n\nTABLE FactProductInventory (fact)\n  - ProductKey (integer)\n  - DateKey (integer)\n  - MovementDate (date)\n  - UnitCost (fixed decimal)\n  - UnitsIn (integer)\n  - UnitsOut (integer)\n  - UnitsBalance (integer)\n\nTABLE FactResellerSales (fact)\n  - ProductKey (integer)\n  - OrderDateKey (integer)\n  - DueDateKey (integer)\n  - ShipDateKey (integer)\n  - ResellerKey (integer)\n  - PromotionKey (integer)\n  - UnitPrice (fixed decimal)\n\nRELATIONSHIPS (many -> one):\n  - DimProduct[ProductSubcategoryKey] -> DimProductSubcategory[ProductSubcategoryKey] [active]\n  - FactResellerSales[PromotionKey] -> DimPromotion[PromotionKey] [active]\n  - FactResellerSales[ResellerKey] -> DimReseller[ResellerKey] [active]\n  - FactResellerSales[DueDateKey] -> DimDate[DateKey] [INACTIVE (use USERELATIONSHIP)]\n  - FactResellerSales[ShipDateKey] -> DimDate[DateKey] [INACTIVE (use USERELATIONSHIP)]\n  - FactResellerSales[ProductKey] -> DimProduct[ProductKey] [active]\n  - FactProductInventory[ProductKey] -> DimProduct[ProductKey] [active]\n  - FactSurveyResponse[DateKey] -> DimDate[DateKey] [active]\n  - FactProductInventory[DateKey] -> DimDate[DateKey] [active]\n  - FactSurveyResponse[ProductSubcategoryKey] -> DimProductSubcategory[ProductSubcategoryKey] [active]\n  - FactResellerSales[OrderDateKey] -> DimDate[DateKey] [active]\n\nDATE TABLE: DimDate[FullDateAlternateKey] (marked as date table)"
+    },
+    {
+      "role": "user",
+      "content": "Question: How many units of the Mountain Bikes subcategory left the inventory in 2013?\n\nQUESTION ANALYSIS (automatic NLP pre-processing; use it, but trust the model if they disagree):\n- Main fact table (schema linking): FactProductInventory; also retrieved: FactResellerSales, FactSurveyResponse, use them only if the question needs them\n- Year(s): 2013 (calendar year)\n- Value \"Mountain Bikes\" = 'Mountain Bikes' in DimProductSubcategory[EnglishProductSubcategoryName]\n- Calculation: count"
+    }
+  ]
+}

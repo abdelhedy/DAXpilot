@@ -1,0 +1,5 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    DimCustomer[Gender],
+    "Revenue", CALCULATE(SUM(FactInternetSales[SalesAmount]))
+)

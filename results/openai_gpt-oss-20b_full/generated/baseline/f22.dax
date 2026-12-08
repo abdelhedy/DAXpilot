@@ -1,0 +1,4 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    "TotalIssuesRaised", CALCULATE(SUM(FactCallCenter[IssuesRaised]))
+)

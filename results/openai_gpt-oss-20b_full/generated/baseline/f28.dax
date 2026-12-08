@@ -1,0 +1,26 @@
+EVALUATE
+VAR Sales2013 =
+    SUMMARIZECOLUMNS(
+        DimEmployee[EmployeeKey],
+        DimEmployee[FirstName],
+        DimEmployee[LastName],
+        TREATAS({2013}, DimDate[CalendarYear]),
+        "Actual",
+            CALCULATE(
+                SUM(FactResellerSales[SalesAmount])
+            ),
+        "Quota",
+            CALCULATE(
+                SUM(FactSalesQuota[SalesAmountQuota]),
+                TREATAS({2013}, FactSalesQuota[CalendarYear])
+            ),
+        "Difference",
+            [Actual] - [Quota]
+    )
+RETURN
+    TOPN(
+        1,
+        FILTER(Sales2013, [Difference] > 0),
+        [Difference],
+        DESC
+    )

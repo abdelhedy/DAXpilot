@@ -2,7 +2,7 @@ EVALUATE
 VAR Profit =
     CALCULATE(
         SUM(FactResellerSales[SalesAmount]) - SUM(FactResellerSales[TotalProductCost]),
-        DimDate[CalendarYear] = 2012
+        TREATAS({2012}, DimDate[CalendarYear])
     )
 RETURN
     ROW("Profit", Profit)

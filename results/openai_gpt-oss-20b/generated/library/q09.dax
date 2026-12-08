@@ -1,7 +1,4 @@
 DEFINE
     MEASURE FactInternetSales[Revenue] = SUM(FactInternetSales[SalesAmount])
 EVALUATE
-SUMMARIZECOLUMNS(
-    DimSalesTerritory[SalesTerritoryGroup],
-    "Revenue", [Revenue]
-)
+SUMMARIZECOLUMNS(DimSalesTerritory[SalesTerritoryGroup], "Revenue", [Revenue])

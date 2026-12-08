@@ -1,15 +1,9 @@
 EVALUATE
-VAR CompetitorSales =
-    CALCULATE(
+SUMMARIZECOLUMNS(
+    TREATAS({2013}, DimDate[CalendarYear]),
+    "MarketShare",
+    DIVIDE(
         SUM(FactResellerSales[SalesAmount]),
-        TREATAS({2013}, DimDate[CalendarYear])
+        SUM(FactResellerSales[SalesAmount]) + SUM(FactInternetSales[SalesAmount])
     )
-VAR OurSales =
-    CALCULATE(
-        SUM(FactInternetSales[SalesAmount]),
-        TREATAS({2013}, DimDate[CalendarYear])
-    )
-VAR TotalSales = CompetitorSales + OurSales
-VAR MarketShare = DIVIDE(CompetitorSales, TotalSales, 0) * 100
-RETURN
-    ROW("Year", 2013, "CompetitorMarketSharePercent", MarketShare)
+)

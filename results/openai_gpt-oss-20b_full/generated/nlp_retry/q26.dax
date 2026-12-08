@@ -1,0 +1,1 @@
+The required query cannot be expressed correctly with the given model constraints and DAX rules. The filters on OrderDate and ShipDate conflict when applied to the same DimDate[CalendarYear] column, and no valid DAX expression can satisfy both simultaneously under the rules.

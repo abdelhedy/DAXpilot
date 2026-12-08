@@ -1,0 +1,9 @@
+EVALUATE
+ROW("YTDRevenue", CALCULATE(
+    SUM(FactInternetSales[SalesAmount]),
+    FILTER(
+        ALL(DimDate),
+        DimDate[FullDateAlternateKey] <= DATE(2013,6,30)
+            && DimDate[CalendarYear] = 2013
+    )
+))

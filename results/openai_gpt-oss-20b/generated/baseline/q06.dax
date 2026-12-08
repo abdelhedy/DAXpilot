@@ -1,5 +1,5 @@
 EVALUATE
-SUMMARIZECOLUMNS(
-    TREATAS({2013}, DimDate[CalendarYear]),
-    "TotalResellerRevenue", SUM(FactInternetSales[SalesAmount])
+ADDCOLUMNS(
+    FILTER(VALUES(DimDate[CalendarYear]), DimDate[CalendarYear] = 2013),
+    "TotalResellerRevenue", CALCULATE(SUM(FactInternetSales[SalesAmount]), DimDate[CalendarYear] = 2013)
 )

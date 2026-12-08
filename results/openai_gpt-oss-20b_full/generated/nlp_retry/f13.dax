@@ -1,9 +1,8 @@
 EVALUATE
-VAR Revenue =
-    CALCULATE(
-        SUM(FactResellerSales[SalesAmount]),
-        DimGeography[EnglishCountryRegionName] = "France",
-        DimDate[CalendarYear] = 2013
-    )
+VAR FranceKey = CALCULATE(MAX(DimGeography[GeographyKey]), DimGeography[EnglishCountryRegionName] = "France")
 RETURN
-    ROW("ResellerRevenue", Revenue)
+SUMMARIZECOLUMNS(
+    TREATAS({2013}, DimDate[CalendarYear]),
+    FILTER(DimReseller, DimReseller[GeographyKey] = FranceKey),
+    "ResellerRevenue", CALCULATE(SUM(FactResellerSales[SalesAmount]))
+)

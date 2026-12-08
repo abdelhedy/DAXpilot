@@ -1,47 +1,139 @@
 question_id,level,config,expected,output_type,attempts,runs,correct,notes,prompt_tokens,completion_tokens,latency_s,cached
-f01,simple,baseline,answer,dax,1,no,no,"error: Query (5, 5) La fonction SUMMARIZECOLUMNS attend un nom de colonne comme argument numéro 4.",4438,842,25.77,False
-f01,simple,nlp_retry,answer,dax,1,yes,yes,,916,452,0.8,False
-f02,medium,baseline,answer,dax,1,yes,yes,,4439,1065,6.84,False
-f02,medium,nlp_retry,answer,dax,1,yes,yes,,1005,367,0.86,False
-f03,medium,baseline,answer,dax,1,yes,yes,,4438,498,32.41,False
-f03,medium,nlp_retry,answer,dax,1,yes,yes,,794,740,9.61,False
-f04,medium,baseline,answer,dax,1,no,no,"error: Query (8, 9) La fonction SUMMARIZECOLUMNS attend un nom de colonne comme argument numéro 6.",4436,718,32.88,False
-f04,medium,nlp_retry,answer,dax,1,yes,yes,"extra column(s) ignored: DimEmployee[EmployeeKey], [TotalRevenue]",946,3380,4.06,False
-f05,medium,baseline,answer,dax,1,yes,yes,,4437,792,33.09,False
-f05,medium,nlp_retry,answer,dax,1,yes,yes,,780,487,4.99,False
-f06,simple,baseline,answer,dax,1,yes,yes,,4435,507,37.46,False
-f06,simple,nlp_retry,answer,dax,1,yes,yes,,860,558,3.25,False
-f07,tricky,baseline,answer,dax,1,yes,yes,,4439,851,2.01,False
-f07,tricky,nlp_retry,answer,dax,1,yes,yes,,1408,756,1.36,False
-f08,medium,baseline,answer,dax,1,yes,yes,,4435,834,33.78,False
-f08,medium,nlp_retry,answer,dax,1,yes,yes,,1287,1042,8.0,False
-f09,simple,baseline,answer,dax,1,yes,yes,,4435,258,0.9,False
-f09,simple,nlp_retry,answer,dax,1,yes,yes,,643,277,0.59,False
-f10,medium,baseline,answer,dax,1,yes,yes,,4436,839,28.89,False
-f10,medium,nlp_retry,answer,dax,1,yes,yes,,823,509,8.12,False
-f11,simple,baseline,answer,dax,1,yes,yes,,4435,785,35.24,False
-f11,simple,nlp_retry,answer,dax,1,yes,yes,,865,567,8.59,False
-f12,tricky,baseline,answer,cannot_answer,1,n/a,no,"refused: The model does not provide a dimension or column that identifies travel expenses, so the query cannot be answered.",4437,330,32.47,False
-f12,tricky,nlp_retry,answer,dax,2,yes,yes,2 attempts; ,2082,2105,3.11,False
-f13,medium,baseline,answer,dax,1,yes,yes,,4436,908,1.74,False
-f13,medium,nlp_retry,answer,dax,1,yes,yes,,1153,822,1.22,False
-f14,tricky,baseline,cannot_answer,cannot_answer,1,n/a,yes,"refused: The data model does not contain a table that records returned units (e.g., FactInternetReturns). Therefore the question cannot be answered with the av",4436,158,41.47,False
-f14,tricky,nlp_retry,cannot_answer,cannot_answer,1,n/a,yes,"refused: The data model does not contain a fact table or columns that record returned units, so the question cannot be answered with the available tables.",914,211,0.52,False
-f15,tricky,baseline,cannot_answer,cannot_answer,1,n/a,yes,"refused: The data model does not contain a table or column that records website visits, so the question cannot be answered with the available data.",4436,183,29.32,False
-f15,tricky,nlp_retry,cannot_answer,cannot_answer,1,n/a,yes,"refused: The data model does not contain any table or column that records website visits, so the question cannot be answered with the available data.",1074,136,1.59,False
-f16,tricky,baseline,cannot_answer,dax,1,yes,no,should have refused,4437,1076,36.99,False
-f16,tricky,nlp_retry,cannot_answer,cannot_answer,1,n/a,yes,"refused: The data model does not contain any dimension or column that identifies competitors, so market share of competitors cannot be calculated.",1072,169,17.97,False
-f24,medium,nlp_retry,answer,dax,1,yes,yes,,1081,520,0.92,False
-f26,medium,nlp_retry,answer,dax,1,yes,yes,,895,903,7.61,False
-f28,tricky,nlp_retry,answer,dax,1,yes,yes,,1018,1612,10.7,False
-f29,medium,nlp_retry,answer,dax,1,yes,yes,,1131,1603,2.23,False
-f32,tricky,baseline,answer,cannot_answer,1,n/a,no,"refused: The model does not provide a way to identify which accounts represent travel expenses, so the question cannot be answered unambiguously.",4442,487,31.97,False
-f32,tricky,nlp_retry,answer,dax,1,yes,yes,,1117,1747,4.31,False
-q06,simple,baseline,answer,dax,1,yes,yes,,4435,672,1.55,False
-q06,simple,nlp_retry,answer,dax,1,yes,yes,,1004,779,1.91,False
-q28,tricky,baseline,answer,dax,1,yes,no,"1 expected row(s) missing, e.g. (('n', 48610.0),); 1 unexpected row(s), e.g. (('n', 96370.0),)",4434,973,9.11,False
-q28,tricky,nlp_retry,answer,dax,3,yes,yes,3 attempts; ,3999,2114,3.71,False
-q29,tricky,baseline,answer,dax,1,yes,yes,,4437,528,39.47,False
-q29,tricky,nlp_retry,answer,dax,1,yes,yes,,770,554,0.88,False
-q30,tricky,baseline,answer,dax,1,yes,yes,,4432,412,6.38,False
-q30,tricky,nlp_retry,answer,dax,1,yes,yes,,942,345,1.19,False
+f01,simple,baseline,answer,dax,1,yes,yes,,4544,744,5.26,True
+f01,simple,nlp_retry,answer,dax,1,yes,yes,,916,452,0.8,True
+f02,medium,baseline,answer,dax,1,yes,yes,,4545,747,5.39,True
+f02,medium,nlp_retry,answer,dax,1,yes,yes,,1005,367,0.86,True
+f03,medium,baseline,answer,dax,1,yes,yes,,4544,619,11.34,True
+f03,medium,nlp_retry,answer,dax,1,yes,no,"1 expected row(s) missing, e.g. (('n', 489.0),); 1 unexpected row(s), e.g. (('n', 701.0),)",900,4377,5.97,True
+f04,medium,baseline,answer,dax,1,yes,yes,"extra column(s) ignored: DimEmployee[EmployeeKey], [TotalSales]",4542,978,37.63,True
+f04,medium,nlp_retry,answer,dax,1,yes,yes,,959,2248,2.98,True
+f05,medium,baseline,answer,dax,1,yes,yes,extra column(s) ignored: [Value],4543,997,1.44,True
+f05,medium,nlp_retry,answer,dax,1,yes,yes,,886,1008,1.71,True
+f06,simple,baseline,answer,dax,1,yes,yes,extra column(s) ignored: FactSalesQuota[CalendarYear],4541,571,13.82,True
+f06,simple,nlp_retry,answer,dax,1,yes,yes,,966,829,1.47,True
+f07,tricky,baseline,answer,dax,1,yes,yes,,4545,1036,35.76,True
+f07,tricky,nlp_retry,answer,dax,1,yes,yes,,1408,756,1.36,True
+f08,medium,baseline,answer,dax,1,yes,yes,,4541,592,9.27,True
+f08,medium,nlp_retry,answer,dax,1,yes,yes,,1392,570,1.0,True
+f09,simple,baseline,answer,dax,1,yes,yes,,4541,243,1.05,True
+f09,simple,nlp_retry,answer,dax,2,yes,yes,2 attempts; extra column(s) ignored: [Value],1603,2868,4.27,True
+f10,medium,baseline,answer,dax,1,yes,yes,,4542,741,29.54,True
+f10,medium,nlp_retry,answer,dax,1,yes,yes,,929,1212,1.9,True
+f11,simple,baseline,answer,dax,1,yes,yes,,4541,523,1.51,False
+f11,simple,nlp_retry,answer,dax,1,yes,yes,,971,660,1.18,False
+f12,tricky,baseline,answer,cannot_answer,1,n/a,no,"refused: The model does not provide a clear way to identify travel expenses; there is no explicit dimension or attribute indicating travel expense accounts, so",4543,461,20.63,False
+f12,tricky,nlp_retry,answer,dax,1,yes,yes,extra column(s) ignored: DimDate[CalendarYear],1046,1487,9.2,False
+f13,medium,baseline,answer,dax,1,yes,yes,,4542,1082,38.07,False
+f13,medium,nlp_retry,answer,dax,1,yes,no,"1 expected row(s) missing, e.g. (('n', 3124052.15),); 1 unexpected row(s), e.g. (('n', 177936.01),)",1338,2056,20.86,False
+f14,tricky,baseline,cannot_answer,cannot_answer,1,n/a,yes,"refused: The data model does not contain a table or column that records returned units, such as a FactInternetReturns table or a return flag in FactInternetSal",4542,155,46.29,False
+f14,tricky,nlp_retry,cannot_answer,cannot_answer,1,n/a,yes,refused: The model does not contain a fact table that records customer returns with a customer key and a date dimension to filter by 2013. FactProductInventory,1018,338,0.67,False
+f15,tricky,baseline,cannot_answer,cannot_answer,1,n/a,yes,refused: No table in the model tracks website visits,4542,180,4.62,False
+f15,tricky,nlp_retry,cannot_answer,cannot_answer,1,n/a,yes,"refused: The data model does not contain any table or column that records website visits, so the requested metric cannot be computed.",1180,136,0.75,False
+f16,tricky,baseline,cannot_answer,dax,1,yes,no,should have refused,4543,2019,40.0,False
+f16,tricky,nlp_retry,cannot_answer,cannot_answer,1,n/a,yes,refused: The data model does not contain any competitor or market share information; only sales facts and dates are available.,1178,128,10.94,False
+f17,simple,baseline,answer,dax,1,yes,yes,,4538,220,33.12,False
+f17,simple,nlp_retry,answer,dax,1,yes,yes,,1136,261,10.9,False
+f18,simple,baseline,answer,dax,1,yes,yes,,4541,354,27.49,False
+f18,simple,nlp_retry,answer,dax,1,yes,yes,,734,365,0.76,False
+f19,simple,baseline,answer,dax,1,yes,yes,,4544,413,4.36,False
+f19,simple,nlp_retry,answer,dax,1,yes,yes,,1009,883,6.31,False
+f20,simple,baseline,answer,dax,1,yes,yes,,4538,415,39.22,False
+f20,simple,nlp_retry,answer,dax,1,yes,yes,,786,256,0.53,False
+f21,simple,baseline,answer,dax,1,yes,yes,,4543,1078,1.64,False
+f21,simple,nlp_retry,answer,dax,1,yes,yes,,1035,441,0.93,False
+f22,simple,baseline,answer,dax,1,yes,yes,,4542,860,10.95,False
+f22,simple,nlp_retry,answer,dax,1,yes,yes,,719,242,0.91,False
+f23,simple,baseline,answer,dax,1,yes,yes,,4540,704,7.4,False
+f23,simple,nlp_retry,answer,dax,1,yes,yes,,1458,424,0.79,False
+f24,medium,baseline,answer,dax,1,yes,yes,,4543,1590,11.46,False
+f24,medium,nlp_retry,answer,dax,1,yes,yes,,1081,520,0.92,True
+f25,tricky,baseline,answer,dax,1,no,no,"error: Query (1, 30) The syntax for '[EnglishCountryRegionName]' is incorrect. (SUMMARIZECOLUMNS(DimGeography[EnglishCountryRegionName], TREATAS({2012}, DimDate[CalendarYear]), ""Revenue"", SUM(FactResellerSal",4548,493,46.36,False
+f25,tricky,nlp_retry,answer,dax,1,yes,yes,,945,442,0.95,False
+f26,medium,baseline,answer,dax,1,yes,yes,,4544,817,8.93,False
+f26,medium,nlp_retry,answer,dax,1,yes,yes,,895,903,7.61,True
+f27,tricky,baseline,answer,dax,1,yes,yes,,4548,1454,33.19,False
+f27,tricky,nlp_retry,answer,dax,1,yes,yes,,1554,1568,1.99,False
+f28,tricky,baseline,answer,dax,1,no,no,"error: Query (18, 13) Impossible de déterminer la valeur de 'Actual'. La colonne n'existe pas ou il n'y a pas de ligne pour cette colonne actuellement.",4544,3144,32.29,False
+f28,tricky,nlp_retry,answer,dax,1,yes,yes,,1018,1612,10.7,True
+f29,medium,baseline,answer,dax,1,yes,yes,,4547,827,47.8,False
+f29,medium,nlp_retry,answer,dax,1,yes,yes,,1131,1603,2.23,True
+f30,tricky,baseline,answer,dax,1,no,no,"error: Query (4, 113) L’expression contient des colonnes provenant de plusieurs tables, alors que seules les colonnes provenant d’une même table peuvent être utilisées dans une expression True/False utilisée",4540,1165,1.99,False
+f30,tricky,nlp_retry,answer,dax,1,yes,yes,,928,604,12.12,False
+f31,tricky,baseline,answer,dax,1,yes,yes,,4546,787,40.72,False
+f31,tricky,nlp_retry,answer,dax,2,yes,yes,2 attempts; ,4212,3353,4.47,False
+f32,tricky,baseline,answer,cannot_answer,1,n/a,no,"refused: The data model does not provide a specific classification or account for travel expenses, so the question cannot be answered with the available tables",4548,380,25.27,False
+f32,tricky,nlp_retry,answer,dax,1,yes,yes,extra column(s) ignored: DimDate[CalendarYear],1222,1810,2.32,False
+f33,medium,baseline,answer,dax,1,yes,yes,,4541,931,49.86,False
+f33,medium,nlp_retry,answer,dax,2,yes,yes,2 attempts; ,2294,1290,6.19,False
+f34,medium,baseline,answer,dax,1,yes,yes,,4547,1805,34.85,False
+f34,medium,nlp_retry,answer,dax,1,yes,yes,,1281,1115,16.97,False
+f35,medium,baseline,answer,dax,1,yes,yes,,4544,250,36.41,False
+f35,medium,nlp_retry,answer,dax,1,yes,yes,,755,471,0.75,False
+f36,tricky,baseline,answer,dax,1,yes,yes,,4549,607,29.76,False
+f36,tricky,nlp_retry,answer,dax,2,yes,yes,2 attempts; ,2062,4103,19.38,False
+f37,tricky,baseline,cannot_answer,cannot_answer,1,n/a,yes,refused: No table contains employee hours for 2013,4542,297,53.91,False
+f37,tricky,nlp_retry,cannot_answer,cannot_answer,1,n/a,yes,"refused: The data model does not contain a column representing hours worked by employees; only VacationHours and SickLeaveHours are available, which do not ref",1217,250,0.6,False
+f38,tricky,baseline,cannot_answer,cannot_answer,1,n/a,yes,"refused: The model does not contain a warehouse dimension or any attribute that identifies warehouses, so the requested stock level per warehouse cannot be der",4539,140,4.98,False
+f38,tricky,nlp_retry,cannot_answer,cannot_answer,1,n/a,yes,refused: The model does not contain a dimension or fact that links warehouses to stock levels. There is no table that represents warehouses or a relationship b,1177,206,0.7,False
+f39,tricky,baseline,cannot_answer,cannot_answer,1,n/a,yes,refused: No customer satisfaction score column in the model.,4545,268,1.18,False
+f39,tricky,nlp_retry,cannot_answer,cannot_answer,1,n/a,yes,refused: The data model does not contain a customer satisfaction score column or any related metric to answer the question.,928,123,0.64,False
+q01,simple,baseline,answer,dax,1,yes,no,"1 expected row(s) missing, e.g. (('n', 5842485.2),); 1 unexpected row(s), e.g. (('n', 34036116.73),)",4540,978,1.76,True
+q01,simple,nlp_retry,answer,dax,1,yes,yes,,1476,391,1.09,True
+q02,simple,baseline,answer,dax,1,yes,yes,,4540,507,19.18,True
+q02,simple,nlp_retry,answer,dax,1,yes,yes,,1307,806,2.48,True
+q03,simple,baseline,answer,dax,1,yes,yes,,4541,320,26.67,True
+q03,simple,nlp_retry,answer,dax,2,yes,yes,2 attempts; ,3597,705,21.63,True
+q04,medium,baseline,answer,dax,1,yes,yes,,4543,901,33.84,True
+q04,medium,nlp_retry,answer,dax,3,no,no,3 attempts; error: The end of the input was reached.,4990,7014,29.08,True
+q05,tricky,baseline,answer,dax,1,yes,yes,,4542,668,15.07,True
+q05,tricky,nlp_retry,answer,dax,1,yes,yes,,1387,389,0.86,True
+q06,simple,baseline,answer,dax,1,yes,yes,,4541,617,42.04,True
+q06,simple,nlp_retry,answer,dax,1,yes,yes,,1004,779,1.91,True
+q07,simple,baseline,answer,dax,1,yes,yes,,4544,346,13.06,True
+q07,simple,nlp_retry,answer,dax,1,yes,yes,,1443,685,1.35,True
+q08,simple,baseline,answer,dax,1,no,no,"error: Query (1, 25) The syntax for '[CalendarYear]' is incorrect. (SUMMARIZECOLUMNS(DimDate[CalendarYear], ""Revenue"", SUM(FactInternetSales[SalesAmount]))).",4539,232,30.34,True
+q08,simple,nlp_retry,answer,dax,1,yes,yes,,1282,381,7.14,True
+q09,simple,baseline,answer,dax,1,yes,no,"3 expected row(s) missing, e.g. (('n', 8930042.26), ('s', 'Europe')); 3 unexpected row(s), e.g. (('n', 10655335.96), ('s', 'Pacific'))",4539,667,32.68,True
+q09,simple,nlp_retry,answer,dax,1,yes,yes,,1740,310,13.52,True
+q10,simple,baseline,answer,dax,1,yes,yes,,4545,526,31.79,True
+q10,simple,nlp_retry,answer,dax,1,yes,yes,,1467,306,10.31,True
+q11,simple,baseline,answer,dax,1,yes,no,"1 expected row(s) missing, e.g. (('n', 4949.0),); 1 unexpected row(s), e.g. (('n', 29187.0),)",4541,1777,34.86,True
+q11,simple,nlp_retry,answer,dax,1,yes,yes,,1193,787,1.15,True
+q12,simple,baseline,answer,dax,1,yes,yes,,4538,320,18.79,True
+q12,simple,nlp_retry,answer,dax,1,yes,yes,,1365,332,1.21,True
+q13,simple,baseline,answer,dax,1,yes,yes,,4545,443,11.2,True
+q13,simple,nlp_retry,answer,dax,1,yes,yes,,1397,592,1.03,True
+q14,medium,baseline,answer,dax,1,yes,yes,,4540,814,6.36,True
+q14,medium,nlp_retry,answer,dax,1,yes,yes,,1305,839,1.56,True
+q15,medium,baseline,answer,dax,1,yes,no,"2 column(s) instead of 1, no subset matches",4541,544,18.98,True
+q15,medium,nlp_retry,answer,dax,2,yes,yes,2 attempts; ,2980,1140,16.23,True
+q16,medium,baseline,answer,dax,1,yes,yes,,4549,751,33.88,True
+q16,medium,nlp_retry,answer,dax,1,yes,no,"5 expected row(s) missing, e.g. (('n', 923356.02), ('s', 'Mountain-200 Silver, 46')); 5 unexpected row(s), e.g. (('n', 1294866.14), ('s', 'Mountain-200 Black, 38'))",1495,821,13.77,True
+q17,medium,baseline,answer,dax,1,yes,yes,,4546,463,38.72,True
+q17,medium,nlp_retry,answer,dax,1,yes,yes,,1277,402,10.04,True
+q18,medium,baseline,answer,dax,1,yes,yes,extra column(s) ignored: DimDate[FiscalYear],4541,652,26.7,True
+q18,medium,nlp_retry,answer,dax,1,yes,yes,,1328,752,1.4,True
+q19,medium,baseline,answer,dax,1,yes,yes,,4540,770,19.5,True
+q19,medium,nlp_retry,answer,dax,1,yes,yes,,1722,661,1.12,True
+q20,medium,baseline,answer,dax,1,yes,yes,,4547,839,10.98,True
+q20,medium,nlp_retry,answer,dax,1,yes,yes,,1465,484,18.24,True
+q21,medium,baseline,answer,dax,1,no,no,"error: Query (1, 35) The syntax for '[SalesTerritoryCountry]' is incorrect. (SUMMARIZECOLUMNS(DimSalesTerritory[SalesTerritoryCountry], TREATAS({2013}, DimDate[CalendarYear]), ""Revenue"", CALCULATE(SUM(FactIn",4547,947,33.37,True
+q21,medium,nlp_retry,answer,dax,1,yes,yes,,1927,858,1.47,True
+q22,medium,baseline,answer,dax,1,yes,yes,,4546,785,19.0,True
+q22,medium,nlp_retry,answer,dax,1,yes,yes,,1557,623,6.12,True
+q23,tricky,baseline,answer,dax,1,yes,yes,,4545,718,39.4,True
+q23,tricky,nlp_retry,answer,dax,1,yes,yes,,1322,576,5.06,True
+q24,tricky,baseline,answer,dax,1,yes,yes,,4543,658,37.65,True
+q24,tricky,nlp_retry,answer,dax,1,yes,yes,,1420,661,1.06,True
+q25,tricky,baseline,answer,dax,1,yes,yes,,4544,807,7.74,True
+q25,tricky,nlp_retry,answer,dax,1,yes,yes,,1277,380,0.8,True
+q26,tricky,baseline,answer,dax,1,yes,no,"1 blank row(s) ignored; 0 row(s) instead of 1; 1 expected row(s) missing, e.g. (('n', 101.0),)",4546,388,12.88,True
+q26,tricky,nlp_retry,answer,cannot_answer,2,n/a,no,2 attempts; refused: The required query cannot be expressed correctly with the given model constraints and DAX rules. The filters on OrderDate and ShipDate conflict when a,2935,5119,5.87,True
+q27,tricky,baseline,answer,dax,1,yes,yes,,4545,696,53.85,True
+q27,tricky,nlp_retry,answer,dax,1,yes,yes,,1338,835,1.18,True
+q28,tricky,baseline,answer,dax,1,yes,no,"1 blank row(s) ignored; 0 row(s) instead of 1; 1 expected row(s) missing, e.g. (('n', 48610.0),)",4540,1380,1.77,True
+q28,tricky,nlp_retry,answer,dax,2,yes,yes,2 attempts; ,2631,2407,3.32,True
+q29,tricky,baseline,answer,dax,1,yes,yes,,4543,569,45.75,True
+q29,tricky,nlp_retry,answer,dax,1,yes,yes,,876,897,1.24,True
+q30,tricky,baseline,answer,dax,1,yes,no,"1 expected row(s) missing, e.g. (('n', 290.0),); 1 unexpected row(s), e.g. (('n', 296.0),)",4538,332,0.89,True
+q30,tricky,nlp_retry,answer,dax,1,yes,yes,,1048,316,0.74,True

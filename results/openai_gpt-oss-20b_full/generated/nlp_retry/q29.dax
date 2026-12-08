@@ -1,5 +1,8 @@
 EVALUATE
-SUMMARIZECOLUMNS(
-    TREATAS({2012}, DimDate[CalendarYear]),
-    "Profit", SUMX(FactResellerSales, FactResellerSales[SalesAmount] - FactResellerSales[TotalProductCost])
+ROW(
+    "Profit",
+    CALCULATE(
+        SUM(FactResellerSales[SalesAmount]) - SUM(FactResellerSales[TotalProductCost]),
+        DimDate[CalendarYear] = 2012
+    )
 )

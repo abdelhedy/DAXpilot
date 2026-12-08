@@ -19,6 +19,11 @@
       "FactResellerSales[Freight]",
       "FactResellerSales[OrderQuantity]"
     ],
+    "rrf_mode": "static_equal",
+    "rrf_weights": [
+      0.5,
+      0.5
+    ],
     "linked_measures": [],
     "frame": "QUESTION ANALYSIS (automatic NLP pre-processing; use it, but trust the model if they disagree):\n- Main fact table (schema linking): FactResellerSales\n- Year(s): 2013 (calendar year)\n- Ranking: keep the top 3, descending (highest first) (word: \"most\")\n- Date role: the active relationship (FactResellerSales[OrderDateKey] -> DimDate[DateKey])"
   },

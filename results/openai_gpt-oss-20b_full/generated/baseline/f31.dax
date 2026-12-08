@@ -1,0 +1,7 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    DimGeography[EnglishCountryRegionName],
+    TREATAS({2013}, DimDate[CalendarYear]),
+    TREATAS({"Bikes"}, DimProductCategory[EnglishProductCategoryName]),
+    "CustomerCount", DISTINCTCOUNT(FactInternetSales[CustomerKey])
+)

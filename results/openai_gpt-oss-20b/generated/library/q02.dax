@@ -3,5 +3,5 @@ DEFINE
 EVALUATE
 SUMMARIZECOLUMNS(
     DimProductCategory[EnglishProductCategoryName],
-    "Units Sold", [Quantity]
+    "Units Sold", [FactInternetSales[Quantity]]
 )

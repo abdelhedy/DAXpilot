@@ -1,0 +1,2 @@
+EVALUATE
+ROW("SurveyResponseCount", CALCULATE(COUNTROWS(FactSurveyResponse), FILTER(DimGeography, DimGeography[EnglishCountryRegionName] = "Australia")))

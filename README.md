@@ -4,6 +4,8 @@ From business questions to validated DAX.
 
 Turn a business question written in plain language (typed or spoken, English or French) into a **DAX query** on a Power BI model, run it, and **measure how often the result is correct**.
 
+📄 **Project report** (French): [rapport_DAXpilot.pdf](docs/rapport_DAXpilot.pdf), covering the problem, the architecture, the tests and the results.
+
 ![DAXpilot web interface: a French question answered with a chart](docs/demo_answer.jpg)
 
 ## The problem
@@ -126,7 +128,9 @@ DAXpilot/
 │   └── adaptive_rrf_router.pt      # trained router
 ├── tests/
 │   └── test_adaptive_rrf.py        # tests of the RRF variants and pipeline options
-├── docs/                           # screenshots of the web interface
+├── docs/
+│   ├── rapport_DAXpilot.pdf        # project report (French, 9 pages)
+│   └── demo_*.jpg                  # screenshots of the web interface
 │
 └── results/
     ├── nlp_evaluation.md           # NLP layer, Internet scope
@@ -302,34 +306,47 @@ open Power BI model (`results/openai_gpt-oss-20b/summary.md`):
 
 | Experiment  | Overall correct | DAX correct | Correct refusals | Avg prompt tokens |
 |-------------|-----------------|-------------|------------------|-------------------|
-| `baseline`  | 70% (21/30)     | 69% (18/26) | 3/4              | 1,918             |
-| `library`   | 87% (26/30)     | 85% (22/26) | 4/4              | 2,601             |
-| `nlp`       | 83% (25/30)     | 85% (22/26) | 3/4              | 1,272             |
-| `nlp_retry` | 90% (27/30)     | 92% (24/26) | 3/4              | 1,642             |
+| `baseline`  | 77% (23/30)     | 77% (20/26) | 3/4              | 1,952             |
+| `library`   | 87% (26/30)     | 85% (22/26) | 4/4              | 2,635             |
+| `nlp`       | 87% (26/30)     | 88% (23/26) | 3/4              | 1,267             |
+| `nlp_retry` | **90% (27/30)** | **92% (24/26)** | 3/4          | 1,531             |
 
-- The measures library and the NLP layer both bring the biggest gain over the baseline (+13 to +20 points).
-- The NLP layer reaches the same DAX accuracy as the full library prompt with half the prompt tokens.
-- Self-correction repairs queries that fail in Power BI (2 questions in each of our runs).
-- Two runs with slightly different prompts gave the same totals but flipped one or two questions each
-  way: on 30 questions, a gap of 1 or 2 questions between experiments is noise.
+- The measures library and the NLP layer bring the main gain over the baseline (+10 to +13 points).
+- The NLP layer reaches the DAX accuracy of the full library prompt with half the prompt tokens.
+- Self-correction repairs queries that fail in Power BI.
+- Runs with slightly different prompts flipped one or two questions each way: on 30 questions, a gap
+  of 1 or 2 questions between experiments is noise.
 - Remaining failures: q27 (fiscal quarters) fails in every experiment; q26 (two date roles at once)
-  gets the right plan but an empty result; q06 (reseller revenue) is refused only with the full library.
-- For q26–q30, the `nlp` and `nlp_retry` rows come from the first full run: the rerun after the last
-  fixes stopped on Groq's daily token limit (200k tokens per day on the free tier). The prompts have
-  changed a little since (fewer relationships listed), so a rerun may differ by a question or two.
+  is refused or gets an empty result; q06 (reseller revenue, not in this model) is refused only with
+  the full library.
+- q01–q10 were rerun with the current prompts; the rerun of q11–q30 stopped on Groq's daily token
+  limit (200k tokens per day on the free tier), so their rows come from the previous run.
 
-**Full model (preliminary).** `results/openai_gpt-oss-20b_full/summary.md`: only part of the 69
-questions has been run so far (Groq's daily limit). On the 21 questions run with both setups:
+**Full model.** All 69 questions (63 to answer, 6 to refuse), same LLM
+(`results/openai_gpt-oss-20b_full/summary.md`):
 
-| Experiment  | Correct | Avg prompt tokens | Avg latency |
-|-------------|---------|-------------------|-------------|
-| `baseline`  | 15/21   | 4,436             | 24 s        |
-| `nlp_retry` | 21/21   | 1,143             | 4 s         |
+| Experiment  | Overall correct | DAX correct | Correct refusals | Fixed by retry | Avg prompt tokens | Avg latency |
+|-------------|-----------------|-------------|------------------|----------------|-------------------|-------------|
+| `baseline`  | 78% (54/69)     | 78% (49/63) | 5/6              | -              | 4,543             | 23 s        |
+| `nlp_retry` | **93% (64/69)** | **92% (58/63)** | **6/6**      | 7              | 1,432             | 5 s         |
 
-The whole model card no longer fits comfortably in the prompt, and the baseline mostly fails on
-the traps (wrong SUMMARIZECOLUMNS arguments, a refused answerable question, an answered impossible
-one). Caveat: the glossary entries and prompt rules were added after seeing the first failures on
-these same questions, so `nlp_retry` is measured on questions it was tuned on.
+| Level  | `baseline` | `nlp_retry` |
+|--------|------------|-------------|
+| simple | 82%        | 100%        |
+| medium | 91%        | 83%         |
+| tricky | 62%        | 96%         |
+
+- The NLP layer matters most on the traps (62% → 96%): right fact table among 10, inactive or
+  many-to-many relationships, misleading columns, impossible questions. The prompt is 3 times smaller
+  and answers come 4 times faster.
+- Self-correction repaired 7 queries.
+- `nlp_retry` still fails on 5 questions: f03 (counts all 701 resellers of `DimReseller` instead of
+  the 489 that ordered in 2013, the question's trap), f13 (filters France through the reseller's
+  address instead of the sales territory), q04 (a badly written measure reference that 3 attempts do
+  not fix), q16 (the year filter does not reach the revenue calculation, so the ranking is wrong) and
+  q26 (refuses to combine order date and ship date).
+- Caveat: the glossary entries and prompt rules were added after seeing the first failures on
+  these same questions, so `nlp_retry` is measured on questions it was tuned on.
 
 ## Limitations
 
@@ -337,7 +354,7 @@ these same questions, so `nlp_retry` is measured on questions it was tuned on.
   one or two questions between experiments is not significant.
 - The model card describes the structure of the model; business meaning comes only from the measures
   library and a small hand-written glossary.
-- The full-model end-to-end run is partial, and the questions it covers were used to tune the glossary.
+- The full-model questions were used to tune the glossary and the prompt rules.
 
 ## Next steps
 

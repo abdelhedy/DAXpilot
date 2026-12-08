@@ -1,7 +1,4 @@
 DEFINE
     MEASURE FactInternetSales[Orders] = DISTINCTCOUNT(FactInternetSales[SalesOrderNumber])
 EVALUATE
-SUMMARIZECOLUMNS(
-    DimSalesTerritory[SalesTerritoryCountry],
-    "Orders", [Orders]
-)
+SUMMARIZECOLUMNS(DimSalesTerritory[SalesTerritoryCountry], "Orders", [Orders])

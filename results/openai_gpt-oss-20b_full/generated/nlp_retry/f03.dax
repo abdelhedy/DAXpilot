@@ -1,8 +1,8 @@
 EVALUATE
-VAR ResellerCount =
-    CALCULATE(
-        DISTINCTCOUNT(FactResellerSales[ResellerKey]),
-        DimDate[CalendarYear] = 2013
+VAR Resellers2013 =
+    CALCULATETABLE (
+        VALUES ( DimReseller[ResellerKey] ),
+        TREATAS ( { 2013 }, DimDate[CalendarYear] )
     )
 RETURN
-    ROW("ResellerCount", ResellerCount)
+    ROW ( "ResellerCount", SUMX ( Resellers2013, 1 ) )

@@ -1,9 +1,9 @@
 EVALUATE
-VAR Result =
-    CALCULATE (
-        AVERAGE ( FactCurrencyRate[AverageRate] ),
+VAR AvgRate =
+    CALCULATE(
+        AVERAGE(FactCurrencyRate[AverageRate]),
         DimCurrency[CurrencyName] = "EURO",
         DimDate[CalendarYear] = 2012
     )
 RETURN
-    ROW ( "AverageEuroRate2012", Result )
+    ROW("AverageRate", AvgRate)

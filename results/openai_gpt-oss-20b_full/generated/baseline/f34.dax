@@ -1,0 +1,6 @@
+EVALUATE
+SUMMARIZECOLUMNS(
+    TREATAS({2013}, DimDate[CalendarYear]),
+    FILTER(DimProductSubcategory, DimProductSubcategory[EnglishProductSubcategoryName] = "Mountain Bikes"),
+    "UnitsOut", SUM(FactProductInventory[UnitsOut])
+)

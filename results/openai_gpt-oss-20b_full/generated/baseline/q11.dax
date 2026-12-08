@@ -1,0 +1,13 @@
+EVALUATE
+VAR FactInternetSalesRed =
+    CALCULATE (
+        SUM ( FactInternetSales[OrderQuantity] ),
+        DimProduct[Color] = "Red"
+    )
+VAR FactResellerSalesRed =
+    CALCULATE (
+        SUM ( FactResellerSales[OrderQuantity] ),
+        DimProduct[Color] = "Red"
+    )
+RETURN
+    ROW ( "TotalUnits", FactInternetSalesRed + FactResellerSalesRed )

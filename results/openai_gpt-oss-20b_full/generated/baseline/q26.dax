@@ -1,0 +1,10 @@
+DEFINE
+VAR Orders2012Shipped2013 =
+    CALCULATE(
+        DISTINCTCOUNT(FactInternetSales[SalesOrderNumber]),
+        TREATAS({2012}, DimDate[CalendarYear]),
+        USERELATIONSHIP(FactInternetSales[ShipDateKey], DimDate[DateKey]),
+        TREATAS({2013}, DimDate[CalendarYear])
+    )
+EVALUATE
+    ROW("OrderCount", Orders2012Shipped2013)

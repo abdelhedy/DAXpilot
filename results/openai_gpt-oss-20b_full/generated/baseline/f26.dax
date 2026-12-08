@@ -1,0 +1,11 @@
+EVALUATE
+TOPN(
+    3,
+    SUMMARIZECOLUMNS(
+        DimReseller[ResellerName],
+        TREATAS({2013}, DimDate[CalendarYear]),
+        "TotalRevenue", CALCULATE(SUM(FactResellerSales[SalesAmount]))
+    ),
+    [TotalRevenue],
+    DESC
+)

@@ -1,4 +1,4 @@
-DimSalesTerritory[SalesTerritoryCountry],[NumberOfOrders]
+DimSalesTerritory[SalesTerritoryCountry],[OrderCount]
 Australia,6718
 United States,9567
 Germany,2484

@@ -1,0 +1,9 @@
+EVALUATE
+VAR Result =
+    CALCULATE(
+        SUM(FactProductInventory[UnitsOut]),
+        DimProductSubcategory[EnglishProductSubcategoryName] = "Mountain Bikes",
+        DimDate[CalendarYear] = 2013
+    )
+RETURN
+    ROW("UnitsOut", Result)

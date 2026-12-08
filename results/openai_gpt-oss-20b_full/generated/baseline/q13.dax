@@ -1,0 +1,1 @@
+EVALUATE ROW("TotalTaxAmt", CALCULATE(SUM(FactInternetSales[TaxAmt]), TREATAS({2011}, DimDate[CalendarYear])))

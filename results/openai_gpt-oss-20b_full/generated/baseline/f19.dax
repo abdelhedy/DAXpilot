@@ -1,0 +1,1 @@
+EVALUATE ROW("TotalFreight", CALCULATE(SUM(FactResellerSales[Freight]), FILTER(FactResellerSales, YEAR(FactResellerSales[OrderDate])=2012)))
