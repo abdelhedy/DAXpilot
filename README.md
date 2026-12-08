@@ -71,6 +71,9 @@ src/nlp/text.py          spaCy pipeline, lemmas, identifier splitting
 src/nlp/entities.py      question frame (years, dates, ranking, date role, linked values)
 src/nlp/schema_linking.py  hybrid retrieval of columns and measures (BM25 + embeddings + RRF)
 src/nlp/evaluate_nlp.py  evaluates the NLP layer against the reference SQL
+app.py                   web interface (Streamlit): text or voice question -> DAX -> result
+src/speech.py            speech recognition with Whisper (Groq API)
+src/assistant.py         answers one question (used by app.py)
 src/pipeline.py          NLP -> prompt -> LLM -> Power BI -> self-correction -> score
 src/scoring.py           compares a DAX result with the gold result
 src/evaluate.py          results tables
@@ -123,6 +126,23 @@ python -m src.nlp.schema_linking "How many units of red products were sold in to
 
 LLM answers are cached in `.cache/`: re-running costs no API quota. Each query's full trace
 (prompt, NLP selection, every attempt and Power BI's answer) is saved next to it as a `.json` file.
+
+## Web interface (text or voice)
+
+```powershell
+pip install -r requirements.txt   # adds streamlit
+streamlit run app.py              # opens http://localhost:8501
+```
+
+Ask a question by typing it, by picking one of the test set, or by **speaking** into the microphone.
+Speech recognition uses **Whisper** (encoder-decoder Transformer) on Groq, with the same API key as the
+LLM: `whisper-large-v3-turbo` transcribes an English question, `whisper-large-v3` translates a French
+question straight to English (the NLP layer works in English). A typed French question is translated by
+the LLM. The question then goes through the same pipeline (`src/assistant.py` reuses `src/pipeline.py`);
+the page shows the plan, the DAX query, what the NLP layer selected, every self-correction round and the
+result (table, chart or single value) when the `.pbix` is open in Power BI Desktop. Without Power BI, the
+page still shows the generated query. Settings: section `speech` of `config/settings.yaml`.
+French guide: `GUIDE_INTERFACE_FR.md`.
 
 ## Results
 

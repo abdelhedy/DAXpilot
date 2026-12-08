@@ -1,0 +1,14 @@
+# Look of the web interface (app.py)
+[client]
+toolbarMode = "minimal"      # hides the developer menu (Deploy...)
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#4f46e5"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f1f5f9"
+textColor = "#0f172a"
+font = "sans-serif"

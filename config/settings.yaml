@@ -1,4 +1,4 @@
-# ---------------------------------------------------------------
+﻿# ---------------------------------------------------------------
 # Everything specific to one warehouse or one LLM lives here.
 # The Python code itself contains no table or column names.
 # ---------------------------------------------------------------
@@ -22,6 +22,13 @@ llm:
   pause_s: 3          # pause between calls, to respect rate limits
   max_retries: 10      # rate limits (Groq free tier: 8,000 tokens per minute) can need several retries
   json_mode: true     # ask the API for a JSON object (structured output); the answer is parsed as JSON
+
+speech:
+  # Speech recognition for the web interface (app.py): Whisper on Groq, same key as the LLM
+  transcribe_model: "whisper-large-v3-turbo"   # spoken question -> text (same language)
+  translate_model: "whisper-large-v3"          # spoken question in French... -> English text
+  # Domain words given to Whisper as context, so it spells them right
+  prompt: "Power BI, DAX, revenue, sales territory, product category, subcategory, fiscal year, AdventureWorks"
 
 nlp:
   spacy_model: en_core_web_sm
@@ -71,7 +78,7 @@ model:
 dax:
   # Power BI Desktop model to run the generated queries on (python -m src.pipeline)
   server: "auto"            # "auto" = the .pbix open in Power BI Desktop, or e.g. "localhost:51234"
-  adomd_dir: 'C:\Program Files\Microsoft.NET\ADOMD.NET\170'
+  adomd_dir: 'C:\Program Files\Microsoft.NET\ADOMD.NET\160'
   rel_tol: 0.0001           # numbers match within 0.01% ...
   abs_tol: 0.000001         # ... absolute floor only for values near 0 (a cent-level floor would accept wrong ratios)
   ignore_blank_rows: true   # rows with a blank value are hidden in Power BI visuals too

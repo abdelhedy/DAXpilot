@@ -13,6 +13,11 @@ from openai import APIConnectionError, APIStatusError, BadRequestError, OpenAI, 
 from src.config import ROOT, load_settings
 
 CACHE_DIR = ROOT / ".cache" / "llm"
+# Optional hooks for interactive use (the web interface sets them):
+#   on_wait(seconds, reason) is called before each wait caused by a rate limit,
+#   max_total_wait caps the total time spent waiting for one call (None = no cap).
+on_wait = None
+max_total_wait = None
 
 
 def _client(cfg: dict) -> OpenAI:
@@ -44,6 +49,7 @@ def chat(messages: list[dict], json_mode: bool | None = None) -> dict:
         return {**data, "cached": True}
 
     client = _client(cfg)
+    waited = 0.0
     for attempt in range(cfg.get("max_retries", 5)):
         try:
             start = time.perf_counter()
@@ -66,8 +72,13 @@ def chat(messages: list[dict], json_mode: bool | None = None) -> dict:
             response = getattr(e, "response", None)
             retry_after = response.headers.get("retry-after") if response is not None else None
             wait = min(max(10 * (attempt + 1), float(retry_after or 0) + 1), 120)
+            if max_total_wait is not None and waited + wait > max_total_wait:
+                raise RuntimeError(f"LLM API busy (rate limit), gave up after waiting {waited:.0f}s") from e
             print(f"  {type(e).__name__}, retrying in {wait}s...")
+            if on_wait is not None:
+                on_wait(wait, type(e).__name__)
             time.sleep(wait)
+            waited += wait
         # last: RateLimitError and BadRequestError are subclasses of APIStatusError
         except APIStatusError as e:
             # 413: the request (prompt + reserved max_tokens) exceeds the tokens-per-minute budget.
