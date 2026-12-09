@@ -359,7 +359,6 @@ open Power BI model (`results/openai_gpt-oss-20b/summary.md`):
 DAXpilot/
 ├── README.md / README.fr.md        # this file (EN / FR)
 ├── GUIDE_INTERFACE_FR.md           # how to launch and use the web interface (French)
-├── DAXpilot_architecture.pdf       # architecture diagram
 ├── requirements.txt                # Python dependencies
 ├── .env.example                    # Groq API key, to copy into .env
 ├── app.py                          # web interface (Streamlit): text or voice question -> DAX -> result
