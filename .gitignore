@@ -11,3 +11,6 @@ __pycache__/
 # LaTeX sources of the report (the PDF is in docs/)
 rapport/
 rapport_ablation/
+
+# Local files
+DAXpilot_architecture.pdf
